@@ -4,15 +4,26 @@ public class Animal implements WorldElement {
 
     private Vector2d position;
     private MapDirection orientation;
+    private final Genome genome;
 
-    public Animal( Vector2d position, MapDirection orientation) {
+    public Animal( Vector2d position, MapDirection orientation, int n) { // animal created, without any parents
         this.position = position;
         this.orientation=orientation;
-
+        this.genome = new Genome(n, 0);
     }
 
     public Vector2d getPosition() {
         return position;
+    }
+
+    @Override
+    public void register(WorldMap map) {
+        map.registerAnimal(this, position);
+    }
+
+    @Override
+    public void unregister(WorldMap map) {
+        map.unregisterAnimal(this, position);
     }
 
     public MapDirection getOrientation() {
@@ -37,10 +48,12 @@ public class Animal implements WorldElement {
         };
     }
 
-    public void move(int genom){
-        int temp=genom+ this.orientation.toNumber();
-        temp=temp%8;
-        this.orientation=MapDirection.fromNumber(temp);
+    public void move(Genome genome, WorldMap map){
+        unregister(map);
+        int temp = genome.getGene() + this.orientation.toNumber();
+        temp = temp % 8;
+        this.orientation = MapDirection.fromNumber(temp);
         this.position=this.position.add(this.orientation.getVector());
+        register(map);
     }
 }

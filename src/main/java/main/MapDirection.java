@@ -33,13 +33,13 @@ public enum MapDirection {
     public int toNumber(){
         return switch(this){
             case N -> 0;
-            case NE ->1;
-            case E ->2;
-            case SE->3;
-            case S->4;
-            case SW->5;
-            case W->6;
-            case NW->7;
+            case NE -> 1;
+            case E -> 2;
+            case SE -> 3;
+            case S -> 4;
+            case SW -> 5;
+            case W -> 6;
+            case NW -> 7;
         };
     }
 }
