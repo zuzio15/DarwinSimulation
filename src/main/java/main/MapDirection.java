@@ -16,7 +16,7 @@ public enum MapDirection {
         };
     }
 
-    public MapDirection fromNumber(int number) {
+    public static MapDirection fromNumber(int number) {
         return switch (number) {
             case 0 -> N;
             case 1 -> NE;
@@ -27,6 +27,19 @@ public enum MapDirection {
             case 6 -> W;
             case 7 -> NW;
             default -> throw new IllegalArgumentException("Number must be in range [0, 7]");
+        };
+    }
+
+    public int toNumber(){
+        return switch(this){
+            case N -> 0;
+            case NE ->1;
+            case E ->2;
+            case SE->3;
+            case S->4;
+            case SW->5;
+            case W->6;
+            case NW->7;
         };
     }
 }

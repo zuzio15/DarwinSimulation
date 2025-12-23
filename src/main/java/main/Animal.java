@@ -37,8 +37,10 @@ public class Animal implements WorldElement {
         };
     }
 
-    public void move(MapDirection genom){
-
-
+    public void move(int genom){
+        int temp=genom+ this.orientation.toNumber();
+        temp=temp%8;
+        this.orientation=MapDirection.fromNumber(temp);
+        this.position=this.position.add(this.orientation.getVector());
     }
 }
