@@ -3,7 +3,7 @@ package main;
 public enum MapDirection {
     N, E, S, W, NW, NE, SE, SW;
 
-    private Vector2d getVector() {
+    public Vector2d getVector() {
         return switch (this) {
             case N -> new Vector2d(0, 1);
             case E -> new Vector2d(1, 0);
