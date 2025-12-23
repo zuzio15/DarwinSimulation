@@ -58,6 +58,10 @@ public class Vector2d {
         return new Vector2d(-x, -y);
     }
 
+    public Vector2d deflect() {
+        return new Vector2d(x, -y);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(this.x, this.y);
