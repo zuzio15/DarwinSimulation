@@ -1,0 +1,32 @@
+package main;
+
+public enum MapDirection {
+    N, E, S, W, NW, NE, SE, SW;
+
+    private Vector2d getVector() {
+        return switch (this) {
+            case N -> new Vector2d(0, 1);
+            case E -> new Vector2d(1, 0);
+            case S-> new Vector2d(0, -1);
+            case W-> new Vector2d(-1, 0);
+            case NW-> new Vector2d(-1, 1);
+            case NE-> new Vector2d(1, 1);
+            case SE-> new Vector2d(1, -1);
+            case SW-> new Vector2d(-1, -1);
+        };
+    }
+
+    public MapDirection fromNumber(int number) {
+        return switch (number) {
+            case 0 -> N;
+            case 1 -> NE;
+            case 2 -> E;
+            case 3 -> SE;
+            case 4 -> S;
+            case 5 -> SW;
+            case 6 -> W;
+            case 7 -> NW;
+            default -> throw new IllegalArgumentException("Number must be in range [0, 7]");
+        };
+    }
+}
