@@ -11,12 +11,14 @@ public class WorldMap {
     private final HashSet<Animal>[][] animals;
     private final HashMap<Vector2d, Grass> grasses = new HashMap<>();
     private final HashMap<Vector2d, Fire> fires =  new HashMap<>();
-    private ConsoleVisualiser visualiser = new ConsoleVisualiser(this);
+    private final ConsoleVisualiser visualiser = new ConsoleVisualiser(this);
     private final Boundary boundary;
+    private final Boundary jungle;
 
-    public WorldMap(int height, int width) {
+    public WorldMap(int height, int width, Boundary jungle) {
         this.height = height;
         this.width = width;
+        this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(0, (int) (height * 0.6)));
         this.animals = new HashSet[height][width];
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
