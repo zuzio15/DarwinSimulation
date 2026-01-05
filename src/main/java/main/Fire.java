@@ -23,4 +23,9 @@ public class Fire implements WorldElement{
     public void unregister(WorldMap map) {
         map.unregisterFire(position);
     }
+
+    @Override
+    public String toString(){
+        return "&&";
+    }
 }

@@ -1,10 +1,11 @@
 package main;
 
-public class Animal implements WorldElement {
+public class Animal implements WorldElement, Comparable<Animal> {
 
     private Vector2d position;
     private MapDirection orientation;
     private final Genome genome;
+    private int energy = 100;
 
     public Animal( Vector2d position, MapDirection orientation, int n) { // animal created, without any parents
         this.position = position;
@@ -37,10 +38,10 @@ public class Animal implements WorldElement {
     @Override
     public String toString(){
         return  switch (this.getOrientation()){
-            case N -> "N";
-            case E -> "E";
-            case W -> "W";
-            case S -> "S";
+            case N -> "N-";
+            case E -> "E-";
+            case W -> "W-";
+            case S -> "S-";
             case NE -> "NE";
             case NW -> "NW";
             case SE -> "SE";
@@ -55,5 +56,10 @@ public class Animal implements WorldElement {
         this.orientation = MapDirection.fromNumber(temp);
         this.position=this.position.add(this.orientation.getVector());
         register(map);
+    }
+
+    @Override
+    public int compareTo(Animal o) {
+        return Integer.compare(this.energy, o.energy);
     }
 }

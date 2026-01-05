@@ -7,8 +7,8 @@ public class WorldMap {
     private final int height;
     private final int width;
     private final HashSet<Animal>[][] animals;
-    private HashMap<Vector2d, Grass> grasses;
-    private HashMap<Vector2d, Fire> fires;
+    private HashMap<Vector2d, Grass> grasses = new HashMap<>();
+    private HashMap<Vector2d, Fire> fires =  new HashMap<>();
 
     public WorldMap(int height, int width) {
         this.height = height;
@@ -53,4 +53,17 @@ public class WorldMap {
     public void unregisterFire(Vector2d position) {
         fires.remove(position);
     }
+
+    public HashSet<Animal> getAnimalsAt(Vector2d position) {
+        return animals[position.getY()][position.getX()];
+    }
+
+    public Grass getGrassAt(Vector2d position) {
+        return grasses.get(position);
+    }
+
+    public Fire getFireAt(Vector2d position) {
+        return fires.get(position);
+    }
+
 }
