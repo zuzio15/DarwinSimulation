@@ -1,25 +1,27 @@
 package main;
 
-import java.util.ArrayList;
+
+import java.util.LinkedList;
 import java.util.List;
 
 public class AnimalSpawner {
-    public List<Animal> spawnAnimals(int animalcount,WorldMap map){
+    public List<Animal> spawnAnimals(int animalCount,WorldMap map){
 
-        List<Animal> animals = new ArrayList<>();
-        for (int i=0; i<animalcount;i++){
-            animals.add(createAnimal(map));
+        List<Animal> animals = new LinkedList<>();
+        for (int i=0; i<animalCount;i++){
+
+            Animal tempAnimal = createAnimal(map);
+            map.registerAnimal(tempAnimal,tempAnimal.getPosition());
+            animals.add(tempAnimal);
         }
         return animals;
     }
 
     private Animal createAnimal(WorldMap map){
         Boundary bound =map.getBoundary();
-        Vector2d position= new Vector2d((int)(Math.random()*bound.upperRight().getX()+1),(int)(Math.random()*bound.upperRight().getY()+1));
+        Vector2d position= new Vector2d((int)(Math.random()*(bound.upperRight().getX()+1)),(int)(Math.random()*(bound.upperRight().getY()+1)));
         MapDirection direction = MapDirection.fromNumber((int)(Math.random()*8));
-        int energy=15; //trzeba to przerobić na config!!!!!!!!
-
-        return new Animal(position,direction,12);
+        return new Animal(position,direction,12); //Wziąść z configu !!!!!!!!!!!
     }
 
 }

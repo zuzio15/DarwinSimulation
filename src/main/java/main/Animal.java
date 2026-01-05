@@ -10,7 +10,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     public Animal( Vector2d position, MapDirection orientation, int n) { // animal created, without any parents
         this.position = position;
         this.orientation=orientation;
-        this.genome = new Genome(n, 0);
+        this.genome = new Genome(n, (int)(Math.random()*(n+1))); //ewentualnie przerzucic do Genome
     }
 
     public Vector2d getPosition() {
