@@ -2,7 +2,6 @@ package main;
 
 import main.util.ConsoleVisualiser;
 
-import java.io.Console;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -13,6 +12,7 @@ public class WorldMap {
     private final HashMap<Vector2d, Grass> grasses = new HashMap<>();
     private final HashMap<Vector2d, Fire> fires =  new HashMap<>();
     private ConsoleVisualiser visualiser = new ConsoleVisualiser(this);
+    private final Boundary boundary;
 
     public WorldMap(int height, int width) {
         this.height = height;
@@ -23,11 +23,14 @@ public class WorldMap {
                 animals[i][j] = new HashSet<>();
             }
         }
+        boundary = new Boundary(new Vector2d(0, 0),  new Vector2d(width-1, height-1));
     }
     @Override
     public String toString() {
-        return visualiser.draw(new Vector2d(0, 0), new Vector2d(width, height));
+        return visualiser.draw(boundary.lowerLeft(), boundary.upperRight());
     }
+
+    public Boundary getBoundary() {return boundary;}
 
     public WorldElement getEnvironment(Vector2d position) {
         if (grasses.containsKey(position)) {
@@ -72,13 +75,5 @@ public class WorldMap {
 
     public Fire getFireAt(Vector2d position) {
         return fires.get(position);
-    }
-
-    public ConsoleVisualiser getVisualiser() {
-        return visualiser;
-    }
-
-    public void setVisualiser(ConsoleVisualiser visualiser) {
-        this.visualiser = visualiser;
     }
 }
