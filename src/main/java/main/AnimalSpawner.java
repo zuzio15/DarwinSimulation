@@ -1,0 +1,27 @@
+package main;
+
+
+import java.util.LinkedList;
+import java.util.List;
+
+public class AnimalSpawner {
+    public List<Animal> spawnAnimals(int animalCount,WorldMap map){
+
+        List<Animal> animals = new LinkedList<>();
+        for (int i=0; i<animalCount;i++){
+
+            Animal tempAnimal = createAnimal(map);
+            map.registerAnimal(tempAnimal,tempAnimal.getPosition());
+            animals.add(tempAnimal);
+        }
+        return animals;
+    }
+
+    private Animal createAnimal(WorldMap map){
+        Boundary bound =map.getBoundary();
+        Vector2d position= new Vector2d((int)(Math.random()*(bound.upperRight().getX()+1)),(int)(Math.random()*(bound.upperRight().getY()+1)));
+        MapDirection direction = MapDirection.fromNumber((int)(Math.random()*8));
+        return new Animal(position,direction,12); //Wziąść z configu !!!!!!!!!!!
+    }
+
+}
