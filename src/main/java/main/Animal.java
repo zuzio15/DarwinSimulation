@@ -17,6 +17,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
         return position;
     }
 
+    public int getEnergy(){return energy;}
+
     @Override
     public void register(WorldMap map) {
         map.registerAnimal(this, position);
@@ -49,7 +51,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         };
     }
 
-    public void move(Genome genome, WorldMap map){
+    public void move( WorldMap map){
         unregister(map);
         int temp = genome.getGene() + this.orientation.toNumber();
         temp = temp % 8;
