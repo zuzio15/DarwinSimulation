@@ -6,18 +6,20 @@ import java.util.List;
 public class Simulation {
     private final WorldMap map;
     private final List<Animal> animals ;
+    private final Config config;
 
 
-    public Simulation(WorldMap map,List<Animal> animals){
+    public Simulation(WorldMap map, List<Animal> animals, Config config) {
         this.map=map;
         this.animals=animals;
-
+        this.config = map.getConfig();
     }
 
     public void run(){
         deleteBodies();
         turnAndMoveAnimals();
         eatGrass();
+        mating();
     }
 
     private void deleteBodies(){
@@ -35,6 +37,22 @@ public class Simulation {
     }
 
     private void eatGrass(){
+        for (Vector2d pos : map.getOccupiedSpaces()) {
+            Animal animal = map.getStrongestAnimals(pos).getFirst();
+            animal.eat(map);
+        }
+    }
 
+    private void mating() {
+        for (Vector2d pos : map.getOccupiedSpaces()) {
+            ArrayList<Animal> strongAnimals =  map.getStrongestAnimals(pos);
+            int n = strongAnimals.size();
+            int i = 0;
+            Config config = map.getConfig();
+            while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergy()) { // matches animals in pairs and runs mating if they both meet the conditions
+                strongAnimals.get(i).mate(strongAnimals.get(i), config.matingEnergy(), config.genomeLength(), config.minimalMutationNumber(), config.maximalMutationNUmber());
+                i += 2;
+            }
+        }
     }
 }

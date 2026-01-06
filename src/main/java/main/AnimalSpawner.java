@@ -11,17 +11,17 @@ public class AnimalSpawner {
         for (int i=0; i<animalCount;i++){
 
             Animal tempAnimal = createAnimal(map);
-            map.registerAnimal(tempAnimal,tempAnimal.getPosition());
+            map.registerElement(tempAnimal,tempAnimal.getPosition());
             animals.add(tempAnimal);
         }
         return animals;
     }
 
     private Animal createAnimal(WorldMap map){
-        Boundary bound =map.getBoundary();
+        Boundary bound = map.getBoundary();
         Vector2d position= new Vector2d((int)(Math.random()*(bound.upperRight().getX()+1)),(int)(Math.random()*(bound.upperRight().getY()+1)));
-        MapDirection direction = MapDirection.fromNumber((int)(Math.random()*8));
-        return new Animal(position,direction,12); //Wziąść z configu !!!!!!!!!!!
+        //MapDirection direction = MapDirection.fromNumber((int)(Math.random()*8));
+        return new Animal(position, map.getConfig().genomeLength(), map.getConfig().startEnergy()); //Wziąć z configu !!!!!!!!!!! // oki
     }
 
 }

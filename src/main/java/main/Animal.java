@@ -1,16 +1,26 @@
 package main;
 
+import java.util.ArrayList;
+
 public class Animal implements WorldElement, Comparable<Animal> {
 
     private Vector2d position;
-    private MapDirection orientation;
+    private MapDirection orientation = MapDirection.N;
     private final Genome genome;
-    private int energy = 100;
+    private int energy;
+    private int birthday = 0; // TODO
+    private int children = 0;
 
-    public Animal( Vector2d position, MapDirection orientation, int n) { // animal created, without any parents
+    public Animal(Vector2d position, int n, int energy) { // animal created, without any parents
         this.position = position;
-        this.orientation=orientation;
-        this.genome = new Genome(n, (int)(Math.random()*(n+1))); //ewentualnie przerzucic do Genome
+        this.genome = new Genome(n); //ewentualnie przerzucic do Genome
+        this.energy = energy;
+    }
+
+    public Animal(Vector2d position, Genome genome, int energy) {
+        this.position = position;
+        this.genome = genome;
+        this.energy = energy;
     }
 
     public Vector2d getPosition() {
@@ -21,12 +31,12 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
     @Override
     public void register(WorldMap map) {
-        map.registerAnimal(this, position);
+        map.registerElement(this, position);
     }
 
     @Override
     public void unregister(WorldMap map) {
-        map.unregisterAnimal(this, position);
+        map.unregisterElement(this, position);
     }
 
     public MapDirection getOrientation() {
@@ -62,6 +72,45 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
     @Override
     public int compareTo(Animal o) {
-        return Integer.compare(this.energy, o.energy);
+        if (this.energy != o.energy) {return Integer.compare(this.energy, o.energy);}
+        if (this.birthday != o.birthday) {return Integer.compare(o.birthday, this.birthday);}
+        return Integer.compare(this.children, o.children);
     }
+
+    public void eat(WorldMap map){
+        if (map.getGrassAt(position) == null) {
+            return;
+        }
+        energy += map.getConfig().consumptionEnergy();
+        map.unregisterElement(map.getGrassAt(position), position);
+    }
+
+    public void mate(Animal weaker, int cost, int genomeLength, int minMutations, int maxMutations) {
+        float proportion = (float) weaker.getEnergy() / ((float) this.getEnergy() + (float) weaker.getEnergy());
+        this.drainWhileMating(cost);
+        weaker.drainWhileMating(cost);
+
+        ArrayList<Integer> childGenes = new ArrayList<>(this.genome.getGenes()); // deep copy
+        ArrayList<Integer> weakerGenes = weaker.genome.getGenes();
+        if (Math.random() > 0.5) {
+            for (int i = 0; i < genomeLength * proportion; i++) {
+                childGenes.set(i, weakerGenes.get(i));
+            }
+        } else {
+            for (int i = genomeLength - 1; i >= genomeLength * (1-proportion); i--) {
+                childGenes.set(i, weakerGenes.get(i));
+            }
+        }
+
+        Genome childGenome = new Genome(genomeLength, childGenes, minMutations + (int) (Math.random() * (maxMutations - minMutations)));
+
+        Animal child = new Animal(this.position, childGenome, cost*2);
+
+    }
+
+    public void drainWhileMating(int cost) {
+        this.energy -= cost;
+        this.children += 1;
+    }
+
 }

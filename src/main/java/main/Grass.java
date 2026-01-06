@@ -13,12 +13,12 @@ public class Grass implements WorldElement {
 
     @Override
     public void register(WorldMap map) {
-        map.registerGrass(this, position);
+        map.registerElement(this, position);
     }
 
     @Override
     public void unregister(WorldMap map) {
-        map.unregisterGrass(position);
+        map.unregisterElement(this, position);
     }
 
     @Override
