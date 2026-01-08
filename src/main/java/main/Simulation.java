@@ -9,10 +9,14 @@ public class Simulation {
     private final Config config;
 
 
-    public Simulation(WorldMap map, List<Animal> animals, Config config) {
+    public Simulation(WorldMap map,  Config config) {
         this.map=map;
-        this.animals=animals;
         this.config = map.getConfig();
+        GrassSpawner gSpawner= new GrassSpawner(map, config.startGrassNumber());
+        gSpawner.createGrass();
+        AnimalSpawner aSpawner= new AnimalSpawner(map, config.startAnimalNumber());
+        animals =aSpawner.spawnAnimals();
+
     }
 
     public void run(){
@@ -20,6 +24,7 @@ public class Simulation {
         turnAndMoveAnimals();
         eatGrass();
         mating();
+        spawnGrass();
     }
 
     private void deleteBodies(){
@@ -48,11 +53,15 @@ public class Simulation {
             ArrayList<Animal> strongAnimals =  map.getStrongestAnimals(pos);
             int n = strongAnimals.size();
             int i = 0;
-            Config config = map.getConfig();
-            while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergy()) { // matches animals in pairs and runs mating if they both meet the conditions
-                strongAnimals.get(i).mate(strongAnimals.get(i), config.matingEnergy(), config.genomeLength(), config.minimalMutationNumber(), config.maximalMutationNUmber());
+            while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergyLimit()) { // matches animals in pairs and runs mating if they both meet the conditions
+                strongAnimals.get(i).mate(strongAnimals.get(i), config.matingEnergyDepletion(), config.genomeLength(), config.minimalMutationNumber(), config.maximalMutationNUmber(),map);
                 i += 2;
             }
         }
+    }
+
+    private void spawnGrass(){
+        GrassSpawner spawner= new GrassSpawner(map, config.dailyGrassGrowth());
+        spawner.createGrass();
     }
 }

@@ -66,7 +66,26 @@ public class Animal implements WorldElement, Comparable<Animal> {
         int temp = genome.getGene() + this.orientation.toNumber();
         temp = temp % 8;
         this.orientation = MapDirection.fromNumber(temp);
-        this.position=this.position.add(this.orientation.getVector());
+        //dodac wychodzenie idealnie w róg
+        if(map.getBoundary().isWithinBounds(this.position.add(this.orientation.getVector()))  ){
+            this.position=this.position.add(this.orientation.getVector());
+        //wychodzenie polnoc/polodnie ->odbijanie
+        } else if (this.position.add(this.orientation.getVector()).precedes(new Vector2d(
+                map.getBoundary().upperRight().getX(),0)) ||
+                this.position.add(this.orientation.getVector()).follows(new Vector2d(
+                        0,map.getBoundary().upperRight().getY())
+        )) {
+            this.orientation= (this.orientation==MapDirection.N) ? MapDirection.S:MapDirection.N;
+        } //wychodzenie wschód/zachód -> przechodznie z 2 strony
+        else{ //wychodze na zachód
+            if(this.position.add(this.orientation.getVector()).getX()<0){
+                this.position= new Vector2d(map.getBoundary().upperRight().getX(),this.position.getY());
+            }
+            else { //wychodze na wschód
+                this.position= new Vector2d(0,this.position.getY());
+
+            }
+        }
         register(map);
     }
 
@@ -85,7 +104,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         map.unregisterElement(map.getGrassAt(position), position);
     }
 
-    public void mate(Animal weaker, int cost, int genomeLength, int minMutations, int maxMutations) {
+    public void mate(Animal weaker, int cost, int genomeLength, int minMutations, int maxMutations,WorldMap map) {
         float proportion = (float) weaker.getEnergy() / ((float) this.getEnergy() + (float) weaker.getEnergy());
         this.drainWhileMating(cost);
         weaker.drainWhileMating(cost);
@@ -105,6 +124,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
         Genome childGenome = new Genome(genomeLength, childGenes, minMutations + (int) (Math.random() * (maxMutations - minMutations)));
 
         Animal child = new Animal(this.position, childGenome, cost*2);
+        map.registerElement(child,this.position);
+
 
     }
 

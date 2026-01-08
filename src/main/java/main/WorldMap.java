@@ -13,10 +13,15 @@ public class WorldMap {
     private final Config config;
     private final HashSet<Vector2d> occupiedByAnimals = new HashSet<>();
 
-    public WorldMap(int height, int width, Boundary jungle, Config config) {
+    public WorldMap(int height, int width, Config config) {
         this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(0, (int) (height * 0.6)));
         this.config = config;
         this.squares = new Square[height][width];
+        for(int i=0;i<height;i++){ //dorzuciłam tu inicjalizacje square bo wywalało nullpointerexeption w generowanie trawy
+            for (int j=0;j<width;j++){
+                squares[i][j]= new Square();
+            }
+        }
         boundary = new Boundary(new Vector2d(0, 0),  new Vector2d(width-1, height-1));
     }
     @Override
@@ -27,6 +32,10 @@ public class WorldMap {
     public Config getConfig() {return config;}
 
     public Boundary getBoundary() {return boundary;}
+
+    public Boundary getJungle() {return jungle;}
+
+    public Square getSquare(Vector2d vector){return squares[vector.getY()][vector.getX()]; }
 
     public void registerElement(WorldElement element, Vector2d position) {
         squares[position.getY()][position.getX()].register(element);
