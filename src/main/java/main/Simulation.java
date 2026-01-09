@@ -31,13 +31,17 @@ public class Simulation {
     }
 
     private void damageAndBodyClean(){
-        for(Animal a:animals){
+        animals.removeIf(a->{
             a.depleteEnergy(map.getConfig().dailyEnergyUsage());
             a.fireTick(map.getConfig().burningDamage());
             if(a.getEnergy()<=0){
                 a.unregister(map);
+                return true;
             }
-        }
+            return false;
+        });
+
+
     }
 
     private void turnAndMoveAnimals(){

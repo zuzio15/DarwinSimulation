@@ -8,7 +8,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private MapDirection orientation = MapDirection.N;
     private final Genome genome;
     private int energy;
-    private int birthday = 0; // TODO
+    private int daysLived = 0;
     private int children = 0;
     private int fireTicks = 0;
 
@@ -91,7 +91,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         newPosition = new Vector2d((newPosition.getX() + boundaryX) % boundaryX, newPosition.getY());
 
         this.position = newPosition;
-
+        this.daysLived+=1;
         register(map);
 
         if (map.getFireAt(this.position) != null) {
@@ -122,7 +122,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     @Override
     public int compareTo(Animal o) {
         if (this.energy != o.energy) {return Integer.compare(this.energy, o.energy);}
-        if (this.birthday != o.birthday) {return Integer.compare(o.birthday, this.birthday);}
+        if (this.daysLived != o.daysLived) {return Integer.compare(this.daysLived, o.daysLived);}
         return Integer.compare(this.children, o.children);
     }
 
