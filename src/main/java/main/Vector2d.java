@@ -1,10 +1,12 @@
 package main;
 
+import java.util.HashSet;
 import java.util.Objects;
 
 public class Vector2d {
     private final int x;
     private final int y;
+
 
     public Vector2d(int x, int y) {
         this.x = x;
@@ -32,6 +34,16 @@ public class Vector2d {
 
     public Vector2d subtract(Vector2d other) {
         return new Vector2d(this.x - other.x, this.y - other.y);
+    }
+
+    public HashSet<Vector2d> adjacentSpaces(){
+        HashSet<Vector2d> result = new HashSet<>();
+        result.add(this.add(new Vector2d(1,0)));
+        result.add(this.add(new Vector2d(0,1)));
+        result.add(this.add(new Vector2d(-1,0)));
+        result.add(this.add(new Vector2d(0,-1)));
+
+        return  result;
     }
 
     private int max(int a, int b) { // zwraca większą z dwóch liczb

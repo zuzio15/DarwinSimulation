@@ -10,6 +10,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private int energy;
     private int birthday = 0; // TODO
     private int children = 0;
+    private  int daysOnFire;
 
     public Animal(Vector2d position, int n, int energy) { // animal created, without any parents
         this.position = position;
@@ -102,9 +103,14 @@ public class Animal implements WorldElement, Comparable<Animal> {
         }
         energy += map.getConfig().consumptionEnergy();
         map.unregisterElement(map.getGrassAt(position), position);
+        if(map.getConfig().variant()){
+            if((int)(Math.random()*100)<map.getConfig().firePercentage()){
+                map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
+            }
+        }
     }
 
-    public void mate(Animal weaker, int cost, int genomeLength, int minMutations, int maxMutations,WorldMap map) {
+    public Animal mate(Animal weaker, int cost, int genomeLength, int minMutations, int maxMutations,WorldMap map) {
         float proportion = (float) weaker.getEnergy() / ((float) this.getEnergy() + (float) weaker.getEnergy());
         this.drainWhileMating(cost);
         weaker.drainWhileMating(cost);
@@ -125,6 +131,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
         Animal child = new Animal(this.position, childGenome, cost*2);
         map.registerElement(child,this.position);
+        return child;
 
 
     }

@@ -14,6 +14,8 @@ public class Fire implements WorldElement{
         return position;
     }
 
+
+
     @Override
     public void register(WorldMap map) {
         map.registerElement(this, position);

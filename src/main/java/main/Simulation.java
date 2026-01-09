@@ -24,6 +24,9 @@ public class Simulation {
         turnAndMoveAnimals();
         eatGrass();
         mating();
+        if(config.variant()){
+            spreadFire();
+        }
         spawnGrass();
     }
 
@@ -54,8 +57,10 @@ public class Simulation {
             int n = strongAnimals.size();
             int i = 0;
             while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergyLimit()) { // matches animals in pairs and runs mating if they both meet the conditions
-                strongAnimals.get(i).mate(strongAnimals.get(i), config.matingEnergyDepletion(), config.genomeLength(), config.minimalMutationNumber(), config.maximalMutationNUmber(),map);
+                Animal child =strongAnimals.get(i).mate(strongAnimals.get(i), config.matingEnergyDepletion(), config.genomeLength(), config.minimalMutationNumber(), config.maximalMutationNUmber(),map);
                 i += 2;
+                animals.add(child);
+
             }
         }
     }
@@ -63,5 +68,19 @@ public class Simulation {
     private void spawnGrass(){
         GrassSpawner spawner= new GrassSpawner(map, config.dailyGrassGrowth());
         spawner.createGrass();
+    }
+
+    private void spreadFire(){
+        for(Vector2d f: map.getFireSpaces()){
+
+            for (Vector2d pos :f.adjacentSpaces()){
+                if(map.getGrassAt(pos)!=null){
+                    map.unregisterElement(map.getGrassAt(pos),pos);
+                    map.registerElement(new Fire(pos, config.burningTime()),pos);
+                }
+            }
+
+
+        }
     }
 }

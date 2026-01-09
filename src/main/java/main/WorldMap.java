@@ -12,6 +12,7 @@ public class WorldMap {
     private final Boundary jungle;
     private final Config config;
     private final HashSet<Vector2d> occupiedByAnimals = new HashSet<>();
+    private final HashSet<Vector2d> occupiedByFire = new HashSet<>();
 
     public WorldMap(int height, int width, Config config) {
         this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(0, (int) (height * 0.6)));
@@ -42,12 +43,18 @@ public class WorldMap {
         if (squares[position.getY()][position.getX()].hasAnimals()) {
             occupiedByAnimals.add(position);
         }
+        if (squares[position.getY()][position.getX()].getFire()!=null) {
+            occupiedByFire.add(position);
+        }
     }
 
     public void unregisterElement(WorldElement element, Vector2d position) {
         squares[position.getY()][position.getX()].unregister(element);
         if (!squares[position.getY()][position.getX()].hasAnimals()) {
             occupiedByAnimals.remove(position);
+        }
+        if (squares[position.getY()][position.getX()].getFire()==null) {
+            occupiedByFire.remove(position);
         }
     }
 
@@ -71,6 +78,10 @@ public class WorldMap {
 
     public HashSet<Vector2d> getOccupiedSpaces () {
         return occupiedByAnimals;
+    }
+
+    public HashSet<Vector2d> getFireSpaces () {
+        return occupiedByFire;
     }
 
 }
