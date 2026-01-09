@@ -73,11 +73,16 @@ public class Simulation {
     private void spreadFire(){
         for(Vector2d f: map.getFireSpaces()){
 
-            for (Vector2d pos :f.adjacentSpaces()){
+            for (Vector2d pos :f.adjacentSpaces()){ //rozprzestrzenianie sie ognia
                 if(map.getGrassAt(pos)!=null){
                     map.unregisterElement(map.getGrassAt(pos),pos);
                     map.registerElement(new Fire(pos, config.burningTime()),pos);
                 }
+            }
+
+            map.getFireAt(f).depleateLIfetime();  //wypalanie sie ognia
+            if(map.getFireAt(f).getLifetime()==0){
+                map.unregisterElement(map.getFireAt(f),f);
             }
 
 

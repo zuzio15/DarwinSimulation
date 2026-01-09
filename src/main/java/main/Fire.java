@@ -14,7 +14,11 @@ public class Fire implements WorldElement{
         return position;
     }
 
+    public int getLifetime(){return lifetime;}
 
+    public void depleateLIfetime(){
+        this.lifetime-=1;
+    }
 
     @Override
     public void register(WorldMap map) {
