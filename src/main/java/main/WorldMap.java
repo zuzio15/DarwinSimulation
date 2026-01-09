@@ -17,7 +17,7 @@ public class WorldMap {
     private final HashSet<Vector2d> noGrassInSteps = new HashSet<>();
 
     public WorldMap(int height, int width, Config config) {
-        this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(0, (int) (height * 0.6)));
+        this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(width-1, (int) (height * 0.6)));
         this.config = config;
         this.squares = new Square[height][width];
         for(int i=0;i<height;i++){ //dorzuciłam tu inicjalizacje square bo wywalało nullpointerexeption w generowanie trawy
