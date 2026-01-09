@@ -16,7 +16,7 @@ public class Fire implements WorldElement{
 
     public int getLifetime(){return lifetime;}
 
-    public void depleateLIfetime(){
+    public void depleteLifetime(){
         this.lifetime-=1;
     }
 

@@ -10,7 +10,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private int energy;
     private int birthday = 0; // TODO
     private int children = 0;
-    private  int daysOnFire;
+    private int fireTicks = 0;
 
     public Animal(Vector2d position, int n, int energy) { // animal created, without any parents
         this.position = position;
@@ -28,7 +28,20 @@ public class Animal implements WorldElement, Comparable<Animal> {
         return position;
     }
 
+    public void lightOnFire(int burningTime) {
+        this.fireTicks = burningTime;
+    }
+
+    public void fireTick(int damage) {
+        if (this.fireTicks > 0) {
+            this.fireTicks--;
+            this.energy -= damage;
+        }
+    }
+
     public int getEnergy(){return energy;}
+
+    public void depleteEnergy(int energy) {this.energy -= energy;}
 
     @Override
     public void register(WorldMap map) {
@@ -67,27 +80,43 @@ public class Animal implements WorldElement, Comparable<Animal> {
         int temp = genome.getGene() + this.orientation.toNumber();
         temp = temp % 8;
         this.orientation = MapDirection.fromNumber(temp);
-        //dodac wychodzenie idealnie w róg
-        if(map.getBoundary().isWithinBounds(this.position.add(this.orientation.getVector()))  ){
-            this.position=this.position.add(this.orientation.getVector());
-        //wychodzenie polnoc/polodnie ->odbijanie
-        } else if (this.position.add(this.orientation.getVector()).precedes(new Vector2d(
-                map.getBoundary().upperRight().getX(),0)) ||
-                this.position.add(this.orientation.getVector()).follows(new Vector2d(
-                        0,map.getBoundary().upperRight().getY())
-        )) {
-            this.orientation= (this.orientation==MapDirection.N) ? MapDirection.S:MapDirection.N;
-        } //wychodzenie wschód/zachód -> przechodznie z 2 strony
-        else{ //wychodze na zachód
-            if(this.position.add(this.orientation.getVector()).getX()<0){
-                this.position= new Vector2d(map.getBoundary().upperRight().getX(),this.position.getY());
-            }
-            else { //wychodze na wschód
-                this.position= new Vector2d(0,this.position.getY());
 
-            }
+        Vector2d newPosition = this.position.add(this.orientation.getVector());
+
+        if (!map.getBoundary().isWithinVerticalBounds(newPosition)) { // granice góra/dół
+            newPosition = this.position.add(this.orientation.getVector().deflect());
         }
+
+        int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
+        newPosition = new Vector2d((newPosition.getX() + boundaryX) % boundaryX, newPosition.getY());
+
+        this.position = newPosition;
+
         register(map);
+
+        if (map.getFireAt(this.position) != null) {
+            this.lightOnFire(map.getConfig().burningTime());
+        }
+        //dodac wychodzenie idealnie w róg
+//        if(map.getBoundary().isWithinBounds(this.position.add(this.orientation.getVector()))  ){
+//            this.position=this.position.add(this.orientation.getVector());
+//        //wychodzenie polnoc/polodnie ->odbijanie
+//        } else if (this.position.add(this.orientation.getVector()).precedes(new Vector2d(
+//                map.getBoundary().upperRight().getX(),0)) ||
+//                this.position.add(this.orientation.getVector()).follows(new Vector2d(
+//                        0,map.getBoundary().upperRight().getY())
+//        )) {
+//            this.orientation= (this.orientation==MapDirection.N) ? MapDirection.S:MapDirection.N;
+//        } //wychodzenie wschód/zachód -> przechodznie z 2 strony
+//        else{ //wychodze na zachód
+//            if(this.position.add(this.orientation.getVector()).getX()<0){
+//                this.position= new Vector2d(map.getBoundary().upperRight().getX(),this.position.getY());
+//            }
+//            else { //wychodze na wschód
+//                this.position= new Vector2d(0,this.position.getY());
+//
+//            }
+//        }
     }
 
     @Override
@@ -101,35 +130,41 @@ public class Animal implements WorldElement, Comparable<Animal> {
         if (map.getGrassAt(position) == null) {
             return;
         }
-        energy += map.getConfig().consumptionEnergy();
         map.unregisterElement(map.getGrassAt(position), position);
         if(map.getConfig().variant()){
             if((int)(Math.random()*100)<map.getConfig().firePercentage()){
                 map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
+                this.lightOnFire(map.getConfig().burningTime());
+                return;
             }
         }
+        energy += map.getConfig().consumptionEnergy();
     }
 
-    public Animal mate(Animal weaker, int cost, int genomeLength, int minMutations, int maxMutations,WorldMap map) {
+    public Animal mate(Animal weaker, WorldMap map) {
+        Config config = map.getConfig();
         float proportion = (float) weaker.getEnergy() / ((float) this.getEnergy() + (float) weaker.getEnergy());
-        this.drainWhileMating(cost);
-        weaker.drainWhileMating(cost);
+        this.drainWhileMating(config.matingEnergyDepletion());
+        weaker.drainWhileMating(config.matingEnergyDepletion());
 
         ArrayList<Integer> childGenes = new ArrayList<>(this.genome.getGenes()); // deep copy
         ArrayList<Integer> weakerGenes = weaker.genome.getGenes();
         if (Math.random() > 0.5) {
-            for (int i = 0; i < genomeLength * proportion; i++) {
+            for (int i = 0; i < config.genomeLength() * proportion; i++) {
                 childGenes.set(i, weakerGenes.get(i));
             }
         } else {
-            for (int i = genomeLength - 1; i >= genomeLength * (1-proportion); i--) {
+            for (int i = config.genomeLength() - 1; i >= config.genomeLength() * (1-proportion); i--) {
                 childGenes.set(i, weakerGenes.get(i));
             }
         }
 
-        Genome childGenome = new Genome(genomeLength, childGenes, minMutations + (int) (Math.random() * (maxMutations - minMutations)));
+        Genome childGenome = new Genome(
+                config.genomeLength(),
+                childGenes,
+                config.minimalMutationNumber() + (int) (Math.random() * (config.maximalMutationNumber() - config.minimalMutationNumber())));
 
-        Animal child = new Animal(this.position, childGenome, cost*2);
+        Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion()*2);
         map.registerElement(child,this.position);
         return child;
 

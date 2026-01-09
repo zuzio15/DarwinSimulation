@@ -13,6 +13,8 @@ public class WorldMap {
     private final Config config;
     private final HashSet<Vector2d> occupiedByAnimals = new HashSet<>();
     private final HashSet<Vector2d> occupiedByFire = new HashSet<>();
+    private final HashSet<Vector2d> noGrassInJungle = new HashSet<>();
+    private final HashSet<Vector2d> noGrassInSteps = new HashSet<>();
 
     public WorldMap(int height, int width, Config config) {
         this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(0, (int) (height * 0.6)));
@@ -21,6 +23,10 @@ public class WorldMap {
         for(int i=0;i<height;i++){ //dorzuciłam tu inicjalizacje square bo wywalało nullpointerexeption w generowanie trawy
             for (int j=0;j<width;j++){
                 squares[i][j]= new Square();
+                Vector2d position = new Vector2d(i, j);
+                if (jungle.isWithinBounds(position)) { noGrassInJungle.add(position); }
+                else { noGrassInSteps.add(position); }
+
             }
         }
         boundary = new Boundary(new Vector2d(0, 0),  new Vector2d(width-1, height-1));
@@ -34,27 +40,30 @@ public class WorldMap {
 
     public Boundary getBoundary() {return boundary;}
 
-    public Boundary getJungle() {return jungle;}
-
-    public Square getSquare(Vector2d vector){return squares[vector.getY()][vector.getX()]; }
-
     public void registerElement(WorldElement element, Vector2d position) {
         squares[position.getY()][position.getX()].register(element);
-        if (squares[position.getY()][position.getX()].hasAnimals()) {
+        if (element instanceof Animal) {
             occupiedByAnimals.add(position);
         }
-        if (squares[position.getY()][position.getX()].getFire()!=null) {
+        else if (element instanceof Fire) {
             occupiedByFire.add(position);
+        }
+        else  {
+            if (jungle.isWithinBounds(position)) { noGrassInJungle.remove(position); }
+            else {noGrassInSteps.remove(position); }
         }
     }
 
     public void unregisterElement(WorldElement element, Vector2d position) {
         squares[position.getY()][position.getX()].unregister(element);
-        if (!squares[position.getY()][position.getX()].hasAnimals()) {
+        if (element instanceof Animal && !squares[position.getY()][position.getX()].hasAnimals()) {
             occupiedByAnimals.remove(position);
         }
-        if (squares[position.getY()][position.getX()].getFire()==null) {
+        else if (element instanceof Fire) {
             occupiedByFire.remove(position);
+        } else if (element instanceof Grass) {
+            if (jungle.isWithinBounds(position)) { noGrassInJungle.add(position); }
+            else {noGrassInSteps.add(position); }
         }
     }
 
@@ -76,12 +85,19 @@ public class WorldMap {
         return squares[position.getY()][position.getX()].getFire();
     }
 
-    public HashSet<Vector2d> getOccupiedSpaces () {
+    public HashSet<Vector2d> getAnimalSpaces() {
         return occupiedByAnimals;
     }
 
     public HashSet<Vector2d> getFireSpaces () {
         return occupiedByFire;
+    }
+
+    public HashSet<Vector2d> getVacantJungleSpaces () {
+        return noGrassInJungle;
+    }
+    public HashSet<Vector2d> getVacantStepSpaces () {
+        return noGrassInSteps;
     }
 
 }

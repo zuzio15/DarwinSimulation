@@ -20,7 +20,7 @@ public class Simulation {
     }
 
     public void run(){
-        deleteBodies();
+        damageAndBodyClean();
         turnAndMoveAnimals();
         eatGrass();
         mating();
@@ -30,8 +30,10 @@ public class Simulation {
         spawnGrass();
     }
 
-    private void deleteBodies(){
+    private void damageAndBodyClean(){
         for(Animal a:animals){
+            a.depleteEnergy(map.getConfig().dailyEnergyUsage());
+            a.fireTick(map.getConfig().burningDamage());
             if(a.getEnergy()<=0){
                 a.unregister(map);
             }
@@ -45,19 +47,19 @@ public class Simulation {
     }
 
     private void eatGrass(){
-        for (Vector2d pos : map.getOccupiedSpaces()) {
+        for (Vector2d pos : map.getAnimalSpaces()) {
             Animal animal = map.getStrongestAnimals(pos).getFirst();
             animal.eat(map);
         }
     }
 
     private void mating() {
-        for (Vector2d pos : map.getOccupiedSpaces()) {
+        for (Vector2d pos : map.getAnimalSpaces()) {
             ArrayList<Animal> strongAnimals =  map.getStrongestAnimals(pos);
             int n = strongAnimals.size();
             int i = 0;
             while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergyLimit()) { // matches animals in pairs and runs mating if they both meet the conditions
-                Animal child =strongAnimals.get(i).mate(strongAnimals.get(i), config.matingEnergyDepletion(), config.genomeLength(), config.minimalMutationNumber(), config.maximalMutationNUmber(),map);
+                Animal child =strongAnimals.get(i).mate(strongAnimals.get(i), map);
                 i += 2;
                 animals.add(child);
 
@@ -75,14 +77,18 @@ public class Simulation {
 
             for (Vector2d pos :f.adjacentSpaces()){ //rozprzestrzenianie sie ognia
                 if(map.getGrassAt(pos)!=null){
-                    map.unregisterElement(map.getGrassAt(pos),pos);
                     map.registerElement(new Fire(pos, config.burningTime()),pos);
+                    for (Animal a: map.getAnimalsAt(pos)) {
+                        a.lightOnFire(map.getConfig().burningTime());
+                    }
                 }
             }
 
-            map.getFireAt(f).depleateLIfetime();  //wypalanie sie ognia
+            map.getFireAt(f).depleteLifetime();  //wypalanie sie ognia
             if(map.getFireAt(f).getLifetime()==0){
                 map.unregisterElement(map.getFireAt(f),f);
+            } if (map.getFireAt(f).getLifetime()<0) {
+                IO.println("[WARNING] Overdue unextingushed fire at %s".formatted(f));
             }
 
 

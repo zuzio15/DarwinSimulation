@@ -12,12 +12,13 @@ public record Config(int mapHeight,
                      int matingEnergyLimit,
                      int matingEnergyDepletion,
                      int minimalMutationNumber,
-                     int maximalMutationNUmber,
+                     int maximalMutationNumber,
                      int genomeLength,
                      int firePercentage,
-                     int burningTime //ma byc >0
+                     int burningTime, //ma byc >0
+                     int burningDamage
     ) {
-    public Config() { this( 10, 10, false, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,1,2 ); }
+    public Config() { this( 10, 10, false, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,1,2, 2); }
 }
 
 
