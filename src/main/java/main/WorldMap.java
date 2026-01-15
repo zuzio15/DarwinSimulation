@@ -15,6 +15,7 @@ public class WorldMap {
     private final HashSet<Vector2d> occupiedByFire = new HashSet<>();
     private final HashSet<Vector2d> noGrassInJungle = new HashSet<>();
     private final HashSet<Vector2d> noGrassInSteps = new HashSet<>();
+    private int currentDay = 0;
 
     public WorldMap(int height, int width, Config config) {
         this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(width-1, (int) (height * 0.6)));
@@ -35,6 +36,12 @@ public class WorldMap {
     public String toString() {
         return visualiser.draw(boundary.lowerLeft(), boundary.upperRight());
     }
+
+    public void nextDay() {
+        currentDay++;
+    }
+
+    public int getDay() {return currentDay;}
 
     public Config getConfig() {return config;}
 

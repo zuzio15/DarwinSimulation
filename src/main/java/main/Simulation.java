@@ -28,6 +28,7 @@ public class Simulation {
             spreadFire();
         }
         spawnGrass();
+        map.nextDay();
     }
 
     private void damageAndBodyClean(){
@@ -35,6 +36,7 @@ public class Simulation {
             a.depleteEnergy(map.getConfig().dailyEnergyUsage());
             a.fireTick(map.getConfig().burningDamage());
             if(a.getEnergy()<=0){
+                a.callDayOfDeath(map.getDay());
                 a.unregister(map);
                 return true;
             }

@@ -9,8 +9,12 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private final Genome genome;
     private int energy;
     private int daysLived = 0;
+    private int descendants = 0;
     private int children = 0;
     private int fireTicks = 0;
+    private int dayOfDeath = 0;
+    private Animal parent1;
+    private Animal parent2;
 
     public Animal(Vector2d position, int n, int energy) { // animal created, without any parents
         this.position = position;
@@ -18,10 +22,28 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.energy = energy;
     }
 
-    public Animal(Vector2d position, Genome genome, int energy) {
+    public Animal(Vector2d position, Genome genome, int energy, Animal parent1, Animal parent2) {
         this.position = position;
         this.genome = genome;
         this.energy = energy;
+        this.parent1 = parent1;
+        this.parent2 = parent2;
+        parent1.addDescendants();
+        parent2.addDescendants();
+    }
+
+    public void addDescendants() {
+        this.children++;
+        if (parent1 != null) {
+            parent1.addDescendants();
+        }
+        if (parent2 != null) {
+            parent2.addDescendants();
+        }
+    }
+
+    public void callDayOfDeath(int day) {
+        this.dayOfDeath = day;
     }
 
     public Vector2d getPosition() {
@@ -164,7 +186,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
                 childGenes,
                 config.minimalMutationNumber() + (int) (Math.random() * (config.maximalMutationNumber() - config.minimalMutationNumber())));
 
-        Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion()*2);
+        Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion()*2, this, weaker);
         map.registerElement(child,this.position);
         return child;
 
@@ -173,7 +195,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
     public void drainWhileMating(int cost) {
         this.energy -= cost;
-        this.children += 1;
+        this.children++;
     }
 
 }
