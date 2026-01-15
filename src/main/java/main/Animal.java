@@ -12,6 +12,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private int descendants = 0;
     private int children = 0;
     private int fireTicks = 0;
+    private int plantsEaten = 0;
     private int dayOfDeath = 0;
     private Animal parent1;
     private Animal parent2;
