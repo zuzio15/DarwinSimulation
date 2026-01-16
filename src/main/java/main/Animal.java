@@ -23,6 +23,14 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.energy = energy;
     }
 
+    public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) { // ONLY FOR TESTING PURPOSES
+        this.position = position;
+        this.genome = genome;
+        this.energy = energy;
+        this.children = children;
+        this.daysLived = daysLived;
+    }
+
     public Animal(Vector2d position, Genome genome, int energy, Animal parent1, Animal parent2) {
         this.position = position;
         this.genome = genome;

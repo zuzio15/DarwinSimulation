@@ -7,6 +7,9 @@ public class Fire implements WorldElement{
     public Fire(Vector2d position,  int lifetime) {
         this.position = position;
         this.lifetime = lifetime;
+        if (lifetime <= 0) {
+            throw new IllegalArgumentException("Fire lifetime must be positive upon creation");
+        }
     }
 
     @Override
