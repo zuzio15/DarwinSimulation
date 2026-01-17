@@ -218,9 +218,11 @@ class Vector2dTest {
     void adjacentSpaces() {
         //given
         Vector2d vect = new Vector2d(2, 2);
-
+        Vector2d vect2 = new Vector2d(0,0);
+        Vector2d vect3 = new Vector2d(9,9);
+        WorldMap map = new WorldMap(10,10,new Config());
         //when
-        HashSet<Vector2d> spaces = vect.adjacentSpaces();
+        HashSet<Vector2d> spaces = vect.adjacentSpaces(map);
 
         //then
         assertTrue(spaces.contains(new Vector2d(3, 2)));
@@ -228,5 +230,21 @@ class Vector2dTest {
         assertTrue(spaces.contains(new Vector2d(2, 3)));
         assertTrue(spaces.contains(new Vector2d(2, 1)));
         assertEquals(4, spaces.size());
+
+
+        //when2 wychodzenie za mape
+        HashSet<Vector2d> spaces2 = vect2.adjacentSpaces(map);
+        HashSet<Vector2d> spaces3 = vect3.adjacentSpaces(map);
+
+        //then2
+        assertTrue(spaces2.contains(new Vector2d(1, 0)));
+        assertTrue(spaces2.contains(new Vector2d(0, 1)));
+        assertTrue(spaces2.contains(new Vector2d(9, 0)));
+        assertTrue(spaces3.contains(new Vector2d(9, 8)));
+        assertTrue(spaces3.contains(new Vector2d(8, 9)));
+        assertTrue(spaces3.contains(new Vector2d(0, 9)));
+
+
+
     }
 }

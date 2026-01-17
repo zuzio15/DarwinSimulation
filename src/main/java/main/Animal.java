@@ -9,7 +9,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private final Genome genome;
     private int energy;
     private int daysLived = 0;
-    private int descendants = 0;
+    private int descendants = 0; //potrzebne?
     private int children = 0;
     private int fireTicks = 0;
     private int plantsEaten = 0;
@@ -42,7 +42,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     }
 
     public void addDescendants() {
-        this.children++;
+        this.children++; //czy tu powinno byc children czy descendants bo mamy tez descendants ale nie uzywamy
         if (parent1 != null) {
             parent1.addDescendants();
         }
@@ -58,6 +58,11 @@ public class Animal implements WorldElement, Comparable<Animal> {
     public Vector2d getPosition() {
         return position;
     }
+
+    public int getChildren() {
+        return children;
+    }
+
 
     public void lightOnFire(int burningTime) {
         this.fireTicks = burningTime;
@@ -95,7 +100,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
     @Override
     public String toString(){
         return  switch (this.getOrientation()){
-            case N -> "N-";
+            case N -> "N-";  //robie testy i patrze czemu tu jest ta pauza (usunelam ją
+                                // na chwile i printowanie wyglada tak samo chyba, czy to potrzebne)?
             case E -> "E-";
             case W -> "W-";
             case S -> "S-";

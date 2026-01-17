@@ -1,0 +1,191 @@
+package main;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AnimalTest {
+
+    @Test
+    void addDescendants() {
+        //given
+        WorldMap map = new WorldMap(10,10,new Config());
+        Animal animal=new Animal(new Vector2d(2,2),5,10);
+        Animal animal2=new Animal(new Vector2d(2,2),4,7);
+        Animal animal3 = new Animal(new Vector2d(2,2),new Genome(4),5,animal,animal2);
+        Animal animal4= new Animal(new Vector2d(2,2),new Genome(4),5,animal,animal3);
+        //when
+        animal.addDescendants();
+        animal3.addDescendants();
+        animal4.addDescendants();
+
+        //then
+        assertEquals(7,animal.getChildren());
+        assertEquals(4,animal2.getChildren());
+        assertEquals(3,animal3.getChildren());
+        assertEquals(1,animal4.getChildren());
+
+    }
+
+
+    @Test
+    void fireTick() {
+        //given
+        Animal animal=new Animal(new Vector2d(2,2),5,10);
+        animal.lightOnFire(2);
+        //when
+        animal.fireTick(4);
+        //then
+        assertEquals(6,animal.getEnergy());
+
+        //when2
+
+        animal.fireTick(4);
+        animal.fireTick(4);
+        animal.fireTick(4);
+        animal.fireTick(4);
+
+        //then
+
+        assertEquals(2,animal.getEnergy());
+
+    }
+
+    @Test
+    void depleteEnergy() {
+        //given
+
+        Animal animal=new Animal(new Vector2d(2,2),5,10);
+
+        //when
+        animal.depleteEnergy(5);
+
+        //then
+        assertEquals(5, animal.getEnergy());
+    }
+
+    @Test
+    void register() {
+        //given
+
+        WorldMap map = new WorldMap(10,10,new Config());
+        Animal animal=new Animal(new Vector2d(2,2),5,10);
+        Animal animal2=new Animal(new Vector2d(2,2),4,7);
+
+        //when
+        animal.register(map);
+        //then
+        assertTrue(map.getAnimalsAt(new Vector2d(2,2)).contains(animal));
+
+        //when2
+        animal2.register(map);
+
+        //then2
+        assertTrue(map.getAnimalsAt(new Vector2d(2,2)).contains(animal));
+        assertTrue(map.getAnimalsAt(new Vector2d(2,2)).contains(animal2));
+
+    }
+
+    @Test
+    void unregister() {
+        //given
+        WorldMap map = new WorldMap(10,10,new Config());
+        Animal animal=new Animal(new Vector2d(2,2),5,10);
+        Animal animal2=new Animal(new Vector2d(2,2),4,7);
+        animal.register(map);
+        animal2.register(map);
+
+        //when
+        animal.unregister(map);
+
+        //then
+
+        assertTrue(map.getAnimalsAt(new Vector2d(2,2)).contains(animal2));
+        assertFalse(map.getAnimalsAt(new Vector2d(2,2)).contains(animal));
+
+        //when2
+        animal2.unregister(map);
+        //then2
+        assertFalse(map.getAnimalsAt(new Vector2d(2,2)).contains(animal2));
+        assertTrue(map.getAnimalsAt(new Vector2d(2,2)).isEmpty());
+
+        //czy tutaj dodac unregister w pustym miejscu?? jakiś wyjątek??
+    }
+
+
+    @Test
+    void isAt() {
+        //given
+        Animal animal=new Animal(new Vector2d(2,2),5,10);
+
+
+        //then
+        assertTrue(animal.isAt(new Vector2d(2,2)));
+        assertFalse(animal.isAt(new Vector2d(3,2)));
+
+    }
+
+    @Test
+    void testToString() {
+        //given
+        WorldMap map = new WorldMap(10,10,new Config());
+        Animal animal = new Animal(new Vector2d(2,2),new Genome(4),10,5,10);
+
+        //when
+        animal.move(map);
+        String result = animal.getOrientation().toString();
+
+        //then
+
+        assertEquals(result,animal.toString());     //czy ja to tak moge zrobić????
+                                                    //przez pauze to nie zawsze porzejdzie (patrz animal)
+
+    }
+
+    @Test
+    void move() {
+
+    }
+
+    @Test
+    void compareTo() {
+        //given
+        Animal animal = new Animal(new Vector2d(2,2),new Genome(4),10,5,10);
+        Animal animal2 = new Animal(new Vector2d(2,2),new Genome(4),9,5,10);
+        Animal animal3 = new Animal(new Vector2d(2,2),new Genome(4),10,5,4);
+        Animal animal4 = new Animal(new Vector2d(2,2),new Genome(4),10,3,10);
+
+        //then
+        assertEquals(1,animal.compareTo(animal2));
+        assertEquals(0,animal.compareTo(animal));
+        assertEquals(1,animal.compareTo(animal3));
+        assertEquals(1,animal.compareTo(animal4));
+    }
+
+    @Test
+    void eat() {
+        //given
+        Animal animal = new Animal(new Vector2d(2,2),new Genome(4),10,5,10);
+        WorldMap map = new WorldMap(10,10,new Config());
+        map.registerElement(new Grass(new Vector2d(2,2)),new Vector2d(2,2));
+        Config config=new Config();
+        int e = config.consumptionEnergy();
+
+        //when
+        animal.eat(map);
+
+        //then
+
+        assertNull(map.getGrassAt(new Vector2d(2, 2)));
+        assertEquals(4+e,animal.getEnergy());
+
+    }
+
+    @Test
+    void mate() {
+    }
+
+    @Test
+    void drainWhileMating() {
+    }
+}
