@@ -53,4 +53,27 @@ public class Genome
         public ArrayList<Integer> getGenes() {
             return genes;
         }
+
+        /**
+         * Constructor made for animal movement testing purposes. Allows choice of current gene.
+         * @param genomeLength length of genome
+         * @param genes premade genes
+         * @param mutations number of mutations
+         * @param currGene currently chosen gene
+         */
+        public Genome(int genomeLength, ArrayList<Integer> genes, int mutations, int currGene) { // set genome
+            this.currGene = currGene;
+            this.genes = genes;
+
+            //mutations handling
+            ArrayList<Boolean> shift = new ArrayList<>();
+            for (int i = 0; i < genomeLength; i++) {shift.add(i < mutations);}
+            Collections.shuffle(shift);
+
+            for (int i = 0; i < genomeLength; i++) {
+                if (shift.get(i)) {
+                    genes.set(i, (int) (Math.random() * 8));
+                }
+            }
+        }
     }

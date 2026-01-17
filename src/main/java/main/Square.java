@@ -9,6 +9,7 @@ public class Square {
     HashSet<Animal> animals;
     Grass grass;
     Fire fire;
+    int grassCount = 0;
 
     public Square() {
         this.animals = new HashSet<>();
@@ -22,6 +23,7 @@ public class Square {
             this.animals.add((Animal) element);
         } else if (element instanceof Grass) {
             if (fire == null) this.grass = (Grass) element;
+            this.grassCount += 1;
         } else if (element instanceof Fire) {
             this.fire = (Fire) element;
             this.grass = null;

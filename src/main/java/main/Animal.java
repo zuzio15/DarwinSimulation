@@ -126,9 +126,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
         //IO.println("przewidywana pozycja: " + newPosition);
 
         if (!map.getBoundary().isWithinVerticalBounds(newPosition)) { // granice góra/dół
-            //newPosition = this.position.add(this.orientation.getVector().deflect());
-            newPosition = this.position.add(new Vector2d(this.orientation.getVector().getX(),0) );
-            this.orientation=MapDirection.fromNumber((temp+4)%7);
+            newPosition = this.position.add(this.orientation.getVector().opposite());
+            this.orientation=MapDirection.fromNumber((temp+4)%8);
         }
 
         int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
@@ -185,6 +184,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
             }
         }
         energy += map.getConfig().consumptionEnergy();
+        plantsEaten++;
     }
 
     public Animal mate(Animal weaker, WorldMap map) {

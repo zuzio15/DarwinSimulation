@@ -9,11 +9,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class WorldMapTest {
 
     @Test
-    void testToString() { //nie wiem czy to chcemy testowac ale jak tak to gg
-
-    }
-
-    @Test
     void nextDay() {
         //given
         WorldMap map = new WorldMap(10,10,new Config());

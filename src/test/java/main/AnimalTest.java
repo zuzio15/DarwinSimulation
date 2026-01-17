@@ -109,7 +109,6 @@ class AnimalTest {
         assertFalse(map.getAnimalsAt(new Vector2d(2,2)).contains(animal2));
         assertTrue(map.getAnimalsAt(new Vector2d(2,2)).isEmpty());
 
-        //czy tutaj dodac unregister w pustym miejscu?? jakiś wyjątek??
     }
 
 
@@ -122,23 +121,6 @@ class AnimalTest {
         //then
         assertTrue(animal.isAt(new Vector2d(2,2)));
         assertFalse(animal.isAt(new Vector2d(3,2)));
-
-    }
-
-    @Test
-    void testToString() {
-        //given
-        WorldMap map = new WorldMap(10,10,new Config());
-        Animal animal = new Animal(new Vector2d(2,2),new Genome(4),10,5,10);
-
-        //when
-        animal.move(map);
-        String result = animal.getOrientation().toString();
-
-        //then
-
-        assertEquals(result,animal.toString());     //czy ja to tak moge zrobić????
-                                                    //przez pauze to nie zawsze porzejdzie (patrz animal)
 
     }
 

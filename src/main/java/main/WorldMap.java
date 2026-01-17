@@ -84,7 +84,7 @@ public class WorldMap {
         return squares[position.getY()][position.getX()].getAnimalsOrderedByPower();
     }
 
-
+    public Square[][] getSquares() {return squares;}
 
     public Grass getGrassAt(Vector2d position) {
         return squares[position.getY()][position.getX()].getGrass();
