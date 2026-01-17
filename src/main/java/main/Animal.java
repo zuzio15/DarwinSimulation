@@ -1,6 +1,7 @@
 package main;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class Animal implements WorldElement, Comparable<Animal> {
 
@@ -37,18 +38,6 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.energy = energy;
         this.parent1 = parent1;
         this.parent2 = parent2;
-        parent1.addDescendants();
-        parent2.addDescendants();
-    }
-
-    public void addDescendants() {
-        this.descendants++;
-        if (parent1 != null) {
-            parent1.addDescendants();
-        }
-        if (parent2 != null) {
-            parent2.addDescendants();
-        }
     }
 
     public void callDayOfDeath(int day) {
@@ -178,7 +167,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         if(map.getConfig().variant()){
             if((int)(Math.random()*100)<map.getConfig().firePercentage()){
                 map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
-                IO.println("rozpruszylem ogien na" + position);
+                IO.println("Zaprószyłem ogień na" + position);
                 this.lightOnFire(map.getConfig().burningTime());
                 return;
             }
@@ -214,6 +203,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion()*2, this, weaker);
 
         map.registerElement(child,this.position);
+        map.notifyChildAncestors();
         return child;
 
 
@@ -222,6 +212,17 @@ public class Animal implements WorldElement, Comparable<Animal> {
     public void drainWhileMating(int cost) {
         this.energy -= cost;
         this.children++;
+    }
+
+    public void notifyDescendant() {
+        this.descendants++;
+    }
+
+    public HashSet<Animal> getParents() {
+        HashSet<Animal> result = new HashSet<>();
+        if (parent1 != null) {result.add(parent1);}
+        if (parent2 != null) {result.add(parent2);}
+        return result;
     }
 
 }

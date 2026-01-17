@@ -1,7 +1,20 @@
 package main;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class DataObserver {
-    private final ArrayList<Animal> animals = new ArrayList<>();
+    private final ArrayList<Animal> animalsByTime = new ArrayList<>();
+    private final HashSet<Animal> animals = new HashSet<>();
+
+    public void registerAnimal(Animal animal) {
+        if (!animals.contains(animal)) {
+            animalsByTime.add(animal);
+            animals.add(animal);
+        }
+    }
+
+    public ArrayList<Animal> getAllAnimalsByTime() {return animalsByTime;}
+
+
 }

@@ -10,23 +10,22 @@ import static org.junit.jupiter.api.Assertions.*;
 class AnimalTest {
 
     @Test
-    void addDescendants() {
+    void descendants() {
         //given
-        WorldMap map = new WorldMap(10,10,new Config());
-        Animal animal=new Animal(new Vector2d(2,2),5,10);
-        Animal animal2=new Animal(new Vector2d(2,2),4,7);
-        Animal animal3 = new Animal(new Vector2d(2,2),new Genome(4),5,animal,animal2);
-        Animal animal4= new Animal(new Vector2d(2,2),new Genome(4),5,animal,animal3);
+        WorldMap map = new WorldMap(10,10,new Config( 10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2));
+        Animal animal1 = new Animal(new Vector2d(2,2),10,1000);
+        Animal animal2 = new Animal(new Vector2d(2,2),10,1000);
+        map.registerElement(animal1, animal1.getPosition());
+        map.registerElement(animal2, animal2.getPosition());
+        Animal animal3 = animal1.mate(animal2, map);
+        Animal animal4 = animal3.mate(animal1, map);
         //when
-        animal.addDescendants();
-        animal3.addDescendants();
-        animal4.addDescendants();
 
         //then
-        assertEquals(7,animal.getDescendants());
-        assertEquals(4,animal2.getDescendants());
-        assertEquals(3,animal3.getDescendants());
-        assertEquals(1,animal4.getDescendants());
+        assertEquals(2,animal1.getDescendants());
+        assertEquals(2,animal2.getDescendants());
+        assertEquals(1,animal3.getDescendants());
+        assertEquals(0,animal4.getDescendants());
 
     }
 
@@ -174,10 +173,8 @@ class AnimalTest {
     void eat() {
         //given
         Animal animal = new Animal(new Vector2d(2,2),new Genome(4),10,5,10);
-        WorldMap map = new WorldMap(10,10,new Config());
+        WorldMap map = new WorldMap(10,10,new Config(10, 10, false, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2));
         map.registerElement(new Grass(new Vector2d(2,2)),new Vector2d(2,2));
-        Config config=new Config();
-        int e = config.consumptionEnergy();
 
         //when
         animal.eat(map);
@@ -185,20 +182,19 @@ class AnimalTest {
         //then
 
         assertNull(map.getGrassAt(new Vector2d(2, 2)));
-        assertEquals(4+e,animal.getEnergy());
+        assertEquals(map.getConfig().consumptionEnergy() + 10,animal.getEnergy());
 
     }
 
     @Test
     void mate() {
         //given
-        WorldMap map = new WorldMap(10,10,new Config());
-        Config config = map.getConfig();
-        int n = config.genomeLength();
+        WorldMap map = new WorldMap(10,10,new Config( 10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2));
+        int n = map.getConfig().genomeLength();
         Animal animal = new Animal(new Vector2d(2,2),new Genome(n),10,5,10);
         Animal animal2 = new Animal(new Vector2d(2,2),new Genome(n),9,5,10);
 
-        int e=config.matingEnergyDepletion();
+        int e= map.getConfig().matingEnergyDepletion();
         animal.register(map);
         animal2.register(map);
 

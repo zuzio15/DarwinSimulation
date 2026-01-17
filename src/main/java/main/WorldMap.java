@@ -3,6 +3,7 @@ package main;
 import main.util.ConsoleVisualiser;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 
 public class WorldMap {
@@ -15,6 +16,7 @@ public class WorldMap {
     private final HashSet<Vector2d> occupiedByFire = new HashSet<>();
     private final HashSet<Vector2d> noGrassInJungle = new HashSet<>();
     private final HashSet<Vector2d> noGrassInSteps = new HashSet<>();
+    private final DataObserver dataLog = new DataObserver();
     private int currentDay = 0;
 
     public WorldMap(int height, int width, Config config) {
@@ -53,6 +55,7 @@ public class WorldMap {
         squares[position.getY()][position.getX()].register(element);
         if (element instanceof Animal) {
             occupiedByAnimals.add(position);
+            dataLog.registerAnimal((Animal) element);
         }
         else if (element instanceof Fire) {
             occupiedByFire.add(position);
@@ -84,7 +87,9 @@ public class WorldMap {
         return squares[position.getY()][position.getX()].getAnimalsOrderedByPower();
     }
 
-    public Square[][] getSquares() {return squares;}
+    public Square[] getSquares1D() {return Arrays.stream(squares)
+                                            .flatMap(Arrays::stream)
+                                            .toArray(Square[]::new);}
 
     public Grass getGrassAt(Vector2d position) {
         return squares[position.getY()][position.getX()].getGrass();
@@ -109,4 +114,25 @@ public class WorldMap {
         return noGrassInSteps;
     }
 
+    public DataObserver getDataLog() {
+        return dataLog;
+    }
+
+    /**
+     * Notifies all ancestors of the child to increment their descendant count.
+     * <b>Assumes that the child in question is the last one added</b>
+     */
+    public void notifyChildAncestors() {
+        ArrayList<Animal> allAnimals = dataLog.getAllAnimalsByTime();
+        int i = allAnimals.size() - 2;
+        HashSet<Animal> parents = allAnimals.getLast().getParents();
+        while (i >= 0) {
+            Animal currAnimal = allAnimals.get(i);
+            if (parents.contains(currAnimal)) {
+                currAnimal.notifyDescendant();
+                parents.addAll(currAnimal.getParents());
+            }
+            i--;
+        }
+    }
 }
