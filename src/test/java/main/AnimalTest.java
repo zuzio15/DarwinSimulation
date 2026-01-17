@@ -2,6 +2,9 @@ package main;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class AnimalTest {
@@ -109,6 +112,7 @@ class AnimalTest {
         assertFalse(map.getAnimalsAt(new Vector2d(2,2)).contains(animal2));
         assertTrue(map.getAnimalsAt(new Vector2d(2,2)).isEmpty());
 
+        //czy tutaj dodac unregister w pustym miejscu?? jakiś wyjątek??
     }
 
 
@@ -125,7 +129,29 @@ class AnimalTest {
     }
 
     @Test
-    void move() { //nie wiem jak to bo tez randomowe ale jak printowalam po kolei to dziala
+    void move() {
+        //given
+        WorldMap map = new WorldMap(10,10,new Config());
+        ArrayList<Integer> genes = new ArrayList<>(List.of(0, 0, 6, 0));
+        Genome genome = new Genome(5,genes,0,0);
+        Animal animal= new Animal(new Vector2d(8,8), genome,10,2,5);
+
+        //when
+        animal.move(map);
+        //then
+        assertEquals(new Vector2d(8,9),animal.getPosition());
+        //when2
+        animal.move(map);
+        //then2
+        assertEquals(new Vector2d(8,8),animal.getPosition());
+        //when3
+        animal.move(map);
+        //then3
+        assertEquals(new Vector2d(9,8),animal.getPosition());
+        //when4
+        animal.move(map);
+        //then5
+        assertEquals(new Vector2d(0,8),animal.getPosition());
 
     }
 
@@ -187,7 +213,7 @@ class AnimalTest {
         assertEquals(3,map.getAnimalsAt(new Vector2d(2,2)).size());
         assertTrue(map.getAnimalsAt(new Vector2d(2,2)).contains(child));
 
-        //test na randomowosc genomu??
+
 
     }
 
