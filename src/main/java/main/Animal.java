@@ -9,7 +9,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private final Genome genome;
     private int energy;
     private int daysLived = 0;
-    private int descendants = 0; //potrzebne?
+    private int descendants = 0;
     private int children = 0;
     private int fireTicks = 0;
     private int plantsEaten = 0;
@@ -42,7 +42,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     }
 
     public void addDescendants() {
-        this.children++; //czy tu powinno byc children czy descendants bo mamy tez descendants ale nie uzywamy
+        this.descendants++;
         if (parent1 != null) {
             parent1.addDescendants();
         }
@@ -63,6 +63,9 @@ public class Animal implements WorldElement, Comparable<Animal> {
         return children;
     }
 
+    public int getDescendants() {
+        return descendants;
+    }
 
     public void lightOnFire(int burningTime) {
         this.fireTicks = burningTime;
@@ -185,6 +188,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     }
 
     public Animal mate(Animal weaker, WorldMap map) {
+
         Config config = map.getConfig();
         float proportion = (float) weaker.getEnergy() / ((float) this.getEnergy() + (float) weaker.getEnergy());
         this.drainWhileMating(config.matingEnergyDepletion());
@@ -208,6 +212,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
                 config.minimalMutationNumber() + (int) (Math.random() * (config.maximalMutationNumber() - config.minimalMutationNumber())));
 
         Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion()*2, this, weaker);
+
         map.registerElement(child,this.position);
         return child;
 

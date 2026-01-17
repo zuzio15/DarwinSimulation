@@ -20,10 +20,10 @@ class AnimalTest {
         animal4.addDescendants();
 
         //then
-        assertEquals(7,animal.getChildren());
-        assertEquals(4,animal2.getChildren());
-        assertEquals(3,animal3.getChildren());
-        assertEquals(1,animal4.getChildren());
+        assertEquals(7,animal.getDescendants());
+        assertEquals(4,animal2.getDescendants());
+        assertEquals(3,animal3.getDescendants());
+        assertEquals(1,animal4.getDescendants());
 
     }
 
@@ -143,7 +143,7 @@ class AnimalTest {
     }
 
     @Test
-    void move() {
+    void move() { //nie wiem jak to bo tez randomowe ale jak printowalam po kolei to dziala
 
     }
 
@@ -183,9 +183,30 @@ class AnimalTest {
 
     @Test
     void mate() {
+        //given
+        WorldMap map = new WorldMap(10,10,new Config());
+        Config config = map.getConfig();
+        int n = config.genomeLength();
+        Animal animal = new Animal(new Vector2d(2,2),new Genome(n),10,5,10);
+        Animal animal2 = new Animal(new Vector2d(2,2),new Genome(n),9,5,10);
+
+        int e=config.matingEnergyDepletion();
+        animal.register(map);
+        animal2.register(map);
+
+        //when
+        Animal child =animal.mate(animal2,map);
+
+        //then
+        assertEquals(10-e,animal.getEnergy());
+        assertEquals(9-e,animal2.getEnergy());
+        assertEquals(6,animal.getChildren());
+        assertEquals(6,animal2.getChildren());
+        assertEquals(3,map.getAnimalsAt(new Vector2d(2,2)).size());
+        assertTrue(map.getAnimalsAt(new Vector2d(2,2)).contains(child));
+
+        //test na randomowosc genomu??
+
     }
 
-    @Test
-    void drainWhileMating() {
-    }
 }

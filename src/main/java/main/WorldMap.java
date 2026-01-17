@@ -18,7 +18,7 @@ public class WorldMap {
     private int currentDay = 0;
 
     public WorldMap(int height, int width, Config config) {
-        this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(width-1, (int) (height * 0.6)));
+        this.jungle = new Boundary(new Vector2d(0, (int) (height * 0.4)), new Vector2d(width-1, (int) (height * 0.6)-1)); //dodalam tu -1 bo przy testach sie okazalo ze jak mamy mape 5x5 to az 2 rzedy sa jungli (40%)
         this.config = config;
         this.squares = new Square[height][width];
         for(int i=0;i<height;i++){ //dorzuciłam tu inicjalizacje square bo wywalało nullpointerexeption w generowanie trawy
@@ -47,6 +47,8 @@ public class WorldMap {
 
     public Boundary getBoundary() {return boundary;}
 
+
+    //sugestia na kiedys: mozna by zrobic element.getPosition na poczatku i nie przekazywac position bo to trch nie potrzebne
     public void registerElement(WorldElement element, Vector2d position) {
         squares[position.getY()][position.getX()].register(element);
         if (element instanceof Animal) {
