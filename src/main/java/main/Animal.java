@@ -6,7 +6,7 @@ import java.util.HashSet;
 public class Animal implements WorldElement, Comparable<Animal> {
 
     private Vector2d position;
-    private MapDirection orientation = MapDirection.N;
+    private MapDirection orientation = (MapDirection.fromNumber ((int) (Math.random()*8)));
     private final Genome genome;
     private int energy;
     private int daysLived = 0;
@@ -25,6 +25,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     }
 
     public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) { // ONLY FOR TESTING PURPOSES
+        this.orientation=  MapDirection.N;
         this.position = position;
         this.genome = genome;
         this.energy = energy;
