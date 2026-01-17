@@ -10,6 +10,8 @@ public class Void {
         for(int i=0; i<20;i++){
             simulation.run();
             IO.println(map.toString());
+            IO.println("dzien: "+ i);
+
 
         }
     }

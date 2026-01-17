@@ -36,12 +36,19 @@ public class Vector2d {
         return new Vector2d(this.x - other.x, this.y - other.y);
     }
 
-    public HashSet<Vector2d> adjacentSpaces(){
+    public HashSet<Vector2d> adjacentSpaces(WorldMap map){
         HashSet<Vector2d> result = new HashSet<>();
-        result.add(this.add(new Vector2d(1,0)));
-        result.add(this.add(new Vector2d(0,1)));
-        result.add(this.add(new Vector2d(-1,0)));
-        result.add(this.add(new Vector2d(0,-1)));
+        if(map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0,1)))){
+            result.add(this.add(new Vector2d(0,1)));
+        }
+
+        if(map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0,-1)))){
+            result.add(this.add(new Vector2d(0,-1)));
+        }
+
+        int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
+        result.add(new Vector2d((this.getX()+2 + boundaryX) % (boundaryX+1), this.getY()));
+        result.add(new Vector2d((this.getX() + boundaryX) % (boundaryX+1), this.getY()));
 
         return  result;
     }

@@ -111,17 +111,22 @@ public class Animal implements WorldElement, Comparable<Animal> {
         int temp = genome.getGene() + this.orientation.toNumber();
         temp = temp % 8;
         this.orientation = MapDirection.fromNumber(temp);
+        //O.println("ide z " + this.position + "w kierunku  "  + this.orientation );
 
         Vector2d newPosition = this.position.add(this.orientation.getVector());
+        //IO.println("przewidywana pozycja: " + newPosition);
 
         if (!map.getBoundary().isWithinVerticalBounds(newPosition)) { // granice góra/dół
-            newPosition = this.position.add(this.orientation.getVector().deflect());
+            //newPosition = this.position.add(this.orientation.getVector().deflect());
+            newPosition = this.position.add(new Vector2d(this.orientation.getVector().getX(),0) );
+            this.orientation=MapDirection.fromNumber((temp+4)%7);
         }
 
         int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
-        newPosition = new Vector2d((newPosition.getX() + boundaryX) % boundaryX, newPosition.getY());
+        newPosition = new Vector2d((newPosition.getX() + boundaryX+1) % (boundaryX+1), newPosition.getY()); //wiem jak to wyglada ale to działa nie zmieniaj bez potrzeby!!!!!
 
         this.position = newPosition;
+        //IO.println("koncowa pozycja" + newPosition);
         this.daysLived+=1;
         register(map);
 
@@ -165,6 +170,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         if(map.getConfig().variant()){
             if((int)(Math.random()*100)<map.getConfig().firePercentage()){
                 map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
+                IO.println("rozpruszylem ogien na" + position);
                 this.lightOnFire(map.getConfig().burningTime());
                 return;
             }

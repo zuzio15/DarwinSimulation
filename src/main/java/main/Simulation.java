@@ -1,6 +1,7 @@
 package main;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public class Simulation {
@@ -79,11 +80,13 @@ public class Simulation {
     }
 
     private void spreadFire(){
-        for(Vector2d f: map.getFireSpaces()){
-
-            for (Vector2d pos :f.adjacentSpaces()){ //rozprzestrzenianie sie ognia
-                if(map.getGrassAt(pos)!=null){
+        HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());  //kopiuje zeby nie bylo concurent modification exception - może tu istnieje optymalniejsze rozwiazanie - problem na pozniej
+        for(Vector2d f: fireSpacesCopy){
+            for (Vector2d pos :f.adjacentSpaces(map)){ //rozprzestrzenianie sie ognia
+                //IO.println("miesce obok: " + pos);
+                if( map.getGrassAt(pos)!=null){
                     map.registerElement(new Fire(pos, config.burningTime()),pos);
+                    //IO.println("dodaje ogien" + pos );
                     for (Animal a: map.getAnimalsAt(pos)) {
                         a.lightOnFire(map.getConfig().burningTime());
                     }
@@ -93,7 +96,7 @@ public class Simulation {
             map.getFireAt(f).depleteLifetime();  //wypalanie sie ognia
             if(map.getFireAt(f).getLifetime()==0){
                 map.unregisterElement(map.getFireAt(f),f);
-            } if (map.getFireAt(f).getLifetime()<0) {
+            } if (map.getFireAt(f) !=null &&map.getFireAt(f).getLifetime()<0) {
                 IO.println("[WARNING] Overdue unextingushed fire at %s".formatted(f));
             }
 
