@@ -1,6 +1,5 @@
 package main;
 
-import main.model.Config;
 import main.model.Grass;
 import main.model.Vector2d;
 import main.model.WorldMap;

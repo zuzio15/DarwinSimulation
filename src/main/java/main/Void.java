@@ -1,6 +1,5 @@
 package main;
 
-import main.model.Config;
 import main.model.Simulation;
 import main.model.WorldMap;
 

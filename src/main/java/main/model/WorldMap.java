@@ -1,5 +1,6 @@
 package main.model;
 
+import main.Config;
 import main.model.util.ConsoleVisualiser;
 
 import java.util.ArrayList;

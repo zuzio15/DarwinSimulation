@@ -1,5 +1,7 @@
 package main.model;
 
+import main.Config;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 

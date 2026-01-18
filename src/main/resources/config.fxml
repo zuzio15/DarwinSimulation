@@ -34,7 +34,7 @@
             <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Szerokość: " />
-                  <TextField id="widthInputInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="50">
+                  <TextField fx:id="widthInputInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="50" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Szerokość mapy (liczba komórek). Zwierzęta przekraczające wschodnie i zachodnie granice pojawią się z drugiej strony" />
                      </tooltip>
@@ -43,7 +43,7 @@
                      </HBox.margin>
                   </TextField>
                   <Label layoutX="30.0" layoutY="52.0" text="Wysokość: " />
-                  <TextField id="heightInputInput" alignment="CENTER" layoutX="89.0" layoutY="48.0" prefHeight="25.0" prefWidth="70.0" promptText="50">
+                  <TextField fx:id="heightInputInput" alignment="CENTER" layoutX="89.0" layoutY="48.0" prefHeight="25.0" prefWidth="70.0" promptText="50">
                      <tooltip>
                         <Tooltip text="Wysokośc mapy (liczba komórek). Zwierzęta próbujące przekroczyć północną i południową granicę odbiją się od krawędzi" />
                      </tooltip>
@@ -62,7 +62,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="10.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Wariant pożarów" />
-                  <CheckBox id="fireVariantSwitch" mnemonicParsing="false">
+                  <CheckBox fx:id="fireVariantSwitch" mnemonicParsing="false">
                      <tooltip>
                         <Tooltip text="Aktywuje wariant projektu. Zwierzęta mogą zaprószyć ogień, który się rozprzestrzenia i zadaje obrażenia" />
                      </tooltip>
@@ -71,7 +71,7 @@
                      </HBox.margin>
                   </CheckBox>
                   <Label text="Czas płonięcia:" />
-                  <TextField id="burningTimeInput" alignment="CENTER" prefHeight="25.0" prefWidth="46.0" promptText="4">
+                  <TextField fx:id="burningTimeInput" alignment="CENTER" prefHeight="25.0" prefWidth="46.0" promptText="4" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Czas płonięcia trawy lub zwierzęcia po podpaleniu, w dniach" />
                      </tooltip>
@@ -80,7 +80,7 @@
                      </HBox.margin>
                   </TextField>
                   <Label layoutX="177.0" layoutY="14.0" text="Obrażenia:" />
-                  <TextField id="fireDamageInput" alignment="CENTER" layoutX="275.0" layoutY="10.0" prefHeight="25.0" prefWidth="50.0" promptText="4">
+                  <TextField fx:id="fireDamageInput" alignment="CENTER" layoutX="275.0" layoutY="10.0" prefHeight="25.0" prefWidth="50.0" promptText="4" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Obrażenia od ognia zadawane zwierzęciu każdego dnia, którego płonie" />
                      </tooltip>
@@ -95,7 +95,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="110.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Startowa liczba roślin: " />
-                  <TextField id="startingPlantsInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="1000">
+                  <TextField fx:id="startingPlantsInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="1000" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Liczba roślin generowana na początku symulacji" />
                      </tooltip>
@@ -111,7 +111,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="210.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Energia pożywienia: " />
-                  <TextField id="eatingRecoveryInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="50">
+                  <TextField fx:id="eatingRecoveryInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="50" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Energia odnawiana przez zwierzę za zjedzenie trawy" />
                      </tooltip>
@@ -127,7 +127,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="184.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Dzienny przyrost roślin: " />
-                  <TextField id="dailyPlantGrowthInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="20">
+                  <TextField fx:id="dailyPlantGrowthInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="20" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Liczba roślin wyrastających na mapie każdego dnia" />
                      </tooltip>
@@ -143,7 +143,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="272.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Startowa liczba zwierząt: " />
-                  <TextField id="startingAnimalsInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="100">
+                  <TextField fx:id="startingAnimalsInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="100" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Liczba zwierząt generowana na mapie na początku symulacji" />
                      </tooltip>
@@ -159,7 +159,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="126.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Zużycie energii: " />
-                  <TextField id="dailyEnergyDepletionInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="5">
+                  <TextField fx:id="dailyEnergyDepletionInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="5" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Energia tracona przez zwierzę na koniec każdego dnia" />
                      </tooltip>
@@ -175,7 +175,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="184.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Energia rozmnażania: " />
-                  <TextField id="minMatingEnergyInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="200">
+                  <TextField fx:id="minMatingEnergyInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="200" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Ilość energii potrzebnej, aby zwierzę było najedzone i mogło się rozmnażać" />
                      </tooltip>
@@ -184,7 +184,7 @@
                      </HBox.margin>
                   </TextField>
                   <Label text="Koszt energii rozmnażania: " />
-                  <TextField id="matingEnergyTransferInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="200">
+                  <TextField fx:id="matingEnergyTransferInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="200" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Energia zużywana przez zwierzę na rozmnażanie i przekazywana potomkowi" />
                      </tooltip>
@@ -203,7 +203,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="301.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Min. mutacje potomka:" />
-                  <TextField id="minMutationsInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="0">
+                  <TextField fx:id="minMutationsInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="0" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Minimalna liczba mutacji u potomków. Każda mutacja to 1 gen zmieniony na losowy." />
                      </tooltip>
@@ -212,7 +212,7 @@
                      </HBox.margin>
                   </TextField>
                   <Label layoutX="30.0" layoutY="19.0" text="Max. mutacje potomka:" />
-                  <TextField id="maxMutationsInput" alignment="CENTER" layoutX="228.0" layoutY="15.0" prefHeight="25.0" prefWidth="70.0" promptText="6">
+                  <TextField fx:id="maxMutationsInput" alignment="CENTER" layoutX="228.0" layoutY="15.0" prefHeight="25.0" prefWidth="70.0" promptText="6" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Maksymalna liczba mutacji u potomków. Każda mutacja to 1 gen zmieniony na losowy." />
                      </tooltip>
@@ -228,7 +228,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="244.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Długość genomu" />
-                  <TextField alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="15">
+                  <TextField alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="15" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Długość genomu zwierzęcia. Długość genomu wyznacza liczbę genów, przez które zwierzę iteruje cyklicznie." />
                      </tooltip>
@@ -244,7 +244,7 @@
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="269.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label text="Czas między symulacjami dnia (ms)" />
-                  <TextField id="simTickLengthInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="50">
+                  <TextField fx:id="simTickLengthInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="50" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Czas między kolejnymi dniami podczas działania symulacji, w milisekundach" />
                      </tooltip>
@@ -259,7 +259,7 @@
             </HBox>
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="227.0" prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <Label id="errorInfo" text="Tekst błędu" textFill="RED" />
+                  <Label fx:id="errorInfo" textFill="RED" />
                </children>
                <padding>
                   <Insets left="20.0" />
@@ -270,7 +270,7 @@
                   <Insets left="20.0" />
                </padding>
                <children>
-                  <Button id="savePreset" mnemonicParsing="false" text="Zapisz do pliku">
+                  <Button fx:id="savePreset" mnemonicParsing="false" text="Zapisz do pliku">
                      <tooltip>
                         <Tooltip text="Zapisz ustawienia do pliku .txt" />
                      </tooltip>
@@ -281,7 +281,7 @@
                         <Insets bottom="10.0" left="30.0" right="30.0" top="10.0" />
                      </padding>
                   </Button>
-                  <Button id="loadPreset" layoutX="200.0" layoutY="10.0" mnemonicParsing="false" text="Wczytaj z pliku">
+                  <Button fx:id="loadPreset" layoutX="200.0" layoutY="10.0" mnemonicParsing="false" text="Wczytaj z pliku">
                      <tooltip>
                         <Tooltip text="Wczytaj ustawienia z pliku .txt" />
                      </tooltip>
@@ -302,7 +302,7 @@
                   <Insets left="20.0" />
                </padding>
                <children>
-                  <Button layoutX="291.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: #389953;" text="Uruchom" textFill="WHITE">
+                  <Button fx:id="runButton" layoutX="291.0" layoutY="10.0" mnemonicParsing="false" onAction="#onRunButtonClicked" style="-fx-background-color: #389953;" text="Uruchom" textFill="WHITE">
                      <tooltip>
                         <Tooltip text="Uruchom symulację zgodnie z podanymi ustawieniami" />
                      </tooltip>
