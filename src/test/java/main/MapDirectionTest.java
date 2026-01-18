@@ -2,6 +2,7 @@ package main;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import main.model.MapDirection;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

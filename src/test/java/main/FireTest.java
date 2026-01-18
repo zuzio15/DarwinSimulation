@@ -1,5 +1,9 @@
 package main;
 
+import main.model.Config;
+import main.model.Fire;
+import main.model.Vector2d;
+import main.model.WorldMap;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

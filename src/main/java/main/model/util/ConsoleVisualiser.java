@@ -1,6 +1,6 @@
-package main.util;
+package main.model.util;
 
-import main.*;
+import main.model.*;
 
 import java.util.HashSet;
 

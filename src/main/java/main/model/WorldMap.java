@@ -1,6 +1,6 @@
-package main;
+package main.model;
 
-import main.util.ConsoleVisualiser;
+import main.model.util.ConsoleVisualiser;
 
 import java.util.ArrayList;
 import java.util.Arrays;

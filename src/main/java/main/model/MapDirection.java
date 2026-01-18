@@ -1,4 +1,4 @@
-package main;
+package main.model;
 
 public enum MapDirection {
     N, E, S, W, NW, NE, SE, SW;

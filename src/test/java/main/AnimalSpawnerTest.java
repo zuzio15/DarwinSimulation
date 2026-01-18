@@ -1,5 +1,6 @@
 package main;
 
+import main.model.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -15,7 +16,7 @@ class AnimalSpawnerTest {
         //given
         WorldMap map = new WorldMap(10,10,new Config());
         AnimalSpawner spawner = new AnimalSpawner(map,5);
-        List<Animal> animals = new LinkedList<>();
+        List<Animal> animals;
         HashSet<Vector2d> positions = new HashSet<>();
         //when
         animals=spawner.spawnAnimals();

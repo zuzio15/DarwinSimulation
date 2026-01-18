@@ -1,4 +1,4 @@
-package main;
+package main.model;
 
 public class Grass implements WorldElement {
     private final Vector2d position;

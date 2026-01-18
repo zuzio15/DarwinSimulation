@@ -1,4 +1,4 @@
-package main;
+package main.model;
 
 public record Boundary(Vector2d lowerLeft, Vector2d upperRight) {
     boolean isWithinBounds(Vector2d position) {

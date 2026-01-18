@@ -1,4 +1,4 @@
-package main;
+package main.model;
 
 public record Config(int mapHeight,
                      int mapWidth,
