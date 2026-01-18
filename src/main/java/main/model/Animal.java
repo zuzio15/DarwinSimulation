@@ -167,7 +167,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
             return;
         }
         map.unregisterElement(map.getGrassAt(position), position);
-        if(map.getConfig().variant()){
+        if(map.getConfig().variantOn()){
             if((int)(Math.random()*100)<map.getConfig().firePercentage()){
                 map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
                 IO.println("Zaprószyłem ogień na" + position);

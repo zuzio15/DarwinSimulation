@@ -27,7 +27,7 @@ public class Simulation {
         turnAndMoveAnimals();
         eatGrass();
         mating();
-        if(config.variant()){
+        if(config.variantOn()){
             spreadFire();
         }
         spawnGrass();

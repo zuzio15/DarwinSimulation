@@ -18,7 +18,15 @@ public class GrassSpawner {
                 map.registerElement(new Grass(position), position);
             } else { //spawn grass in steps
                 if (map.getVacantStepSpaces().isEmpty()) {
-                    break;
+                    if(map.getVacantJungleSpaces().isEmpty()){
+                        break;
+                    }
+                    else{  //jak stepy pełne to może się jungla nie wylosować wiec:
+                        Vector2d position = choice(map.getVacantJungleSpaces());
+                        map.registerElement(new Grass(position), position);
+
+                    }
+
                 } else {
                     Vector2d position = choice(map.getVacantStepSpaces());
                     map.registerElement(new Grass(position), position);
@@ -26,10 +34,6 @@ public class GrassSpawner {
             }
         }
 
-//        RandomPositionGenerator stepPositions =new RandomPositionGenerator(map,stepNumber,false);
-//        for (Vector2d p :stepPositions.getGrassPositions()){
-//            map.registerElement(new Grass(p),p);
-//        }
 
     }
     private Vector2d choice(HashSet<Vector2d> set) {
