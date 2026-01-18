@@ -35,3 +35,11 @@ java {
 test {
     useJUnitPlatform()
 }
+
+sourceSets {
+    main {
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    } 
+}

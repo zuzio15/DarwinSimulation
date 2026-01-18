@@ -6,6 +6,7 @@ import main.model.WorldMap;
 
 public class Void {
     static void main(String[] args) {
+
         IO.println("Hello World");
         Config config =new Config();
         WorldMap map=new WorldMap(config.mapHeight(), config.mapWidth(), config);
