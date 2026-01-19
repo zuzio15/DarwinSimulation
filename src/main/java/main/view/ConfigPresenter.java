@@ -202,10 +202,10 @@ public class ConfigPresenter {
         try {
             burningTimeValue = Integer.parseInt(burningTimeInput.getText());
             if (ConfigLimits.BURNING_TIME_MAX < burningTimeValue) {
-                errorMsg = "Dopuszczalna maksymalny czas płonięcia: %d".formatted(ConfigLimits.BURNING_TIME_MAX);
+                errorMsg = "Dopuszczalny maksymalny czas płonięcia: %d".formatted(ConfigLimits.BURNING_TIME_MAX);
                 return false;
             } if (ConfigLimits.BURNING_TIME_MIN > burningTimeValue) {
-                errorMsg = "Dopuszczalna minimalny czas płonięcia: %d".formatted(ConfigLimits.BURNING_TIME_MIN);
+                errorMsg = "Dopuszczalny minimalny czas płonięcia: %d".formatted(ConfigLimits.BURNING_TIME_MIN);
                 return false;
             }
             return true;
@@ -406,7 +406,7 @@ public class ConfigPresenter {
         }
 
         try {
-            minimalMutationNumberValue = Integer.parseInt(minimalMutationNumberInput.getText());
+            minimalMutationNumberValue = Integer.parseInt(minimalMutationNumberInput.getText()); // teraz się w to nie wgryzę ale nie zgadzają mi isę opisy z logiką
             if (ConfigLimits.MINIMAL_MUTATION_NUMBER_MAX < minimalMutationNumberValue) {
                 errorMsg = "Dopuszczalna maksymalna minimalna liczba mutacji: %d".formatted(ConfigLimits.MINIMAL_MUTATION_NUMBER_MAX);
                 return false;
@@ -429,7 +429,7 @@ public class ConfigPresenter {
         }
 
         try {
-            maximalMutationNumberValue = Integer.parseInt(maximalMutationNumberInput.getText());
+            maximalMutationNumberValue = Integer.parseInt(maximalMutationNumberInput.getText()); // treść
             if (ConfigLimits.MAXIMAL_MUTATION_NUMBER_MAX < maximalMutationNumberValue) {
                 errorMsg = "Dopuszczalna maksymalna maksymalna liczba mutacji: %d".formatted(ConfigLimits.MAXIMAL_MUTATION_NUMBER_MAX);
                 return false;
@@ -523,16 +523,16 @@ public class ConfigPresenter {
         try {
             simTickLengthValue = Integer.parseInt(simTickLengthInput.getText());
             if (ConfigLimits.SIM_TICK_LENGTH_MAX < simTickLengthValue) {
-                errorMsg = "Dopuszczalna maksymalna długość ticka symulacji: %d".formatted(ConfigLimits.SIM_TICK_LENGTH_MAX);
+                errorMsg = "Dopuszczalna maksymalna długość ticku symulacji: %d".formatted(ConfigLimits.SIM_TICK_LENGTH_MAX);
                 return false;
             }
             if (ConfigLimits.SIM_TICK_LENGTH_MIN > simTickLengthValue) {
-                errorMsg = "Dopuszczalna minimalna długość ticka symulacji: %d".formatted(ConfigLimits.SIM_TICK_LENGTH_MIN);
+                errorMsg = "Dopuszczalna minimalna długość ticku symulacji: %d".formatted(ConfigLimits.SIM_TICK_LENGTH_MIN);
                 return false;
             }
             return true;
         } catch (NumberFormatException e) {
-            errorMsg = "Długość ticka symulacji musi być liczbą całkowitą!";
+            errorMsg = "Długość ticku symulacji musi być liczbą całkowitą!";
             return false;
         }
     }
@@ -540,7 +540,7 @@ public class ConfigPresenter {
     public boolean testMutationsRelation(int errors) {
         if (errors==0 ) {
             if(minimalMutationNumberValue>maximalMutationNumberValue){
-                errorMsg = "Minimalna ilość mutacji jest większa od makszymalnej" ;
+                errorMsg = "Minimalna ilość mutacji jest większa od maksymalnej" ;
                 return false;
             }
             return true;
@@ -564,7 +564,7 @@ public class ConfigPresenter {
     public boolean testMaxMutationsAndGenesLengthRelation(int errors) {
         if (errors==0 ) {
             if(maximalMutationNumberValue>genomeLengthValue){
-                errorMsg = "Maxymalna ilość mutacji jest większa od długości genomu" ;
+                errorMsg = "Maksymalna ilość mutacji jest większa od długości genomu" ;
                 return false;
             }
             return true;
