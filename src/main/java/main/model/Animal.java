@@ -59,6 +59,10 @@ public class Animal implements WorldElement, Comparable<Animal> {
         return descendants;
     }
 
+    public Genome getGenome() {
+        return genome;
+    }
+
     public void lightOnFire(int burningTime) {
         this.fireTicks = burningTime;
     }

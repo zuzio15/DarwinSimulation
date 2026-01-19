@@ -6,19 +6,36 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import main.Config;
-import main.model.Simulation;
-import main.model.Vector2d;
-import main.model.WorldMap;
+import main.model.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 
 
 public class SimulationPresenter {
-    public Label infoLabel;
-    @FXML
-    public Canvas mapGrid;
+    @FXML public Label infoLabel;
+    //statystyki aktualne symulacji
+    @FXML public Label animalCount;
+    @FXML public Label plantCount;
+    @FXML public Label emptySpacesCount;
+    @FXML public Label popularGenotypes;
+    @FXML public Label averageEnergyLevel;
+    @FXML public Label averageDaysLived;
+    @FXML public Label averageChildrenCount;
+
+
+    @FXML public Canvas mapGrid;
+    @FXML public Tab ogolne;
+    @FXML public Tab sledzenie;
+    @FXML public Tab opcje;
+    WorldMap map;
+    Simulation simulation;
+
 
 
     int BORDER_OFFSET=1;
@@ -93,14 +110,16 @@ public class SimulationPresenter {
     }
 
     public void controlSimulation(Config config){
-        WorldMap map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
-        Simulation simulation = new Simulation(map,config);
+        map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
+        simulation = new Simulation(map,config);
         new Thread(()->{
             for (int i =0; i<100;i++){
                 simulation.run();
 
+
                 Platform.runLater(() -> {
                     drawMap(map);
+                    updateInfo(simulation,map,config);
 
                 });
                 try{
@@ -110,6 +129,43 @@ public class SimulationPresenter {
                 }
             }
         }).start();
+
+    }
+    @FXML
+    private void updateInfo(Simulation simulation, WorldMap map, Config config){
+        int energy=0; for(Animal a : simulation.getAnimals()){energy+=a.getEnergy();} energy=energy/simulation.getAnimals().size();
+        int emptyspaces=0;
+        for(int i=0;i< config.mapHeight();i++){
+            for(int j=0;j<config.mapWidth();j++){
+                Vector2d position = new Vector2d(j,i);
+                if(map.getFireAt(position) ==null && map.getGrassAt(position)==null && map.getAnimalsAt(position).isEmpty()){
+                    emptyspaces++;
+                }
+            }
+        }
+
+        HashMap<Genome,Integer> popularGenotype = new HashMap<>();
+        for(Animal a : simulation.getAnimals()){
+            if(popularGenotype.containsKey(a.getGenome())){
+                int value= popularGenotype.get(a.getGenome())+1;
+                popularGenotype.put(a.getGenome(),value);
+            }
+            else{
+                popularGenotype.put(a.getGenome(),1);
+            }
+        }
+        int avgchildren=0; for(Animal a : simulation.getAnimals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/simulation.getAnimals().size(); //jakos malo wychodzi
+
+
+
+
+        animalCount.setText("Liczba wszystkich zwierzaków" + simulation.getAnimals().size());
+        plantCount.setText("Liczba wszystkich roślin" + (config.mapWidth()*config.mapHeight()-(map.getVacantStepSpaces().size()+map.getVacantJungleSpaces().size())) );
+        emptySpacesCount.setText("Liczba wolnych pól" + emptyspaces);
+        popularGenotypes.setText("Najpopularniejsze genotypy");
+        averageEnergyLevel.setText("Średnia energia zwierząt"+ energy);
+        averageDaysLived.setText("Średnia długośc życia");
+        averageChildrenCount.setText("Średnia ilość dzieci" + avgchildren);
 
 
     }
