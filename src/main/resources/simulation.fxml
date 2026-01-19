@@ -73,7 +73,8 @@
                   </Button>
                </children>
             </HBox>
-            <Canvas id="mapCanvas" height="476.0" width="571.0" />
+            <Canvas fx:id="mapGrid" height="476.0" width="571.0" />
+
          </children></VBox>
    </center>
    <left>

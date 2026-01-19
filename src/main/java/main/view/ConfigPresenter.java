@@ -1,9 +1,15 @@
 package main.view;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+import main.Config;
 import main.ConfigLimits;
 
+import java.io.IOException;
 import java.util.Objects;
 
 public class ConfigPresenter {
@@ -113,19 +119,31 @@ public class ConfigPresenter {
         if (!testMaxMutationsAndGenesLengthRelation(errors)){errors++; invalidateTextField(genomeLengthInput); invalidateTextField(maximalMutationNumberInput);}
         if (!testMatingEnergyAndDepletionRelation(errors)){errors++; invalidateTextField(matingEnergyDepletionInput); invalidateTextField(matingEnergyLimitInput);}
 
-
-
-
-
-
-
-
-
         // tu wywołaj pozostałe testy
 
         if (errors == 0) {
             errorInfo.setStyle("-fx-text-fill: #008d16;");
             errorInfo.setText("Konfiguracja poprawna! Uruchamianie symulacji...");
+
+            try{  //bardzo na czuja przejżyj to
+                FXMLLoader loader = new FXMLLoader();
+                Stage stage = new Stage();
+                loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
+                BorderPane viewRoot = loader.load();
+                SimulationPresenter presenter = loader.getController();
+                stage.setTitle("Darwin World-Symulacja");
+                stage.setScene(new Scene(viewRoot));
+                stage.minWidthProperty().bind(viewRoot.minWidthProperty());
+                stage.minHeightProperty().bind(viewRoot.minHeightProperty());
+                stage.show();
+                presenter.controlSimulation(new Config(heightValue,widthValue,variantOnValue,startGrassNumberValue,consumptionEnergyValue,dailyGrassGrowthValue,startAnimalNumberValue,startEnergyValue,dailyEnergyUsageValue,matingEnergyLimitValue,matingEnergyDepletionValue,minimalMutationNumberValue,maximalMutationNumberValue,genomeLengthValue,firePercentageValue,burningTimeValue,burningDamageValue,simTickLengthValue));
+
+            }
+            catch (IOException e){
+                IO.println("error odpalania okna symulacji ( w Config Presenter) ");
+            }
+
+
 
         } else if (errors == 1) {
             errorInfo.setStyle("-fx-text-fill: red;");

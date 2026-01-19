@@ -1,8 +1,8 @@
 package main;
 
 public final class ConfigLimits {
-    public static final int WIDTH_DEFAULT = 50;
-    public static final int HEIGHT_DEFAULT = 50;
+    public static final int WIDTH_DEFAULT = 10;
+    public static final int HEIGHT_DEFAULT = 10;
 
     public static final int MAX_WIDTH = 200;
     public static final int MIN_WIDTH = 4;
@@ -51,7 +51,7 @@ public final class ConfigLimits {
     public static final int CONSUMPTION_ENERGY_MAX = 1000;
 
 
-    public static final int START_ANIMAL_NUMBER_DEFAULT = 100;
+    public static final int START_ANIMAL_NUMBER_DEFAULT = 10;
     public static final int START_ANIMAL_NUMBER_MIN = 1;
     public static final int START_ANIMAL_NUMBER_MAX = 1000;
 
@@ -81,6 +81,6 @@ public final class ConfigLimits {
 
     public static final int SIM_TICK_LENGTH_DEFAULT = 50;
     public static final int SIM_TICK_LENGTH_MIN = 10;
-    public static final int SIM_TICK_LENGTH_MAX = 200;
+    public static final int SIM_TICK_LENGTH_MAX = 500;
 
 }

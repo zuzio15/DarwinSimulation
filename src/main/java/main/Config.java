@@ -16,9 +16,10 @@ public record Config(int mapHeight,
                      int genomeLength,
                      int firePercentage,
                      int burningTime, //ma byc >0
-                     int burningDamage
+                     int burningDamage,
+                     int simTickLength
     ) {
-    public Config() { this( 10, 10, false, 20, 4, 5, 5, 5, 1, 3, 2,2, 7, 10,30,4, 2); }
+    public Config() { this( 20, 20, false, 20, 4, 5, 5, 5, 1, 3, 2,2, 7, 10,30,4, 2,50); }
 }
 
 

@@ -50,6 +50,7 @@ public class WorldMap {
 
     public Boundary getBoundary() {return boundary;}
 
+    public Boundary getJungle() {return jungle;}
 
     //sugestia na kiedys: mozna by zrobic element.getPosition na poczatku i nie przekazywac position bo to trch nie potrzebne
     public void registerElement(WorldElement element, Vector2d position) {
