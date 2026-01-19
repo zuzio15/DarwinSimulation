@@ -76,4 +76,13 @@ public class Genome
                 }
             }
         }
+
+        public int getCurrGene() {
+            return currGene;
+        }
+
+        @Override
+        public String toString(){
+            return genes.toString();
+        }
     }

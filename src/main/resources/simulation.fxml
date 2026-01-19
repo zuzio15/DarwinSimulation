@@ -38,7 +38,7 @@
                      <HBox.margin>
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin></Button>
-                  <Button id="pause" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏸">
+                  <Button fx:id="pause" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏸" onAction="#onStopAndStart">
                      <tooltip>
                         <Tooltip text="Pauza" />
                      </tooltip>
@@ -81,10 +81,32 @@
       <VBox prefHeight="550.0" prefWidth="276.0" BorderPane.alignment="CENTER">
          <children>
             <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
-              <tabs>
-                <Tab text="Ogólne" />
-                <Tab text="Śledzenie zwierzaka" />
-                  <Tab text="Opcje" />
+              <tabs  >
+                  <Tab fx:id="ogolne" text="Ogólne" >
+                      <VBox>
+                          <Label fx:id="animalCount" />
+                          <Label fx:id="plantCount" />
+                          <Label fx:id="emptySpacesCount" />
+                          <Label fx:id="popularGenotypes" />
+                          <Label fx:id="averageEnergyLevel" />
+                          <Label fx:id="averageDaysLived" />
+                          <Label fx:id="averageChildrenCount" />
+                      </VBox>
+
+
+                  </Tab>
+                  <Tab fx:id="sledzenie" text="Śledzenie zwierzaka"  >
+                      <VBox>
+                          <Label fx:id="aStatGenome" />
+                          <Label fx:id="aStatActiveGene" />
+                          <Label fx:id="aStatEnergy" />
+                          <Label fx:id="aStatPlantsEaten" />
+                          <Label fx:id="aStatChildrenCount" />
+                          <Label fx:id="aStatDescendantsCount" />
+                          <Label fx:id="aStatDaysLived" />
+                      </VBox>
+                  </Tab>
+                  <Tab fx:id="opcje" text="Opcje"  />
               </tabs>
             </TabPane>
          </children></VBox>

@@ -1,20 +1,22 @@
 package main.view;
 
 import javafx.application.Platform;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import main.Config;
 import main.model.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.*;
 
 
 public class SimulationPresenter {
@@ -27,6 +29,14 @@ public class SimulationPresenter {
     @FXML public Label averageEnergyLevel;
     @FXML public Label averageDaysLived;
     @FXML public Label averageChildrenCount;
+    @FXML public Label aStatGenome;
+    @FXML public Label aStatActiveGene;
+    @FXML public Label aStatEnergy;
+    @FXML public Label aStatPlantsEaten;
+    @FXML public Label aStatChildrenCount;
+    @FXML public Label aStatDescendantsCount;
+    @FXML public Label aStatDaysLived;
+    @FXML public Button pause;
 
 
     @FXML public Canvas mapGrid;
@@ -35,8 +45,11 @@ public class SimulationPresenter {
     @FXML public Tab opcje;
     WorldMap map;
     Simulation simulation;
+    int CELL_SIZE;
+    Animal followedanimal;
+    boolean followAnimal=false;
 
-
+    boolean simulationRunning=true;
 
     int BORDER_OFFSET=1;
 
@@ -77,7 +90,7 @@ public class SimulationPresenter {
         Config config = map.getConfig();
         int CELL_WIDTH= (int)mapGrid.getWidth()/config.mapWidth();
         int CELL_HEIGHT= (int)mapGrid.getHeight()/config.mapHeight();
-        int CELL_SIZE=Math.min(CELL_HEIGHT,CELL_WIDTH);
+        CELL_SIZE=Math.min(CELL_HEIGHT,CELL_WIDTH);
         graphics.setFill(Color.web("#000000"));
         clearMap(map,graphics,CELL_SIZE);
 
@@ -88,6 +101,7 @@ public class SimulationPresenter {
                 int posY = (CELL_SIZE/2) +(config.mapHeight()-1-y)*CELL_SIZE;
 
                 if (!map.getAnimalsAt(position).isEmpty()){
+                    graphics.setFill(Color.web("#000000"));
                     graphics.fillText(map.getStrongestAnimals(position).getFirst().toString(),posX,posY);
                     if(map.getStrongestAnimals(position).getFirst().getEnergy()>config.startEnergy()){ //takie proste wizualizowanie energii na razie
                         graphics.setFill(Color.web("#47ff33"));
@@ -109,24 +123,59 @@ public class SimulationPresenter {
 
     }
 
+    public void onStopAndStart(){
+        simulationRunning=!simulationRunning;
+        if(simulationRunning){
+            pause.setText("⏸");
+        }
+        else {
+            pause.setText("▶");
+
+            mapGrid.setOnMouseClicked(new EventHandler<MouseEvent>() {
+                        @Override
+                        public void handle(MouseEvent t) {
+                            int posX = (int)(t.getX()/CELL_SIZE);
+                            int posY = (int)((mapGrid.getHeight()-t.getY())/CELL_SIZE);
+                            //IO.println("klikniente" + new Vector2d(posX,posY));
+
+                            if(!map.getAnimalsAt(new Vector2d(posX,posY)).isEmpty()){
+                                followedanimal= map.getStrongestAnimals(new Vector2d(posX,posY)).getFirst();
+                                //IO.println("sledzone zwierze na" + followedanimal.getPosition());
+                                followAnimal=true;
+
+                            }
+                        }
+
+                    });
+
+        }
+    }
+
     public void controlSimulation(Config config){
         map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
         simulation = new Simulation(map,config);
         new Thread(()->{
-            for (int i =0; i<100;i++){
-                simulation.run();
+            while(true){
+                if(simulationRunning){
+                    simulation.run();
 
 
-                Platform.runLater(() -> {
-                    drawMap(map);
-                    updateInfo(simulation,map,config);
+                    Platform.runLater(() -> {
+                        drawMap(map);
+                        updateInfo(simulation,map,config);
+                        if(followAnimal){
+                            followedAnimalInfo(simulation,map);
+                        }
 
-                });
+                    });
+
+                }
                 try{
                     Thread.sleep(config.simTickLength());
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
+
             }
         }).start();
 
@@ -154,6 +203,10 @@ public class SimulationPresenter {
                 popularGenotype.put(a.getGenome(),1);
             }
         }
+
+        Genome top1 =Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getKey();
+
+
         int avgchildren=0; for(Animal a : simulation.getAnimals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/simulation.getAnimals().size(); //jakos malo wychodzi
 
 
@@ -162,11 +215,23 @@ public class SimulationPresenter {
         animalCount.setText("Liczba wszystkich zwierzaków" + simulation.getAnimals().size());
         plantCount.setText("Liczba wszystkich roślin" + (config.mapWidth()*config.mapHeight()-(map.getVacantStepSpaces().size()+map.getVacantJungleSpaces().size())) );
         emptySpacesCount.setText("Liczba wolnych pól" + emptyspaces);
-        popularGenotypes.setText("Najpopularniejsze genotypy");
+        popularGenotypes.setText("Najpopularniejsze genotypy" + top1); //na razie jest tylko 1 najpopularniejszy
         averageEnergyLevel.setText("Średnia energia zwierząt"+ energy);
         averageDaysLived.setText("Średnia długośc życia");
         averageChildrenCount.setText("Średnia ilość dzieci" + avgchildren);
 
+
+    }
+
+    @FXML
+    private  void  followedAnimalInfo(Simulation simulation, WorldMap map){ //jeszcze trzeba poprawic ale basic dziala
+        aStatGenome.setText("Genom" + followedanimal.getGenome());
+        aStatActiveGene.setText("Genom aktywny:" + followedanimal.getGenome().getCurrGene());
+        aStatEnergy.setText("Energia" +followedanimal.getEnergy());
+        aStatPlantsEaten.setText("Zjedzone rośliny" + followedanimal.getPlantsEaten());
+        aStatChildrenCount.setText("Dzieci" + followedanimal.getChildren() );
+        aStatDescendantsCount.setText("Potomkowie" + followedanimal.getDescendants());
+        aStatDaysLived.setText("Przeżył:" + followedanimal.getDaysLived());
 
     }
 
