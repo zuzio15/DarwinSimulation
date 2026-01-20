@@ -36,13 +36,17 @@ public class SimulationPresenter {
     @FXML public Label aStatChildrenCount;
     @FXML public Label aStatDescendantsCount;
     @FXML public Label aStatDaysLived;
+
     @FXML public Button pause;
 
 
     @FXML public Canvas mapGrid;
+    //na razie nie potrzebne
     @FXML public Tab ogolne;
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
+
+    //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
     WorldMap map;
     Simulation simulation;
     int CELL_SIZE;
@@ -59,7 +63,7 @@ public class SimulationPresenter {
     private void clearMap(WorldMap map, GraphicsContext graphics,int CELL_SIZE) {
         Config config = map.getConfig();
         graphics.setFill(Color.web("#b38704"));
-        graphics.fillRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight());
+        graphics.fillRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight()); //stepy
         graphics.setFill(Color.web("#3eed3b"));
 
         //jungla jest troche przesunieta probowalam co wymyslilam wroce do tego pozniej
@@ -68,7 +72,7 @@ public class SimulationPresenter {
                 mapGrid.getWidth(),     ((map.getJungle().upperRight().getY()-map.getJungle().lowerLeft().getY()+1)*mapGrid.getHeight()+
                                         (map.getJungle().upperRight().getY()-map.getJungle().lowerLeft().getY()+1) *graphics.getLineWidth())/ config.mapHeight());
 
-
+        //komorki
         //na razie skaluje sie tak zeby to wszystko sie zmiescilo ale sa dodatkowe komorki
         for (int x = 0; x < mapGrid.getWidth() + 1; x += CELL_SIZE) {
             graphics.strokeLine(x + BORDER_OFFSET, 0, x + BORDER_OFFSET, mapGrid.getHeight());
@@ -78,13 +82,7 @@ public class SimulationPresenter {
         }
     }
 
-    private void configureFont(GraphicsContext graphics, int size, Color black) {
-        graphics.setTextAlign(TextAlignment.CENTER);
-        graphics.setTextBaseline(VPos.CENTER);
-        graphics.setFont(new Font("Arial", size));
-        graphics.setFill(black);
-    }
-
+    //rysowanie mapy (codziennie)
     private void drawMap(WorldMap map){
         GraphicsContext graphics = mapGrid.getGraphicsContext2D();
         Config config = map.getConfig();
@@ -94,6 +92,8 @@ public class SimulationPresenter {
         graphics.setFill(Color.web("#000000"));
         clearMap(map,graphics,CELL_SIZE);
 
+
+        //dla kazdej pozycji na mapie obliczamy jaka ma komorke w UI i jak cos mamy respic to respimy
         for(int x=0; x< config.mapWidth();x++){
             for(int y=0; y< config.mapHeight();y++){
                 Vector2d position = new Vector2d(x,y);
@@ -122,7 +122,7 @@ public class SimulationPresenter {
         }
 
     }
-
+    //po kliknienciu pauzy
     public void onStopAndStart(){
         simulationRunning=!simulationRunning;
         if(simulationRunning){
@@ -130,15 +130,16 @@ public class SimulationPresenter {
         }
         else {
             pause.setText("▶");
-
+            //sledzenie zwierzaka (dane sie pokaza po odpaleniu pomownie symulacji)
             mapGrid.setOnMouseClicked(new EventHandler<MouseEvent>() {
                         @Override
                         public void handle(MouseEvent t) {
-                            int posX = (int)(t.getX()/CELL_SIZE);
+                            int posX = (int)(t.getX()/CELL_SIZE);  //wyliczanie w jaka komorke kliknelismy
                             int posY = (int)((mapGrid.getHeight()-t.getY())/CELL_SIZE);
                             //IO.println("klikniente" + new Vector2d(posX,posY));
 
-                            if(!map.getAnimalsAt(new Vector2d(posX,posY)).isEmpty()){
+
+                            if(!map.getAnimalsAt(new Vector2d(posX,posY)).isEmpty()){ //sledzimy tylko najsilniejsze na tym polu
                                 followedanimal= map.getStrongestAnimals(new Vector2d(posX,posY)).getFirst();
                                 //IO.println("sledzone zwierze na" + followedanimal.getPosition());
                                 followAnimal=true;
@@ -155,16 +156,16 @@ public class SimulationPresenter {
         map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
         simulation = new Simulation(map,config);
         new Thread(()->{
-            while(true){
-                if(simulationRunning){
+            while(true){ //dodac wylaczanie programu po wylaczeniu okienka
+                if(simulationRunning){ //codziennie robimy run potem:
                     simulation.run();
 
 
                     Platform.runLater(() -> {
-                        drawMap(map);
-                        updateInfo(simulation,map,config);
+                        drawMap(map);              //rysujemy mape
+                        updateInfo(simulation,map,config); //updatujemy statystyki
                         if(followAnimal){
-                            followedAnimalInfo(simulation,map);
+                            followedAnimalInfo(simulation,map);  //jak sledzimy zwierzaka to updatujemy jego staty
                         }
 
                     });
@@ -180,6 +181,8 @@ public class SimulationPresenter {
         }).start();
 
     }
+
+    //statystyki symulacji
     @FXML
     private void updateInfo(Simulation simulation, WorldMap map, Config config){
         int energy=0; for(Animal a : simulation.getAnimals()){energy+=a.getEnergy();} energy=energy/simulation.getAnimals().size();

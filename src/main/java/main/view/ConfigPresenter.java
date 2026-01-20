@@ -137,6 +137,8 @@ public class ConfigPresenter {
                 stage.minHeightProperty().bind(viewRoot.minHeightProperty());
                 stage.show();
                 presenter.controlSimulation(new Config(heightValue,widthValue,variantOnValue,startGrassNumberValue,consumptionEnergyValue,dailyGrassGrowthValue,startAnimalNumberValue,startEnergyValue,dailyEnergyUsageValue,matingEnergyLimitValue,matingEnergyDepletionValue,minimalMutationNumberValue,maximalMutationNumberValue,genomeLengthValue,firePercentageValue,burningTimeValue,burningDamageValue,simTickLengthValue));
+                //odpala symulacje i wrzuca do niej config
+
 
             }
             catch (IOException e){
