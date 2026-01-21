@@ -10,16 +10,18 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import main.Config;
 import main.model.*;
-
 import java.util.*;
 
 
 public class SimulationPresenter {
+    @FXML public BorderPane borderPane;
+
     @FXML public Label infoLabel;
     //statystyki aktualne symulacji
     @FXML public Label animalCount;
@@ -38,6 +40,7 @@ public class SimulationPresenter {
     @FXML public Label aStatDaysLived;
 
     @FXML public Button pause;
+    @FXML public  Button lightMode;
 
 
     @FXML public Canvas mapGrid;
@@ -54,7 +57,7 @@ public class SimulationPresenter {
     boolean followAnimal=false;
 
     boolean simulationRunning=true;
-
+    boolean darkMode = false;
     int BORDER_OFFSET=1;
 
 
@@ -155,6 +158,8 @@ public class SimulationPresenter {
     public void controlSimulation(Config config){
         map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
         simulation = new Simulation(map,config);
+        borderPane.getScene().getStylesheets().clear();
+        borderPane.getScene().getStylesheets().add("LightMode.css");
         new Thread(()->{
             while(true){ //dodac wylaczanie programu po wylaczeniu okienka
                 if(simulationRunning){ //codziennie robimy run potem:
@@ -227,7 +232,7 @@ public class SimulationPresenter {
     }
 
     @FXML
-    private  void  followedAnimalInfo(Simulation simulation, WorldMap map){ //jeszcze trzeba poprawic ale basic dziala
+    private  void  followedAnimalInfo(Simulation simulation, WorldMap map){ //jeszcze trzeba poprawic ale basic dziala gen powyzej 7?????????
         aStatGenome.setText("Genom" + followedanimal.getGenome());
         aStatActiveGene.setText("Genom aktywny:" + followedanimal.getGenome().getCurrGene());
         aStatEnergy.setText("Energia" +followedanimal.getEnergy());
@@ -236,6 +241,21 @@ public class SimulationPresenter {
         aStatDescendantsCount.setText("Potomkowie" + followedanimal.getDescendants());
         aStatDaysLived.setText("Przeżył:" + followedanimal.getDaysLived());
 
+    }
+
+    @FXML
+    private  void onChangeLightMode(){
+            darkMode=!darkMode;
+            if(darkMode){
+                lightMode.setText("☼");
+                borderPane.getScene().getStylesheets().clear();
+                borderPane.getScene().getStylesheets().add("DarkMode.css");
+            }
+            else {
+                lightMode.setText("☀");
+                borderPane.getScene().getStylesheets().clear();
+                borderPane.getScene().getStylesheets().add("LightMode.css");
+            }
     }
 
 
