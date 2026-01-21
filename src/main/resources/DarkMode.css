@@ -1,0 +1,15 @@
+
+
+
+Button{
+-fx-background-color: #3e3d42;
+}
+
+.root{
+    -fx-background-color: #29282b;
+    -fx-text-fill: #edebf5;
+}
+
+.label{
+-fx-text-fill: #edebf5;
+}

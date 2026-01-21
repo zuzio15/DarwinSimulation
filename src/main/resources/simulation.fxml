@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter">
+<BorderPane fx:id="borderPane" minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter" >
    <center>
       <VBox alignment="TOP_CENTER" prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
          <children>
@@ -38,7 +38,7 @@
                      <HBox.margin>
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin></Button>
-                  <Button fx:id="pause" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏸" onAction="#onStopAndStart">
+                  <Button fx:id="pause" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" onAction="#onStopAndStart" prefHeight="41.0" prefWidth="41.0" text="⏸">
                      <tooltip>
                         <Tooltip text="Pauza" />
                      </tooltip>
@@ -71,6 +71,17 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
+                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="☀" onAction="#onChangeLightMode">
+                     <font>
+                        <Font size="16.0" />
+                     </font>
+                      <tooltip>
+                          <Tooltip text="Tryb jasny/ciemny" />
+                      </tooltip>
+                      <HBox.margin>
+                          <Insets left="10.0" right="10.0" />
+                      </HBox.margin>
+                  </Button>
                </children>
             </HBox>
             <Canvas fx:id="mapGrid" height="476.0" width="571.0" />
@@ -81,8 +92,8 @@
       <VBox prefHeight="550.0" prefWidth="276.0" BorderPane.alignment="CENTER">
          <children>
             <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
-              <tabs  >
-                  <Tab fx:id="ogolne" text="Ogólne" >
+              <tabs>
+                  <Tab fx:id="ogolne" text="Ogólne">
                       <VBox>
                           <Label fx:id="animalCount" />
                           <Label fx:id="plantCount" />
@@ -95,7 +106,7 @@
 
 
                   </Tab>
-                  <Tab fx:id="sledzenie" text="Śledzenie zwierzaka"  >
+                  <Tab fx:id="sledzenie" text="Śledzenie zwierzaka">
                       <VBox>
                           <Label fx:id="aStatGenome" />
                           <Label fx:id="aStatActiveGene" />
@@ -106,7 +117,7 @@
                           <Label fx:id="aStatDaysLived" />
                       </VBox>
                   </Tab>
-                  <Tab fx:id="opcje" text="Opcje"  />
+                  <Tab fx:id="opcje" text="Opcje" />
               </tabs>
             </TabPane>
          </children></VBox>
