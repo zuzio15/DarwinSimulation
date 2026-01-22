@@ -2,7 +2,7 @@
 
 
 Button{
--fx-background-color: #3e3d42;
+-fx-background-color: #ebedf2;
 }
 
 .root{
@@ -12,4 +12,50 @@ Button{
 
 .label{
 -fx-text-fill: #edebf5;
+}
+
+.tab{
+-fx-background-color: #29282b;
+
+}
+
+.tab-label{
+     -fx-text-fill: #edebf5;
+}
+.tabpane{
+-fx-background-color: #29282b;
+    -fx-text-fill: #edebf5;
+}
+
+.tab-header-area{
+-fx-background-color: #29282b;
+}
+
+.corner{
+-fx-background-color: #29282b;
+}
+
+Vbox{
+    -fx-background-color: #29282b;
+        -fx-text-fill: #edebf5;
+}
+
+.vbox{
+  -fx-background-color: #29282b;
+        -fx-text-fill: #edebf5;
+}
+
+Hbox{
+  -fx-background-color: #29282b;
+          -fx-text-fill: #edebf5;
+}
+
+Left{
+-fx-background-color: #29282b;
+          -fx-text-fill: #edebf5;
+}
+
+.left{
+-fx-background-color: #29282b;
+          -fx-text-fill: #edebf5;
 }

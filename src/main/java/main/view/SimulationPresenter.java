@@ -146,6 +146,7 @@ public class SimulationPresenter {
                                 followedanimal= map.getStrongestAnimals(new Vector2d(posX,posY)).getFirst();
                                 //IO.println("sledzone zwierze na" + followedanimal.getPosition());
                                 followAnimal=true;
+                                followedAnimalInfo(simulation,map);
 
                             }
                         }
@@ -163,7 +164,14 @@ public class SimulationPresenter {
         new Thread(()->{
             while(true){ //dodac wylaczanie programu po wylaczeniu okienka
                 if(simulationRunning){ //codziennie robimy run potem:
-                    simulation.run();
+                    if(simulation.getAnimals().size()>0){
+                        simulation.run();
+                    }
+                    else {
+                        updateInfo(simulation,map,config);
+                        break;
+                    }
+
 
 
                     Platform.runLater(() -> {
@@ -190,7 +198,7 @@ public class SimulationPresenter {
     //statystyki symulacji
     @FXML
     private void updateInfo(Simulation simulation, WorldMap map, Config config){
-        int energy=0; for(Animal a : simulation.getAnimals()){energy+=a.getEnergy();} energy=energy/simulation.getAnimals().size();
+        int energy=0; for(Animal a : simulation.getAnimals()){energy+=a.getEnergy();} energy=energy/(simulation.getAnimals().size()>0 ? simulation.getAnimals().size() : 99999999 ); //tymczasowo zeby nie bylo dzielenia przez 0
         int emptyspaces=0;
         for(int i=0;i< config.mapHeight();i++){
             for(int j=0;j<config.mapWidth();j++){
@@ -211,11 +219,17 @@ public class SimulationPresenter {
                 popularGenotype.put(a.getGenome(),1);
             }
         }
+        Genome top1;
+        if(!popularGenotype.isEmpty()){
+             top1 =Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getKey();
 
-        Genome top1 =Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getKey();
+        }
+        else {
+            top1 = new Genome(1,new ArrayList<>(List.of(0)),0); //zrobione zeby nie bylo errorow,poprawic
+        }
 
 
-        int avgchildren=0; for(Animal a : simulation.getAnimals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/simulation.getAnimals().size(); //jakos malo wychodzi
+        int avgchildren=0; for(Animal a : simulation.getAnimals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/(simulation.getAnimals().size()>0 ? simulation.getAnimals().size() : 99999999 ); //jakos malo wychodzi
 
 
 
@@ -233,12 +247,12 @@ public class SimulationPresenter {
 
     @FXML
     private  void  followedAnimalInfo(Simulation simulation, WorldMap map){ //jeszcze trzeba poprawic ale basic dziala gen powyzej 7?????????
-        aStatGenome.setText("Genom" + followedanimal.getGenome());
+        aStatGenome.setText("Genom:" + followedanimal.getGenome());
         aStatActiveGene.setText("Genom aktywny:" + followedanimal.getGenome().getCurrGene());
-        aStatEnergy.setText("Energia" +followedanimal.getEnergy());
-        aStatPlantsEaten.setText("Zjedzone rośliny" + followedanimal.getPlantsEaten());
-        aStatChildrenCount.setText("Dzieci" + followedanimal.getChildren() );
-        aStatDescendantsCount.setText("Potomkowie" + followedanimal.getDescendants());
+        aStatEnergy.setText("Energia:" +followedanimal.getEnergy());
+        aStatPlantsEaten.setText("Zjedzone rośliny:" + followedanimal.getPlantsEaten());
+        aStatChildrenCount.setText("Dzieci:" + followedanimal.getChildren() );
+        aStatDescendantsCount.setText("Potomkowie:" + followedanimal.getDescendants());
         aStatDaysLived.setText("Przeżył:" + followedanimal.getDaysLived());
 
     }
@@ -247,7 +261,7 @@ public class SimulationPresenter {
     private  void onChangeLightMode(){
             darkMode=!darkMode;
             if(darkMode){
-                lightMode.setText("☼");
+                lightMode.setText("☀");  //znalezc ladniejsze slonce
                 borderPane.getScene().getStylesheets().clear();
                 borderPane.getScene().getStylesheets().add("DarkMode.css");
             }

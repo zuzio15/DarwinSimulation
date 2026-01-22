@@ -11,3 +11,50 @@ Button{
 .label{
 -fx-text-fill: #29282b;
 }
+
+.tab{
+-fx-background-color: #f0eee9;
+    -fx-text-fill: #29282b;
+}
+
+.tabpane{
+-fx-background-color: #f0eee9;
+
+}
+
+.tab-label{
+-fx-text-fill: #29282b;
+}
+
+.tab-header-area{
+-fx-background-color: #f0eee9
+}
+
+.corner{
+-fx-background-color: #f0eee9
+
+}
+
+.vbox{
+ -fx-background-color: #f0eee9;
+        -fx-text-fill: #29282b;
+}
+
+Vbox{
+    -fx-background-color: #f0eee9;
+        -fx-text-fill: #29282b;
+}
+Hbox{
+  -fx-background-color: #f0eee9;
+        -fx-text-fill: #29282b;
+}
+
+Left{
+ -fx-background-color: #f0eee9;
+        -fx-text-fill: #29282b;
+}
+
+.left{
+ -fx-background-color: #f0eee9;
+        -fx-text-fill: #29282b;
+}
