@@ -316,7 +316,7 @@
                         <Insets bottom="10.0" left="30.0" right="30.0" top="10.0" />
                      </padding>
                   </Button>
-                  <Button fx:id="loadPreset" layoutX="200.0" layoutY="10.0" mnemonicParsing="false" text="Wczytaj z pliku">
+                  <Button fx:id="loadPreset" layoutX="200.0" layoutY="10.0" mnemonicParsing="false" onAction="#onLoadButtonClicked" text="Wczytaj z pliku">
                      <tooltip>
                         <Tooltip text="Wczytaj ustawienia z pliku .txt" />
                      </tooltip>

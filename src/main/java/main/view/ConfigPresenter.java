@@ -10,6 +10,7 @@ import javafx.stage.Stage;
 import main.Config;
 import main.ConfigLimits;
 import main.ConfigValidator;
+import main.PresetParser;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -67,13 +68,6 @@ public class ConfigPresenter {
 
     @FXML private Label errorInfo;
 
-    @FXML private Button savePreset;
-    @FXML private Button loadPreset;
-
-    @FXML private Button runButton;
-
-    private boolean variantOnValue = false;
-
     private int intOrDefault(TextField field, int defaultValue) {
         String text = field.getText();
         if (text == null || text.isBlank()) {
@@ -86,6 +80,13 @@ public class ConfigPresenter {
         field.setStyle("-fx-border-color: #ff0000");
     }
 
+
+    @FXML private Button savePreset;
+    @FXML private Button loadPreset;
+
+    @FXML private Button runButton;
+
+    private boolean variantOnValue = false;
     public void validateTextField(TextField field) {
         field.setStyle("-fx-border-color: #aaaaaa");
     }
@@ -130,14 +131,7 @@ public class ConfigPresenter {
         }
     }
 
-    public void onRunButtonClicked() {
-        Config config = prepareConfig();
-        if (config == null) {
-            errorInfo.setStyle("-fx-text-fill: red;");
-            errorInfo.setText("Niepoprawna konfiguracja - wartości nie są poprawnymi liczbami");
-            return;
-        }
-
+    boolean run_validation(Config config) {
         ConfigValidator validator = new ConfigValidator(config);
         validator.validate();
 
@@ -167,9 +161,24 @@ public class ConfigPresenter {
             errorInfo.setStyle("-fx-text-fill: red;");
             if (validator.errorCount() == 1) {
                 errorInfo.setText(validator.errorMessage());
-                return;
+                return false;
             }
             errorInfo.setText(validator.errorMessage() + " (+%d innych błędów)".formatted(validator.errorCount()-1));
+            return false;
+        }
+        return true;
+    }
+
+    public void onRunButtonClicked() {
+        Config config = prepareConfig();
+        if (config == null) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Niepoprawna konfiguracja - wartości nie są poprawnymi liczbami");
+            return;
+        }
+
+        boolean result = run_validation(config);
+        if (!result) {
             return;
         }
 
@@ -238,6 +247,51 @@ public class ConfigPresenter {
         }
     }
 
+    public void onLoadButtonClicked() {
+        Config config = prepareConfig();
+        if (config == null) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Niepoprawna konfiguracja - wartości nie są poprawnymi liczbami");
+            return;
+        }
+
+        boolean result = run_validation(config);
+        if (!result) {
+            return;
+        }
+
+        lockConfig();
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Wczytywanie ustawień konfiguracji");
+        fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("Pliki tekstowe", "*.txt"));
+
+        File presetDirectory = new File("presets");
+        if (!presetDirectory.exists()) {
+            presetDirectory.mkdir();
+        }
+
+        fileChooser.setInitialDirectory(presetDirectory);
+        File preset = fileChooser.showOpenDialog(loadPreset.getScene().getWindow());
+        if (preset == null) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Wczytywanie konfiguracji zostało anulowane");
+            unlockConfig();
+            return;
+        }
+
+        PresetParser presetParser = new PresetParser();
+        result = insertPresetIntoFields(presetParser.parse(preset));
+        if (!result) {
+            unlockConfig();
+            return;
+        }
+
+        unlockConfig();
+        errorInfo.setStyle("-fx-text-fill: #008d16;");
+        errorInfo.setText("Konfiguracja została wczytana!");
+
+    }
+
     public void onSaveButtonClicked() {
         Config config = prepareConfig();
         if (config == null) {
@@ -297,6 +351,55 @@ public class ConfigPresenter {
         errorInfo.setText("Konfiguracja została zapisana!");
 
 
+    }
+
+    boolean insertPresetIntoFields(HashMap<String, String> data) {
+        if (data == null) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Wczytane dane są null");
+            return false;
+        }
+
+        try {
+            widthInput.setText(data.get("width"));
+            heightInput.setText(data.get("height"));
+            startGrassNumberInput.setText(data.get("startGrass"));
+            consumptionEnergyInput.setText(data.get("consumptionEnergy"));
+            dailyGrassGrowthInput.setText(data.get("dailyGrassGrowth"));
+            dailyEnergyUsageInput.setText(data.get("dailyEnergyUsage"));
+            consumptionEnergyInput.setText(data.get("consumptionEnergy"));
+            startAnimalNumberInput.setText(data.get("startAnimals"));
+            startEnergyInput.setText(data.get("startEnergy"));
+            matingEnergyLimitInput.setText(data.get("matingEnergyLimit"));
+            matingEnergyDepletionInput.setText(data.get("matingEnergyDepletion"));
+            minimalMutationNumberInput.setText(data.get("minimalMutation"));
+            maximalMutationNumberInput.setText(data.get("maximalMutation"));
+            genomeLengthInput.setText(data.get("genomeLength"));
+            simTickLengthInput.setText(data.get("simTickLength"));
+
+            fireVariantSwitch.setSelected(Objects.equals(data.get("variantOn"), "true"));
+            variantOnValue = fireVariantSwitch.isSelected();
+            if (variantOnValue) {
+                firePercentageInput.setText(data.get("firePercentage"));
+                burningTimeInput.setText(data.get("burningTime"));
+                burningDamageInput.setText(data.get("burningDamage"));
+                firePercentageInput.setDisable(false);
+                burningTimeInput.setDisable(false);
+                burningDamageInput.setDisable(false);
+            } else {
+                firePercentageInput.clear();
+                burningTimeInput.clear();
+                burningDamageInput.clear();
+                firePercentageInput.setDisable(true);
+                burningTimeInput.setDisable(true);
+                burningDamageInput.setDisable(true);
+            }
+        } catch (Exception e) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Błędne lub niekompletne dane - plik może być uszkodzony");
+            return false;
+        }
+        return true;
     }
 
 
