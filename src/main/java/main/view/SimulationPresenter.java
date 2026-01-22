@@ -8,6 +8,7 @@ import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.input.MouseEvent;
@@ -40,6 +41,7 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Tab ogolne;
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
+    @FXML public ColorPicker colorPickerGrid;
 
     //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
     WorldMap map;
@@ -55,6 +57,9 @@ public class SimulationPresenter implements SimulationListener {
         this.map = new WorldMap(config);
         this.simulation = new Simulation(map);
         this.simulation.registerListener(this);
+
+        Thread thread = new Thread(simulation);
+
     }
 
     @Override
@@ -73,7 +78,9 @@ public class SimulationPresenter implements SimulationListener {
     public void onStopAndStart(ActionEvent actionEvent) {
     }
 
-
+    @FXML
+    private void clearMap() {
+    }
 
 
     /*

@@ -5,6 +5,7 @@
 <?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.paint.*?>
 <?import javafx.scene.text.*?>
 
 <BorderPane fx:id="borderPane" minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter">
@@ -72,18 +73,7 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" onAction="#onChangeLightMode" prefHeight="41.0" prefWidth="41.0" text="☀">
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                      <tooltip>
-                          <Tooltip text="Tryb jasny/ciemny" />
-                      </tooltip>
-                      <HBox.margin>
-                          <Insets left="10.0" right="10.0" />
-                      </HBox.margin>
-                  </Button>
-               </children>
+                  </children>
             </HBox>
             <Canvas fx:id="mapGrid" height="476.0" width="571.0" />
 
@@ -256,7 +246,77 @@
                            </Label>
                         </children></VBox>
                   </Tab>
-                  <Tab fx:id="opcje" text="Opcje" />
+                  <Tab fx:id="opcje" text="Opcje">
+                      <VBox alignment="TOP_CENTER">
+                          <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" onAction="#onChangeLightMode" text="Tryb jasny / ciemny">
+                              <tooltip>
+                                  <Tooltip text="Tryb jasny/ciemny" />
+                              </tooltip>
+                              <HBox.margin>
+                                  <Insets left="10.0" right="10.0" />
+                              </HBox.margin>
+                           <VBox.margin>
+                              <Insets bottom="20.0" top="20.0" />
+                           </VBox.margin>
+                          </Button>
+                        <Label text="Kolor genomu dominującego" />
+                        <ColorPicker>
+                           <value>
+                              <Color red="1.0" green="0.6111111044883728" blue="0.6111111044883728" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="75.0" text="Kolor śledzonego zwierzęcia">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="92.0">
+                           <value>
+                              <Color red="0.5972222089767456" green="0.8724536895751953" blue="1.0" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="75.0" text="Kolor wykresu">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="92.0">
+                           <value>
+                              <Color green="0.7735012173652649" blue="1.0" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="117.0" text="Kolor stepu">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="134.0">
+                           <value>
+                              <Color red="0.9913580417633057" green="1.0" blue="0.7407407164573669" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="159.0" text="Kolor dżungli">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="176.0">
+                           <value>
+                              <Color red="0.7750771641731262" green="1.0" blue="0.7453703880310059" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="201.0" text="Kolor siatki">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="218.0" fx:id = "colorPickerGrid">
+                           <value>
+                              <Color red="0.21052631735801697" green="0.21052631735801697" blue="0.21052631735801697" />
+                           </value>
+                        </ColorPicker>
+                      </VBox>
+                  </Tab>
               </tabs>
             </TabPane>
          </children></VBox>
