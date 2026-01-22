@@ -8,8 +8,8 @@ public class Void {
 
         IO.println("Hello World");
         Config config =new Config();
-        WorldMap map=new WorldMap(config.mapHeight(), config.mapWidth(), config);
-        Simulation simulation=new Simulation(map,config);
+        WorldMap map=new WorldMap(config);
+        Simulation simulation=new Simulation(map);
         //testowe odpalenie symulacji
         for(int i=0; i<20;i++){
             simulation.run();

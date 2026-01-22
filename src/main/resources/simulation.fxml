@@ -2,11 +2,12 @@
 
 <?import javafx.geometry.*?>
 <?import javafx.scene.canvas.*?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane fx:id="borderPane" minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter" >
+<BorderPane fx:id="borderPane" minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter">
    <center>
       <VBox alignment="TOP_CENTER" prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
          <children>
@@ -71,7 +72,7 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="☀" onAction="#onChangeLightMode">
+                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" onAction="#onChangeLightMode" prefHeight="41.0" prefWidth="41.0" text="☀">
                      <font>
                         <Font size="16.0" />
                      </font>
@@ -91,31 +92,169 @@
    <left>
       <VBox prefHeight="550.0" prefWidth="276.0" BorderPane.alignment="CENTER">
          <children>
-            <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
+            <TabPane prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
               <tabs>
                   <Tab fx:id="ogolne" text="Ogólne">
                       <VBox>
-                          <Label fx:id="animalCount" />
-                          <Label fx:id="plantCount" />
-                          <Label fx:id="emptySpacesCount" />
-                          <Label fx:id="popularGenotypes" />
-                          <Label fx:id="averageEnergyLevel" />
-                          <Label fx:id="averageDaysLived" />
-                          <Label fx:id="averageChildrenCount" />
+                        <HBox alignment="CENTER_LEFT" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statLivingAnimals" fx:id="animalCount" text="Żywych zwierzaków: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="10.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followPlants" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statPlants" fx:id="plantCount" text="Roślin: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="273.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followVacantSpaces" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label fx:id="emptySpacesCount" text="Wolnych pól: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="273.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followTopGenome" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statTopGenome" fx:id="popularGenotypes" text="Najczęstszy genotyp: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="314.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followAvgLifespan" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statAvgLifespan" fx:id="averageEnergyLevel" text="Średnia długość życia (martwych): ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="355.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followAvgChildren" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statAvgChildren" fx:id="averageDaysLived" text="Średnio dzieci (żyjących zwierząt): ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <LineChart id="statFollowingChart" title="Epicki placeholder">
+                          <xAxis>
+                            <CategoryAxis side="BOTTOM" />
+                          </xAxis>
+                          <yAxis>
+                            <NumberAxis side="LEFT" />
+                          </yAxis>
+                        </LineChart>
                       </VBox>
 
 
                   </Tab>
                   <Tab fx:id="sledzenie" text="Śledzenie zwierzaka">
                       <VBox>
-                          <Label fx:id="aStatGenome" />
-                          <Label fx:id="aStatActiveGene" />
-                          <Label fx:id="aStatEnergy" />
-                          <Label fx:id="aStatPlantsEaten" />
-                          <Label fx:id="aStatChildrenCount" />
-                          <Label fx:id="aStatDescendantsCount" />
-                          <Label fx:id="aStatDaysLived" />
-                      </VBox>
+                        <children>
+                           <Label layoutX="20.0" layoutY="279.0" text="Zapauzuj symulację i wybierz zwierzę..." />
+                           <Label text="Genom: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="20.0" layoutY="20.0" text="Aktywny gen: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="47.0" text="Poziom energii: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="64.0" text="Zjedzonych roślin: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="81.0" text="Liczba dzieci:" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="98.0" text="Liczba potomków:" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="115.0" text="Czas życia:" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="132.0" text="Dzień śmierci: Brak" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                        </children></VBox>
                   </Tab>
                   <Tab fx:id="opcje" text="Opcje" />
               </tabs>

@@ -1,6 +1,7 @@
 package main.view;
 
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.VPos;
@@ -19,32 +20,23 @@ import main.model.*;
 import java.util.*;
 
 
-public class SimulationPresenter {
+public class SimulationPresenter implements SimulationListener {
     @FXML public BorderPane borderPane;
 
     @FXML public Label infoLabel;
     //statystyki aktualne symulacji
-    @FXML public Label animalCount;
-    @FXML public Label plantCount;
-    @FXML public Label emptySpacesCount;
-    @FXML public Label popularGenotypes;
-    @FXML public Label averageEnergyLevel;
-    @FXML public Label averageDaysLived;
-    @FXML public Label averageChildrenCount;
-    @FXML public Label aStatGenome;
-    @FXML public Label aStatActiveGene;
-    @FXML public Label aStatEnergy;
-    @FXML public Label aStatPlantsEaten;
-    @FXML public Label aStatChildrenCount;
-    @FXML public Label aStatDescendantsCount;
-    @FXML public Label aStatDaysLived;
+    @FXML public Label statLivingAnimals;
+    @FXML public Label statPlants;
+    @FXML public Label statVacantSpaces;
+    @FXML public Label statTopGenome;
+    @FXML public Label statAvgLifespan;
+    @FXML public Label statAvgChildren;
 
     @FXML public Button pause;
-    @FXML public  Button lightMode;
+    @FXML public Button lightMode;
 
 
     @FXML public Canvas mapGrid;
-    //na razie nie potrzebne
     @FXML public Tab ogolne;
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
@@ -56,12 +48,35 @@ public class SimulationPresenter {
     Animal followedanimal;
     boolean followAnimal=false;
 
-    boolean simulationRunning=true;
     boolean darkMode = false;
     int BORDER_OFFSET=1;
 
+    public void beginSimulation(Config config) {
+        this.map = new WorldMap(config);
+        this.simulation = new Simulation(map);
+        this.simulation.registerListener(this);
+    }
+
+    @Override
+    public void notifyListener() {
+
+    }
+
+    @Override
+    public void simulationConcluded() {
+
+    }
+
+    public void onChangeLightMode(ActionEvent actionEvent) {
+    }
+
+    public void onStopAndStart(ActionEvent actionEvent) {
+    }
 
 
+
+
+    /*
     @FXML
     private void clearMap(WorldMap map, GraphicsContext graphics,int CELL_SIZE) {
         Config config = map.getConfig();
@@ -257,7 +272,7 @@ public class SimulationPresenter {
                 borderPane.getScene().getStylesheets().add("LightMode.css");
             }
     }
-
+*/
 
 
 }

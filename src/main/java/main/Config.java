@@ -19,7 +19,7 @@ public record Config(int mapWidth,
                      int burningDamage,
                      int simTickLength
     ) {
-    public Config() { this( 20, 20, false, 20, 4, 5, 5, 5, 1, 3, 2,2, 7, 10,30,4, 2,50); }
+        public Config() { this( 20, 20, false, 20, 4, 5, 5, 5, 1, 3, 2,2, 7, 10,30,4, 2,50); }
 }
 
 

@@ -24,7 +24,7 @@ class GrassTest {
     void register() {
         //given
         Grass grass=new Grass(new Vector2d(2,2));
-        WorldMap map = new WorldMap(10,10,new Config());
+        WorldMap map = new WorldMap(new Config());
 
         //when
         grass.register(map);
@@ -38,7 +38,7 @@ class GrassTest {
     @Test
     void unregister() {
         Grass grass=new Grass(new Vector2d(2,2));
-        WorldMap map = new WorldMap(10,10,new Config());
+        WorldMap map = new WorldMap(new Config());
         grass.register(map);
         //when
         grass.unregister(map);

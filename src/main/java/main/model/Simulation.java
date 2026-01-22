@@ -1,18 +1,24 @@
 package main.model;
 
 import main.Config;
+import main.view.SimulationListener;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-public class Simulation {
+public class Simulation implements Runnable {
     private final WorldMap map;
     private final List<Animal> animals ;
     private final Config config;
 
+    volatile boolean ongoingSim = true;
+    volatile boolean paused = false;
 
-    public Simulation(WorldMap map,  Config config) {
+    HashSet<SimulationListener> listeners = new HashSet<>();
+
+
+    public Simulation(WorldMap map) {
         this.map=map;
         this.config = map.getConfig();
         GrassSpawner gSpawner= new GrassSpawner(map, config.startGrassNumber());
@@ -22,16 +28,48 @@ public class Simulation {
 
     }
 
-    public void run(){
-        damageAndBodyClean();
-        turnAndMoveAnimals();
-        eatGrass();
-        mating();
-        if(config.variantOn()){
-            spreadFire();
+    public void resume() {
+        this.paused = false;
+    }
+
+    public void pause() {
+        this.paused = true;
+    }
+
+
+    public void registerListener(SimulationListener l) {
+        listeners.add(l);
+    }
+
+    public void notifyListeners() {
+        for (SimulationListener l : listeners) {
+            l.notifyListener();
         }
-        spawnGrass();
-        map.nextDay();
+    }
+
+    @Override
+    public void run(){
+        while (ongoingSim) {
+            if (!paused) {
+                damageAndBodyClean();
+                turnAndMoveAnimals();
+                eatGrass();
+                mating();
+                if (config.variantOn()) {
+                    spreadFire();
+                }
+                spawnGrass();
+                map.nextDay();
+
+                notifyListeners();
+
+                try {
+                    Thread.sleep(config.simTickLength());
+                } catch (InterruptedException e) {
+                    ongoingSim = false;
+                }
+            }
+        }
     }
 
     private void damageAndBodyClean(){

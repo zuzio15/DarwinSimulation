@@ -14,7 +14,7 @@ class FireTest {
     void register() {
         //given
         Fire fire = new Fire(new Vector2d(2,2),5);
-        WorldMap map = new WorldMap(10,10,new Config());
+        WorldMap map = new WorldMap(new Config());
 
         //when
         fire.register(map);
@@ -27,7 +27,7 @@ class FireTest {
     @Test
     void unregister() {
         Fire fire = new Fire(new Vector2d(2,2),5);
-        WorldMap map = new WorldMap(10,10,new Config());
+        WorldMap map = new WorldMap(new Config());
         fire.register(map);
 
         //when
