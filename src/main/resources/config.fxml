@@ -71,7 +71,7 @@
                      </HBox.margin>
                   </CheckBox>
                   <Label text="Czas płonięcia:" />
-                  <TextField fx:id="burningTimeInput" alignment="CENTER" prefHeight="25.0" prefWidth="46.0" promptText="4" style="-fx-border-color: #aaaaaa;" disable="true">
+                  <TextField fx:id="burningTimeInput" alignment="CENTER" disable="true" prefHeight="25.0" prefWidth="46.0" promptText="4" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Czas płonięcia trawy lub zwierzęcia po podpaleniu, w dniach" />
                      </tooltip>
@@ -79,8 +79,21 @@
                         <Insets left="20.0" right="20.0" />
                      </HBox.margin>
                   </TextField>
-                  <Label layoutX="177.0" layoutY="14.0" text="Obrażenia:" />
-                  <TextField fx:id="burningDamageInput" alignment="CENTER" layoutX="275.0" layoutY="10.0" prefHeight="25.0" prefWidth="50.0" promptText="4" style="-fx-border-color: #aaaaaa;" disable="true">
+               </children>
+               <padding>
+                  <Insets left="20.0" />
+               </padding>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="64.0" prefHeight="100.0" prefWidth="200.0">
+               <padding>
+                  <Insets left="20.0" />
+               </padding>
+               <children>
+                  <Label text="Obrażenia:">
+                     <HBox.margin>
+                        <Insets left="80.0" />
+                     </HBox.margin></Label>
+                  <TextField fx:id="burningDamageInput" alignment="CENTER" disable="true" prefHeight="25.0" prefWidth="50.0" promptText="4" style="-fx-border-color: #aaaaaa;">
                      <tooltip>
                         <Tooltip text="Obrażenia od ognia zadawane zwierzęciu każdego dnia, którego płonie" />
                      </tooltip>
@@ -88,7 +101,7 @@
                         <Insets left="20.0" right="20.0" />
                      </HBox.margin></TextField>
                    <Label text="Szansa na ogień (%):" />
-                   <TextField fx:id="firePercentageInput" alignment="CENTER" prefHeight="25.0" prefWidth="46.0" promptText="4" style="-fx-border-color: #aaaaaa;" disable="true">
+                   <TextField fx:id="firePercentageInput" alignment="CENTER" disable="true" prefHeight="25.0" prefWidth="46.0" promptText="4" style="-fx-border-color: #aaaaaa;">
                        <tooltip>
                            <Tooltip text="Szansa z jaką zwierze zapruszy ogień podczas jedzenia" />
                        </tooltip>
@@ -97,9 +110,6 @@
                        </HBox.margin>
                    </TextField>
                </children>
-               <padding>
-                  <Insets left="20.0" />
-               </padding>
             </HBox>
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="110.0" prefHeight="100.0" prefWidth="200.0">
                <children>

@@ -1,7 +1,7 @@
 package main;
 
-public record Config(int mapHeight,
-                     int mapWidth,
+public record Config(int mapWidth,
+                     int mapHeight,
                      boolean variantOn,
                      int startGrassNumber,
                      int consumptionEnergy,
