@@ -305,7 +305,7 @@
                   <Insets left="20.0" />
                </padding>
                <children>
-                  <Button fx:id="savePreset" mnemonicParsing="false" text="Zapisz do pliku">
+                  <Button fx:id="savePreset" mnemonicParsing="false" onAction="#onSaveButtonClicked" text="Zapisz do pliku">
                      <tooltip>
                         <Tooltip text="Zapisz ustawienia do pliku .txt" />
                      </tooltip>

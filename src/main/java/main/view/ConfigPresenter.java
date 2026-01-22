@@ -5,11 +5,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import main.Config;
 import main.ConfigLimits;
 import main.ConfigValidator;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.*;
 
@@ -87,14 +90,12 @@ public class ConfigPresenter {
         field.setStyle("-fx-border-color: #aaaaaa");
     }
 
-    public void onRunButtonClicked() {
-
+    public Config prepareConfig() {
         int widthValue, heightValue, firePercentageValue, burningTimeValue, burningDamageValue,
                 startGrassNumberValue, dailyGrassGrowthValue, startEnergyValue, dailyEnergyUsageValue,
                 consumptionEnergyValue, startAnimalNumberValue, matingEnergyLimitValue,
                 matingEnergyDepletionValue, genomeLengthValue, minimalMutationNumberValue,
                 maximalMutationNumberValue, simTickLengthValue;
-
 
         try {
             widthValue = intOrDefault(widthInput, ConfigLimits.WIDTH_DEFAULT);
@@ -114,21 +115,28 @@ public class ConfigPresenter {
             minimalMutationNumberValue = intOrDefault(minimalMutationNumberInput, ConfigLimits.MINIMAL_MUTATION_NUMBER_DEFAULT);
             maximalMutationNumberValue = intOrDefault(maximalMutationNumberInput, ConfigLimits.MAXIMAL_MUTATION_NUMBER_DEFAULT);
             simTickLengthValue = intOrDefault(simTickLengthInput, ConfigLimits.SIM_TICK_LENGTH_DEFAULT);
+
+            return new Config(
+                    widthValue, heightValue, variantOnValue,
+                    startGrassNumberValue, consumptionEnergyValue, dailyGrassGrowthValue,
+                    startAnimalNumberValue, startEnergyValue, dailyEnergyUsageValue,
+                    matingEnergyLimitValue, matingEnergyDepletionValue,
+                    minimalMutationNumberValue, maximalMutationNumberValue,
+                    genomeLengthValue, firePercentageValue, burningTimeValue,
+                    burningDamageValue, simTickLengthValue
+            );
         } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    public void onRunButtonClicked() {
+        Config config = prepareConfig();
+        if (config == null) {
             errorInfo.setStyle("-fx-text-fill: red;");
-            errorInfo.setText("Wszystkie pola na dane muszą zawierać liczbę całkowitą!");
+            errorInfo.setText("Niepoprawna konfiguracja - wartości nie są poprawnymi liczbami");
             return;
         }
-
-        Config config = new Config(
-                widthValue, heightValue, variantOnValue,
-                startGrassNumberValue, consumptionEnergyValue, dailyGrassGrowthValue,
-                startAnimalNumberValue, startEnergyValue, dailyEnergyUsageValue,
-                matingEnergyLimitValue, matingEnergyDepletionValue,
-                minimalMutationNumberValue, maximalMutationNumberValue,
-                genomeLengthValue, firePercentageValue, burningTimeValue,
-                burningDamageValue, simTickLengthValue
-        );
 
         ConfigValidator validator = new ConfigValidator(config);
         validator.validate();
@@ -178,8 +186,8 @@ public class ConfigPresenter {
             stage.setScene(new Scene(viewRoot));
             stage.minWidthProperty().bind(viewRoot.minWidthProperty());
             stage.minHeightProperty().bind(viewRoot.minHeightProperty());
-            runButton.setDisable(true);
-            stage.setOnHidden(_ -> { runButton.setDisable(false); });
+            lockConfig();
+            stage.setOnHidden(_ -> { runButton.setDisable(false); unlockConfig();});
             stage.show();
             presenter.controlSimulation(config);
         }
@@ -202,7 +210,94 @@ public class ConfigPresenter {
         }
     }
 
+    public void lockConfig() {
+        runButton.setDisable(true);
+        savePreset.setDisable(true);
+        loadPreset.setDisable(true);
+        fireVariantSwitch.setDisable(true);
 
+        for (TextField input: allInputs) {
+            input.setDisable(true);
+        }
+    }
+
+    public void unlockConfig() {
+        runButton.setDisable(false);
+        savePreset.setDisable(false);
+        loadPreset.setDisable(false);
+        fireVariantSwitch.setDisable(false);
+
+        for (TextField input: allInputs) {
+            input.setDisable(false);
+        }
+
+        if(!variantOnValue){
+            burningDamageInput.clear();
+            burningTimeInput.clear();
+            firePercentageInput.clear();
+        }
+    }
+
+    public void onSaveButtonClicked() {
+        Config config = prepareConfig();
+        if (config == null) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Nie można zapisać konfiguracji - wartości nie są poprawnymi liczbami");
+            return;
+        }
+
+        lockConfig();
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Zapisanie ustawień konfiguracji");
+        fileChooser.setInitialFileName("DarwinWorldConfig.txt");
+        fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("Pliki tekstowe", "*.txt"));
+
+        File presetDirectory = new File("presets");
+        if (!presetDirectory.exists()) {
+            presetDirectory.mkdir();
+        }
+        fileChooser.setInitialDirectory(presetDirectory);
+
+        File preset = fileChooser.showSaveDialog(savePreset.getScene().getWindow());
+        if (preset == null) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Zapisywanie konfiguracji zostało anulowane");
+            unlockConfig();
+            return;
+        }
+        try (FileWriter writer = new FileWriter(preset, false)) { // false = nadpisz, true = dopisz
+            writer.write("width=" + config.mapWidth() + System.lineSeparator());
+            writer.write("height=" + config.mapHeight() + System.lineSeparator());
+            writer.write("variantOn=" + config.variantOn() + System.lineSeparator());
+            writer.write("startGrass=" + config.startGrassNumber() + System.lineSeparator());
+            writer.write("consumptionEnergy=" + config.consumptionEnergy() + System.lineSeparator());
+            writer.write("dailyGrassGrowth=" + config.dailyGrassGrowth() + System.lineSeparator());
+            writer.write("startAnimals=" + config.startAnimalNumber() + System.lineSeparator());
+            writer.write("startEnergy=" + config.startEnergy() + System.lineSeparator());
+            writer.write("dailyEnergyUsage=" + config.dailyEnergyUsage() + System.lineSeparator());
+            writer.write("matingEnergyLimit=" + config.matingEnergyLimit() + System.lineSeparator());
+            writer.write("matingEnergyDepletion=" + config.matingEnergyDepletion() + System.lineSeparator());
+            writer.write("minimalMutation=" + config.minimalMutationNumber() + System.lineSeparator());
+            writer.write("maximalMutation=" + config.maximalMutationNumber() + System.lineSeparator());
+            writer.write("genomeLength=" + config.genomeLength() + System.lineSeparator());
+            writer.write("firePercentage=" + config.firePercentage() + System.lineSeparator());
+            writer.write("burningTime=" + config.burningTime() + System.lineSeparator());
+            writer.write("burningDamage=" + config.burningDamage() + System.lineSeparator());
+            writer.write("simTickLength=" + config.simTickLength() + System.lineSeparator());
+        }
+        catch (IOException e) {
+            errorInfo.setStyle("-fx-text-fill: red;");
+            errorInfo.setText("Błąd zapisu pliku: " + e.getMessage());
+            unlockConfig();
+            return;
+        }
+
+        unlockConfig();
+        errorInfo.setStyle("-fx-text-fill: #008d16;");
+        errorInfo.setText("Konfiguracja została zapisana!");
+
+
+    }
 
 
 }
