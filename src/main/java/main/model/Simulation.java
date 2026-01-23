@@ -1,10 +1,11 @@
 package main.model;
 
 import main.Config;
+import main.view.SimulationListener;
 
 import java.util.*;
 
-public class Simulation {
+public class Simulation implements Runnable {
     private final WorldMap map;
     private final List<Animal> animals ;
     private final Config config;
@@ -13,8 +14,13 @@ public class Simulation {
     private int deadAnimals=0;
     private int deadDaysLived=0;
 
+    volatile boolean ongoingSim = false;
+    volatile boolean paused = false;
 
-    public Simulation(WorldMap map,  Config config) {
+    HashSet<SimulationListener> listeners = new HashSet<>();
+
+
+    public Simulation(WorldMap map) {
         this.map=map;
         this.config = map.getConfig();
         GrassSpawner gSpawner= new GrassSpawner(map, config.startGrassNumber());
@@ -24,19 +30,60 @@ public class Simulation {
 
     }
 
-    public void run(){
-        damageAndBodyClean();
-        turnAndMoveAnimals();
-        eatGrass();
-        mating();
-        if(config.variantOn()){
-            spreadFire();
-        }
-        spawnGrass();
-        map.nextDay();
-        createSimulationSnapshot();
-        createStatsSnapshot();
+    public void resume() {
+        this.paused = false;
+    }
 
+    public void pause() {
+        this.paused = true;
+    }
+
+    public void kill() {this.ongoingSim = false;}
+
+    public void start() {this.ongoingSim = true;}
+
+    public void registerListener(SimulationListener l) {
+        listeners.add(l);
+    }
+
+    public void notifyListeners() {
+        for (SimulationListener l : listeners) {
+            l.notifyListener();
+        }
+    }
+
+    @Override
+    public void run(){
+        while (ongoingSim) {
+            if (!paused) {
+                damageAndBodyClean();
+                turnAndMoveAnimals();
+                eatGrass();
+                mating();
+                if (config.variantOn()) {
+                    spreadFire();
+                }
+                spawnGrass();
+                map.nextDay();
+
+                createSimulationSnapshot();
+                createStatsSnapshot();
+                notifyListeners();
+
+                try {
+                    Thread.sleep(config.simTickLength());
+                } catch (InterruptedException e) {
+                    ongoingSim = false;
+                }
+            }
+        }
+        notifyOnConclusion();
+    }
+
+    private void notifyOnConclusion() {
+        for (SimulationListener l : listeners) {
+            l.simulationConcluded();
+        }
     }
 
     private void damageAndBodyClean(){

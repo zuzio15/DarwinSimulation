@@ -17,8 +17,6 @@ public class SimulationApp extends javafx.application.Application {
 
         // konfiguracja okna
         primaryStage.setTitle("Darwin World Project");
-        primaryStage.minWidthProperty().bind(viewRoot.minWidthProperty());
-        primaryStage.minHeightProperty().bind(viewRoot.minHeightProperty());
     }
 
     @Override
@@ -33,7 +31,10 @@ public class SimulationApp extends javafx.application.Application {
         ConfigPresenter presenter = loader.getController();
 
         configureStage(primaryStage, viewRoot);
-
         primaryStage.show();
+        double frameWidth = primaryStage.getWidth() - primaryStage.getScene().getWidth();
+        double frameHeight = primaryStage.getHeight() - primaryStage.getScene().getHeight();
+        primaryStage.setMinWidth(viewRoot.getMinWidth() + frameWidth);
+        primaryStage.setMinHeight(viewRoot.getMinHeight() + frameHeight);
     }
 }

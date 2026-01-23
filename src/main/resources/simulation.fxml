@@ -2,122 +2,337 @@
 
 <?import javafx.geometry.*?>
 <?import javafx.scene.canvas.*?>
+<?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.paint.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane fx:id="borderPane" minHeight="550.0" minWidth="850.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter" >
+<BorderPane fx:id="borderPane" minHeight="600.0" minWidth="800.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.view.SimulationPresenter">
    <center>
-      <VBox alignment="TOP_CENTER" prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
+      <VBox fx:id="canvasVBox" alignment="TOP_CENTER" minHeight="0" minWidth="0" BorderPane.alignment="CENTER">
          <children>
-            <Label fx:id="day" >
-               <font>
-                  <Font name="System Bold" size="15.0" />
-               </font>
-            </Label>
-            <HBox alignment="CENTER" prefHeight="48.0" prefWidth="574.0">
+            <VBox fx:id="vboxAboveCanvas" alignment="CENTER" prefHeight="75.0" prefWidth="100.0">
                <children>
-                  <Button fx:id="backwardByFrame" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="←"  onAction="#onBackwardsOneFrame">
-                     <tooltip>
-                        <Tooltip text="Cofnij o 1 klatkę" />
-                     </tooltip>
+                  <Label text="Dzień 1">
                      <font>
-                        <Font size="16.0" />
+                        <Font name="System Bold" size="15.0" />
                      </font>
-                     <HBox.margin>
-                        <Insets left="10.0" right="10.0" />
-                     </HBox.margin>
-                  </Button>
-                  <Button fx:id="rewindSimulation" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏮" onAction="#onBackwardsMaximum">
-                     <tooltip>
-                        <Tooltip text="Przewijaj symulację wstecz" />
-                     </tooltip>
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets left="10.0" right="10.0" />
-                     </HBox.margin></Button>
-                  <Button fx:id="pause" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" onAction="#onStopAndStart" prefHeight="41.0" prefWidth="41.0" text="⏸">
-                     <tooltip>
-                        <Tooltip text="Pauza" />
-                     </tooltip>
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets left="10.0" right="10.0" />
-                     </HBox.margin>
-                  </Button>
-                  <Button fx:id="forwardSimulation" layoutX="317.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏭" onAction="#onForwardMaximum">
-                     <tooltip>
-                        <Tooltip text="Przewiń symulacje do przodu" />
-                     </tooltip>
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets left="10.0" right="10.0" />
-                     </HBox.margin>
-                  </Button>
-                  <Button fx:id="forwardByFrame" layoutX="338.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="→"  onAction="#onForwardOneFrame">
-                     <tooltip>
-                        <Tooltip text="Przewiń o 1 klatkę do przodu" />
-                     </tooltip>
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                     <HBox.margin>
-                        <Insets left="10.0" right="10.0" />
-                     </HBox.margin>
-                  </Button>
-                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="☀" onAction="#onChangeLightMode" >
-                     <font>
-                        <Font size="16.0" />
-                     </font>
-                      <tooltip>
-                          <Tooltip text="Tryb jasny/ciemny" />
-                      </tooltip>
-                      <HBox.margin>
-                          <Insets left="10.0" right="10.0" />
-                      </HBox.margin>
-                  </Button>
-               </children>
-            </HBox>
-            <Canvas fx:id="mapGrid" height="476.0" width="571.0" />
+                  </Label>
+                  <HBox alignment="CENTER" prefHeight="48.0" prefWidth="574.0">
+                     <children>
+                        <Button id="backwardByFrame" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="←">
+                           <tooltip>
+                              <Tooltip text="Cofnij o 1 klatkę" />
+                           </tooltip>
+                           <font>
+                              <Font size="16.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="10.0" right="10.0" />
+                           </HBox.margin>
+                        </Button>
+                        <Button id="rewindSimulation" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="◀">
+                           <tooltip>
+                              <Tooltip text="Przewijaj symulację wstecz" />
+                           </tooltip>
+                           <font>
+                              <Font size="16.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="10.0" right="10.0" />
+                           </HBox.margin>
+                        </Button>
+                        <Button fx:id="pause" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" onAction="#onStopAndStart" prefHeight="41.0" prefWidth="41.0" text="⏸">
+                           <tooltip>
+                              <Tooltip text="Pauza" />
+                           </tooltip>
+                           <font>
+                              <Font size="16.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="10.0" right="10.0" />
+                           </HBox.margin>
+                        </Button>
+                        <Button id="runSimulation" layoutX="317.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="▶">
+                           <tooltip>
+                              <Tooltip text="Wznów symulację" />
+                           </tooltip>
+                           <font>
+                              <Font size="16.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="10.0" right="10.0" />
+                           </HBox.margin>
+                        </Button>
+                        <Button id="forwardByFrame" layoutX="338.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="→">
+                           <tooltip>
+                              <Tooltip text="Przewiń o 1 klatkę do przodu" />
+                           </tooltip>
+                           <font>
+                              <Font size="16.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="10.0" right="10.0" />
+                           </HBox.margin>
+                        </Button>
+                        </children>
+                  </HBox>
+               </children></VBox>
+            <StackPane minHeight="0" VBox.vgrow="ALWAYS">
+                <Canvas fx:id="mapGrid" />
+            </StackPane>
 
          </children></VBox>
    </center>
    <left>
       <VBox prefHeight="550.0" prefWidth="276.0" BorderPane.alignment="CENTER">
          <children>
-            <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
+            <TabPane prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
               <tabs>
                   <Tab fx:id="ogolne" text="Ogólne">
                       <VBox>
-                          <Label fx:id="animalCount" />
-                          <Label fx:id="plantCount" />
-                          <Label fx:id="emptySpacesCount" />
-                          <Label fx:id="popularGenotypes" />
-                          <Label fx:id="averageEnergyLevel" />
-                          <Label fx:id="averageDaysLived" />
-                          <Label fx:id="averageChildrenCount" />
+                        <HBox alignment="CENTER_LEFT" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statLivingAnimals" fx:id="animalCount" text="Żywych zwierzaków: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="10.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followPlants" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statPlants" fx:id="plantCount" text="Roślin: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="273.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followVacantSpaces" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label fx:id="emptySpacesCount" text="Wolnych pól: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="273.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followTopGenome" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statTopGenome" fx:id="popularGenotypes" text="Najczęstszy genotyp: ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="314.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followAvgLifespan" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statAvgLifespan" fx:id="averageEnergyLevel" text="Średnia długość życia (martwych): ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="355.0" prefHeight="30.0" prefWidth="200.0">
+                           <children>
+                              <Button id="followAvgChildren" mnemonicParsing="false" text="👁">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                                <Label id="statAvgChildren" fx:id="averageDaysLived" text="Średnio dzieci (żyjących zwierząt): ">
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </Label>
+                           </children>
+                           <padding>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </padding>
+                        </HBox>
+                        <LineChart id="statFollowingChart" title="Epicki placeholder">
+                          <xAxis>
+                            <CategoryAxis side="BOTTOM" />
+                          </xAxis>
+                          <yAxis>
+                            <NumberAxis side="LEFT" />
+                          </yAxis>
+                        </LineChart>
                       </VBox>
 
 
                   </Tab>
                   <Tab fx:id="sledzenie" text="Śledzenie zwierzaka">
                       <VBox>
-                          <Label fx:id="aStatGenome" />
-                          <Label fx:id="aStatActiveGene" />
-                          <Label fx:id="aStatEnergy" />
-                          <Label fx:id="aStatPlantsEaten" />
-                          <Label fx:id="aStatChildrenCount" />
-                          <Label fx:id="aStatDescendantsCount" />
-                          <Label fx:id="aStatDaysLived" />
+                        <children>
+                           <Label layoutX="20.0" layoutY="279.0" text="Zapauzuj symulację i wybierz zwierzę..." />
+                           <Label text="Genom: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="20.0" layoutY="20.0" text="Aktywny gen: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="47.0" text="Poziom energii: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="64.0" text="Zjedzonych roślin: " textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="81.0" text="Liczba dzieci:" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="98.0" text="Liczba potomków:" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="115.0" text="Czas życia:" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                           <Label layoutX="10.0" layoutY="132.0" text="Dzień śmierci: Brak" textFill="#c9c9c9">
+                              <VBox.margin>
+                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              </VBox.margin>
+                           </Label>
+                        </children></VBox>
+                  </Tab>
+                  <Tab fx:id="opcje" text="Opcje">
+                      <VBox alignment="TOP_CENTER">
+                          <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" onAction="#onChangeLightMode" text="Tryb jasny / ciemny">
+                              <tooltip>
+                                  <Tooltip text="Tryb jasny/ciemny" />
+                              </tooltip>
+                              <HBox.margin>
+                                  <Insets left="10.0" right="10.0" />
+                              </HBox.margin>
+                           <VBox.margin>
+                              <Insets bottom="20.0" top="20.0" />
+                           </VBox.margin>
+                          </Button>
+                        <Label text="Kolor genomu dominującego" />
+                        <ColorPicker>
+                           <value>
+                              <Color red="1.0" green="0.6111111044883728" blue="0.6111111044883728" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="75.0" text="Kolor śledzonego zwierzęcia">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="92.0">
+                           <value>
+                              <Color red="0.5972222089767456" green="0.8724536895751953" blue="1.0" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="75.0" text="Kolor wykresu">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="92.0">
+                           <value>
+                              <Color green="0.7735012173652649" blue="1.0" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="117.0" text="Kolor stepu">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="134.0">
+                           <value>
+                              <Color red="0.9913580417633057" green="1.0" blue="0.7407407164573669" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="159.0" text="Kolor dżungli">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker layoutX="86.0" layoutY="176.0">
+                           <value>
+                              <Color red="0.7750771641731262" green="1.0" blue="0.7453703880310059" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="71.0" layoutY="201.0" text="Kolor siatki">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker fx:id="colorPickerGrid" layoutX="86.0" layoutY="218.0">
+                           <value>
+                              <Color red="0.21052631735801697" green="0.21052631735801697" blue="0.21052631735801697" />
+                           </value>
+                        </ColorPicker>
+                        <Label layoutX="119.0" layoutY="360.0" text="Kolor tła">
+                           <VBox.margin>
+                              <Insets top="15.0" />
+                           </VBox.margin>
+                        </Label>
+                        <ColorPicker fx:id="colorPickerGrid1" layoutX="86.0" layoutY="377.0">
+                           <value>
+                              <Color red="0.9599999785423279" green="0.960844099521637" blue="1.0" />
+                           </value>
+                        </ColorPicker>
                       </VBox>
                   </Tab>
-                  <Tab fx:id="opcje" text="Opcje" />
               </tabs>
             </TabPane>
          </children></VBox>

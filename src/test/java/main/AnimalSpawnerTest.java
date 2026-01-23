@@ -13,7 +13,7 @@ class AnimalSpawnerTest {
     @Test
     void spawnAnimals() {
         //given
-        WorldMap map = new WorldMap(10,10,new Config());
+        WorldMap map = new WorldMap(new Config());
         AnimalSpawner spawner = new AnimalSpawner(map,5);
         List<Animal> animals;
         HashSet<Vector2d> positions = new HashSet<>();

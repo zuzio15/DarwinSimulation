@@ -1,51 +1,40 @@
 package main.view;
 
 import javafx.application.Platform;
-import javafx.event.EventHandler;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import main.Config;
 import main.model.*;
-import java.util.*;
+import main.view.colors.ColorConfig;
+import main.view.colors.ColorKey;
 
 
-public class SimulationPresenter {
+public class SimulationPresenter implements SimulationListener {
     @FXML public BorderPane borderPane;
 
     @FXML public Label infoLabel;
     //statystyki aktualne symulacji
-    @FXML public Label day;
-    @FXML public Label animalCount;
-    @FXML public Label plantCount;
-    @FXML public Label emptySpacesCount;
-    @FXML public Label popularGenotypes;
-    @FXML public Label averageEnergyLevel;
-    @FXML public Label averageDaysLived;
-    @FXML public Label averageChildrenCount;
-    @FXML public Label aStatGenome;
-    @FXML public Label aStatActiveGene;
-    @FXML public Label aStatEnergy;
-    @FXML public Label aStatPlantsEaten;
-    @FXML public Label aStatChildrenCount;
-    @FXML public Label aStatDescendantsCount;
-    @FXML public Label aStatDaysLived;
+    @FXML public Label statLivingAnimals;
+    @FXML public Label statPlants;
+    @FXML public Label statVacantSpaces;
+    @FXML public Label statTopGenome;
+    @FXML public Label statAvgLifespan;
+    @FXML public Label statAvgChildren;
 
     @FXML public Button pause;
-    @FXML public  Button lightMode;
-    @FXML public Button forwardSimulation;
-    @FXML public Button forwardByFrame;
-    @FXML public Button rewindSimulation;
-    @FXML public Button backwardByFrame;
+    @FXML public Button lightMode;
 
 
     @FXML public Canvas mapGrid;
@@ -53,23 +42,123 @@ public class SimulationPresenter {
     @FXML public Tab ogolne;
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
+    @FXML public ColorPicker colorPickerGrid;
+    @FXML public VBox vboxAboveCanvas;
+    @FXML public VBox canvasVBox;
+
+    @FXML private void initialize() {
+        colorConfig = new ColorConfig();
+        mapGrid.widthProperty().bind(canvasVBox.widthProperty());
+        mapGrid.heightProperty().bind(
+                canvasVBox.heightProperty().subtract(vboxAboveCanvas.heightProperty())
+        );
+
+        mapGrid.widthProperty().addListener((_, _, _) -> drawMap(map));
+        mapGrid.heightProperty().addListener((o, ov, nv) -> drawMap(map));
+    }
 
     //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
-    WorldMap map;
-    Simulation simulation;
-    int CELL_SIZE;
-    Animal followedanimal;
-    boolean followAnimal=false;
 
-    boolean simulationRunning=true;
+
+    private WorldMap map;
+    private Simulation simulation;
+    private Thread simThread;
+    private ColorConfig colorConfig;
+    private Animal followedanimal;
+    private boolean followAnimal=false;
+
     boolean darkMode = false;
     int BORDER_OFFSET=1;
 
     int simulationDay=1;
 
 
+    public void beginSimulation(Config config) {
+        this.map = new WorldMap(config);
+        this.simulation = new Simulation(map);
+        this.simulation.registerListener(this);
+        simulation.start();
+
+        this.simThread = new Thread(simulation);
+        simThread.start();
+
+    }
+
+    public void killSimulation() {
+        simulation.kill();
+        simThread.interrupt();
+        try {
+            simThread.join();
+        } catch (InterruptedException e) {
+            //ignored
+        }
+    }
+
+    @Override
+    public void notifyListener() {
+        Platform.runLater(() -> {
+            drawMap(this.map);
+            updateInfo();
+        });
+    }
+
+    @Override
+    public void simulationConcluded() {
+
+    }
+
+    public void onChangeLightMode(ActionEvent actionEvent) {
+    }
+
+    public void onStopAndStart(ActionEvent actionEvent) {
+    }
+
+    @FXML
+    private void drawMap(WorldMap map) {
+        if (map == null) {return;}
+
+        int mapW = map.getConfig().mapWidth();
+        int mapH = map.getConfig().mapHeight();
+
+        double canvasWidth = mapGrid.getWidth();
+        double canvasHeight = mapGrid.getHeight();
+
+        double cellSize = Math.min(canvasWidth / mapW, canvasHeight / mapH);
+        double mapPixelWidth = cellSize * mapW;
+        double mapPixelHeight = cellSize * mapH;
+
+        double startingX = (canvasWidth - mapPixelWidth) / 2;
+        double startingY = (canvasHeight - mapPixelHeight) / 2;
+
+        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
+        graphics.clearRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight());
+
+        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.STEPS_SQUARE)));
+        graphics.fillRect(startingX, startingY, mapPixelWidth, mapPixelHeight);
+
+        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.JUNGLE_SQUARE)));
+        graphics.fillRect(
+                startingX,
+                startingY + map.getJungle().lowerLeft().getY() * cellSize,
+                mapPixelWidth,
+                (map.getJungle().upperRight().getY() - map.getJungle().lowerLeft().getY() + 1) * cellSize
+        );
+
+        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.GRID_LINES)));
+        for (double x = 0; x <= mapPixelWidth + 1; x += cellSize) {
+            graphics.fillRect(startingX + x, startingY, 1, mapPixelHeight);
+        }
+        for (double y = 0; y <= mapPixelHeight + 1; y += cellSize) {
+            graphics.fillRect(startingX, startingY + y, mapPixelWidth, 1);
+        }
+    }
+
+    private void updateInfo() {
+
+    }
 
 
+    /*
     @FXML
     private void clearMap(WorldMap map, GraphicsContext graphics,int CELL_SIZE) {
         Config config = map.getConfig();
@@ -133,54 +222,6 @@ public class SimulationPresenter {
         }
 
     }
-
-
-    @FXML
-    private void drawSnapshot(SimulationSnapshot snapshot){
-        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
-        Config config = map.getConfig();
-        int CELL_WIDTH= (int)mapGrid.getWidth()/config.mapWidth();
-        int CELL_HEIGHT= (int)mapGrid.getHeight()/config.mapHeight();
-        CELL_SIZE=Math.min(CELL_HEIGHT,CELL_WIDTH);
-        graphics.setFill(Color.web("#000000"));
-        clearMap(map,graphics,CELL_SIZE);
-        IO.println("rysuje dzien: " + snapshot.day());
-
-        for(int x=0; x< config.mapWidth();x++){
-            for(int y=0; y< config.mapHeight();y++){
-                Vector2d position = new Vector2d(x,y);
-                int posX = (CELL_SIZE/2) + x*CELL_SIZE;
-                int posY = (CELL_SIZE/2) +(config.mapHeight()-1-y)*CELL_SIZE;
-
-
-                if (snapshot.strongestAnimals().containsKey(position)){
-                    graphics.setFill(Color.web("#000000"));
-                    graphics.fillText(snapshot.strongestAnimals().get(position).toString(),posX,posY);
-                    if(snapshot.strongestAnimals().get(position).getEnergy()>config.startEnergy()){
-                        graphics.setFill(Color.web("#47ff33"));
-                    }
-                    else{
-                        graphics.setFill(Color.web("#e81607"));
-                    }
-                    graphics.fillRect(posX-CELL_SIZE/4,posY,CELL_SIZE/2,CELL_SIZE/10);
-
-
-
-                } else if (snapshot.fires().contains(position)) {
-                    graphics.setFill(Color.web("#000000"));
-                    graphics.fillText("&&",posX,posY);         //tymczasowo
-
-                } else if (snapshot.grasses().contains(position)) {
-                    graphics.setFill(Color.web("#000000"));
-                    graphics.fillText("**",posX,posY);           //tymczasowo
-
-
-                }
-            }
-        }
-
-
-    }
     //po kliknienciu pauzy
     public void onStopAndStart(){
         simulationRunning=!simulationRunning;
@@ -224,49 +265,49 @@ public class SimulationPresenter {
         }
     }
 
-    public void controlSimulation(Config config){
-        map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
-        simulation = new Simulation(map,config);
-        borderPane.getScene().getStylesheets().clear();
-        borderPane.getScene().getStylesheets().add("LightMode.css");
+//    public void controlSimulation(Config config){
+//        map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
+//        simulation = new Simulation(map,config);
+//        borderPane.getScene().getStylesheets().clear();
+//        borderPane.getScene().getStylesheets().add("LightMode.css");
         forwardSimulation.setDisable(true);
         forwardByFrame.setDisable(true);
         rewindSimulation.setDisable(true);
         backwardByFrame.setDisable(true);
-        new Thread(()->{
-            while(true){ //dodac wylaczanie programu po wylaczeniu okienka
-                if(simulationRunning){ //codziennie robimy run potem:
+//        new Thread(()->{
+//            while(true){ //dodac wylaczanie programu po wylaczeniu okienka
+//                if(simulationRunning){ //codziennie robimy run potem:
                     if(simulation.getAnimals().size()>0){
                         simulation.run();
                         simulationDay= map.getDay();
-
+//
                     }
                     else {
                         updateInfo(simulation.getStatsSnapshot().get(simulationDay));
                         break;
                     }
-
-                    Platform.runLater(() -> {
+//
+//                    Platform.runLater(() -> {
                         drawSnapshot(simulation.getSnapshots().get(map.getDay()));
                         //drawMap(map);           //rysujemy mape
                         updateInfo(simulation.getStatsSnapshot().get(simulationDay)); //updatujemy statystyki
-                        if(followAnimal){
+//                        if(followAnimal){
                             followedAnimalInfo();  //jak sledzimy zwierzaka to updatujemy jego staty
-                        }
-
-                    });
-
-                }
-                try{
-                    Thread.sleep(config.simTickLength());
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-
-            }
-        }).start();
-
-    }
+//                        }
+//
+//                    });
+//
+//                }
+//                try{
+//                    Thread.sleep(config.simTickLength());
+//                } catch (InterruptedException e) {
+//                    throw new RuntimeException(e);
+//                }
+//
+//            }
+//        }).start();
+//
+//    }
 
     //statystyki symulacji
     @FXML
@@ -300,10 +341,12 @@ public class SimulationPresenter {
     private  void onChangeLightMode(){
             darkMode=!darkMode;
             if(darkMode){
+                lightMode.setText("☼");
                 borderPane.getScene().getStylesheets().clear();
                 borderPane.getScene().getStylesheets().add("DarkMode.css");
             }
             else {
+                lightMode.setText("☀");
                 borderPane.getScene().getStylesheets().clear();
                 borderPane.getScene().getStylesheets().add("LightMode.css");
             }
@@ -366,5 +409,5 @@ public class SimulationPresenter {
     }
 
 
-
+*/
 }
