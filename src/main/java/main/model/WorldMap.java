@@ -3,10 +3,7 @@ package main.model;
 import main.Config;
 import main.model.util.ConsoleVisualiser;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 public class WorldMap {
     private final Square[][] squares;
@@ -68,6 +65,7 @@ public class WorldMap {
             if (jungle.isWithinBounds(position)) { noGrassInJungle.remove(position); }
             else {noGrassInSteps.remove(position); }
             grassPlaces.add(position);
+
         }
     }
 

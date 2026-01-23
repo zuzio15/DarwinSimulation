@@ -292,6 +292,38 @@
                   <Insets left="20.0" />
                </padding>
             </HBox>
+             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="244.0" prefHeight="100.0" prefWidth="200.0">
+                 <children>
+                     <Label text="Ilość zapisywanych dni symulacji" />
+                     <TextField fx:id="ringBufferInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="15" style="-fx-border-color: #aaaaaa;">
+                         <tooltip>
+                             <Tooltip text="Ilość zapisywanych dni symulacji, używana podczas przewijania symulacji w przód i w tył" />
+                         </tooltip>
+                         <HBox.margin>
+                             <Insets left="20.0" right="20.0" />
+                         </HBox.margin>
+                     </TextField>
+                 </children>
+                 <padding>
+                     <Insets left="20.0" />
+                 </padding>
+             </HBox>
+             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="244.0" prefHeight="100.0" prefWidth="200.0">
+                 <children>
+                     <Label text="Ilość dni na wykresie" />
+                     <TextField fx:id="graphDaysInput" alignment="CENTER" prefHeight="25.0" prefWidth="70.0" promptText="15" style="-fx-border-color: #aaaaaa;">
+                         <tooltip>
+                             <Tooltip text="Ilość ostatnich dni wyświetlanych na wykresie" />
+                         </tooltip>
+                         <HBox.margin>
+                             <Insets left="20.0" right="20.0" />
+                         </HBox.margin>
+                     </TextField>
+                 </children>
+                 <padding>
+                     <Insets left="20.0" />
+                 </padding>
+             </HBox>
             <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="227.0" prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Label fx:id="errorInfo" textFill="RED" />

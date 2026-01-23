@@ -242,13 +242,14 @@ public class SimulationPresenter {
 
                     }
                     else {
-                        updateInfo(map.getConfig(),simulation.getSnapshots().get(map.getDay()));
+                        updateInfo(simulation.getStatsSnapshot().get(simulationDay));
                         break;
                     }
 
                     Platform.runLater(() -> {
-                        drawMap(map);           //rysujemy mape
-                        updateInfo(map.getConfig(),simulation.getSnapshots().get(map.getDay())); //updatujemy statystyki
+                        drawSnapshot(simulation.getSnapshots().get(map.getDay()));
+                        //drawMap(map);           //rysujemy mape
+                        updateInfo(simulation.getStatsSnapshot().get(simulationDay)); //updatujemy statystyki
                         if(followAnimal){
                             followedAnimalInfo();  //jak sledzimy zwierzaka to updatujemy jego staty
                         }
@@ -269,50 +270,15 @@ public class SimulationPresenter {
 
     //statystyki symulacji
     @FXML
-    private void updateInfo(Config config,SimulationSnapshot snapshot){
-        int energy=0; for(Animal a : snapshot.animals()){energy+=a.getEnergy();} energy=energy/(snapshot.animals().size()>0 ? snapshot.animals().size() : 99999999 ); //tymczasowo zeby nie bylo dzielenia przez 0
-        int emptyspaces=0;
-        for(int i=0;i< config.mapHeight();i++){
-            for(int j=0;j<config.mapWidth();j++){
-                Vector2d position = new Vector2d(j,i);
-                if(!(snapshot.fires().contains(position) || snapshot.grasses().contains(position) || snapshot.strongestAnimals().containsKey(position))){
-                    emptyspaces++;
-                }
-            }
-        }
+    private void updateInfo(StatsSnapshot statsSnapshot){
 
-        HashMap<Genome,Integer> popularGenotype = new HashMap<>();
-        for(Animal a : snapshot.animals()){
-            if(popularGenotype.containsKey(a.getGenome())){
-                int value= popularGenotype.get(a.getGenome())+1;
-                popularGenotype.put(a.getGenome(),value);
-            }
-            else{
-                popularGenotype.put(a.getGenome(),1);
-            }
-        }
-        Genome top1;
-        if(!popularGenotype.isEmpty()){
-             top1 =Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getKey();
-
-        }
-        else {
-            top1 = new Genome(1,new ArrayList<>(List.of(0)),0); //zrobione zeby nie bylo errorow,poprawic
-        }
-
-
-        int avgchildren=0; for(Animal a : snapshot.animals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/(snapshot.animals().size()>0 ? snapshot.animals().size() : 99999999 ); //jakos malo wychodzi
-
-
-
-
-        animalCount.setText("Liczba wszystkich zwierzaków: " + snapshot.animals().size());
-        plantCount.setText("Liczba wszystkich roślin: " + (snapshot.grasses().size()));
-        emptySpacesCount.setText("Liczba wolnych pól: " + emptyspaces);
-        popularGenotypes.setText("Najpopularniejsze genotypy: " + top1); //na razie jest tylko 1 najpopularniejszy
-        averageEnergyLevel.setText("Średnia energia zwierząt: "+ energy);
-        averageDaysLived.setText("Średnia długośc życia: ");               //DOROBIĆ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        averageChildrenCount.setText("Średnia ilość dzieci: " + avgchildren);
+        animalCount.setText("Liczba wszystkich zwierzaków: " + statsSnapshot.animalNumber());
+        plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
+        emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
+        popularGenotypes.setText("Najpopularniejsze genotypy: " + statsSnapshot.popularGenes()); //na razie jest tylko 1 najpopularniejszy
+        averageEnergyLevel.setText("Średnia energia zwierząt: "+ statsSnapshot.averageEnergy());
+        averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());               //DOROBIĆ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        averageChildrenCount.setText("Średnia ilość dzieci: " + statsSnapshot.averageChildren());
         day.setText("Dzień: " + simulationDay);
 
 
@@ -350,7 +316,7 @@ public class SimulationPresenter {
                 SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay-1);
                 drawSnapshot(snapshot);
                 simulationDay--;
-                updateInfo(map.getConfig(),snapshot);
+                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
             }
 
 
@@ -363,7 +329,7 @@ public class SimulationPresenter {
                 SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay+1);
                 drawSnapshot(snapshot);
                 simulationDay++;
-                updateInfo(map.getConfig(),snapshot);
+                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
             }
 
 
@@ -378,7 +344,7 @@ public class SimulationPresenter {
                 SimulationSnapshot snapshot = simulation.getSnapshots().get(map.getDay());
                 drawSnapshot(snapshot);
                 simulationDay= map.getDay();
-                updateInfo(map.getConfig(),snapshot);
+                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
             }
 
 
@@ -392,7 +358,7 @@ public class SimulationPresenter {
                 SimulationSnapshot snapshot = simulation.getSnapshots().get(1);
                 drawSnapshot(snapshot);
                 simulationDay=1;
-                updateInfo(map.getConfig(),snapshot);
+                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
             }
 
 

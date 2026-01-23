@@ -37,6 +37,8 @@ public class ConfigPresenter {
     @FXML private TextField minimalMutationNumberInput;
     @FXML private TextField maximalMutationNumberInput;
     @FXML private TextField simTickLengthInput;
+    @FXML private TextField ringBufferInput;
+    @FXML private TextField graphDaysInput;
 
     private ArrayList<TextField> allInputs;
     @FXML public void initialize() {
@@ -57,12 +59,14 @@ public class ConfigPresenter {
         minimalMutationNumberInput.setPromptText(String.valueOf(ConfigLimits.MINIMAL_MUTATION_NUMBER_DEFAULT));
         maximalMutationNumberInput.setPromptText(String.valueOf(ConfigLimits.MAXIMAL_MUTATION_NUMBER_DEFAULT));
         simTickLengthInput.setPromptText(String.valueOf(ConfigLimits.SIM_TICK_LENGTH_DEFAULT));
+        ringBufferInput.setPromptText(String.valueOf(ConfigLimits.RING_BUFFER_DEFAULT));
+        graphDaysInput.setPromptText(String.valueOf(ConfigLimits.GRAPH_DAYS_DEFAULT));
 
         allInputs = (new ArrayList<>(List.of(widthInput, heightInput, burningTimeInput, burningDamageInput,
                 firePercentageInput, startGrassNumberInput, startEnergyInput, consumptionEnergyInput,
                 dailyGrassGrowthInput, startAnimalNumberInput, dailyEnergyUsageInput, matingEnergyLimitInput,
                 matingEnergyDepletionInput, genomeLengthInput, minimalMutationNumberInput, maximalMutationNumberInput,
-                simTickLengthInput))); }
+                simTickLengthInput,ringBufferInput,graphDaysInput))); }
 
     @FXML private CheckBox fireVariantSwitch;
 
@@ -96,7 +100,7 @@ public class ConfigPresenter {
                 startGrassNumberValue, dailyGrassGrowthValue, startEnergyValue, dailyEnergyUsageValue,
                 consumptionEnergyValue, startAnimalNumberValue, matingEnergyLimitValue,
                 matingEnergyDepletionValue, genomeLengthValue, minimalMutationNumberValue,
-                maximalMutationNumberValue, simTickLengthValue;
+                maximalMutationNumberValue, simTickLengthValue,ringBufferValue,graphDaysValue;
 
         try {
             widthValue = intOrDefault(widthInput, ConfigLimits.WIDTH_DEFAULT);
@@ -116,6 +120,8 @@ public class ConfigPresenter {
             minimalMutationNumberValue = intOrDefault(minimalMutationNumberInput, ConfigLimits.MINIMAL_MUTATION_NUMBER_DEFAULT);
             maximalMutationNumberValue = intOrDefault(maximalMutationNumberInput, ConfigLimits.MAXIMAL_MUTATION_NUMBER_DEFAULT);
             simTickLengthValue = intOrDefault(simTickLengthInput, ConfigLimits.SIM_TICK_LENGTH_DEFAULT);
+            ringBufferValue = intOrDefault(ringBufferInput, ConfigLimits.RING_BUFFER_DEFAULT);
+            graphDaysValue = intOrDefault(graphDaysInput, ConfigLimits.GRAPH_DAYS_DEFAULT);
 
             return new Config(
                     widthValue, heightValue, variantOnValue,
@@ -124,7 +130,7 @@ public class ConfigPresenter {
                     matingEnergyLimitValue, matingEnergyDepletionValue,
                     minimalMutationNumberValue, maximalMutationNumberValue,
                     genomeLengthValue, firePercentageValue, burningTimeValue,
-                    burningDamageValue, simTickLengthValue
+                    burningDamageValue, simTickLengthValue,ringBufferValue,graphDaysValue
             );
         } catch (NumberFormatException e) {
             return null;
@@ -156,6 +162,8 @@ public class ConfigPresenter {
         if (validator.getInvalidFields().contains("firePercentage")) invalidateTextField(firePercentageInput);
         if (validator.getInvalidFields().contains("burningDamage")) invalidateTextField(burningDamageInput);
         if (validator.getInvalidFields().contains("simTickLength")) invalidateTextField(simTickLengthInput);
+        if (validator.getInvalidFields().contains("ringBuffer")) invalidateTextField(ringBufferInput);
+        if (validator.getInvalidFields().contains("graphDays")) invalidateTextField(graphDaysInput);
 
         if (validator.errorCount() > 0) {
             errorInfo.setStyle("-fx-text-fill: red;");
@@ -338,6 +346,8 @@ public class ConfigPresenter {
             writer.write("burningTime=" + config.burningTime() + System.lineSeparator());
             writer.write("burningDamage=" + config.burningDamage() + System.lineSeparator());
             writer.write("simTickLength=" + config.simTickLength() + System.lineSeparator());
+            writer.write("ringBuffer=" + config.ringBuffer() + System.lineSeparator());
+            writer.write("graphDays=" + config.graphDays() + System.lineSeparator());
         }
         catch (IOException e) {
             errorInfo.setStyle("-fx-text-fill: red;");
@@ -376,6 +386,9 @@ public class ConfigPresenter {
             maximalMutationNumberInput.setText(data.get("maximalMutation"));
             genomeLengthInput.setText(data.get("genomeLength"));
             simTickLengthInput.setText(data.get("simTickLength"));
+            ringBufferInput.setText(data.get("ringBuffer"));
+            graphDaysInput.setText(data.get("graphDays"));
+
 
             fireVariantSwitch.setSelected(Objects.equals(data.get("variantOn"), "true"));
             variantOnValue = fireVariantSwitch.isSelected();

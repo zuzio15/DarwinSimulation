@@ -2,16 +2,16 @@ package main.model;
 
 import main.Config;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
+import java.util.*;
 
 public class Simulation {
     private final WorldMap map;
     private final List<Animal> animals ;
     private final Config config;
     private final HashMap<Integer,SimulationSnapshot> snapshots = new HashMap<>();
+    private final HashMap<Integer,StatsSnapshot> statsSnapshot = new HashMap<>();
+    private int deadAnimals=0;
+    private int deadDaysLived=0;
 
 
     public Simulation(WorldMap map,  Config config) {
@@ -34,7 +34,8 @@ public class Simulation {
         }
         spawnGrass();
         map.nextDay();
-        createSnapshot();
+        createSimulationSnapshot();
+        createStatsSnapshot();
 
     }
 
@@ -44,6 +45,8 @@ public class Simulation {
             a.fireTick(map.getConfig().burningDamage());
             if(a.getEnergy()<=0){
                 a.callDayOfDeath(map.getDay());
+                deadAnimals++;
+                deadDaysLived+=a.getDaysLived();
                 a.unregister(map);
                 return true;
             }
@@ -118,7 +121,11 @@ public class Simulation {
         return snapshots;
     }
 
-    private void createSnapshot(){
+    public HashMap<Integer, StatsSnapshot> getStatsSnapshot() {
+        return statsSnapshot;
+    }
+
+    private void createSimulationSnapshot(){
         List<Animal> animalCopies=new ArrayList<>();
         for(Animal a:animals){
             animalCopies.add(a.copy());
@@ -134,5 +141,40 @@ public class Simulation {
         List <Vector2d> grassesCopy = new ArrayList<>(List.copyOf(map.getGrassPlaces()));
 
         snapshots.put(map.getDay(),new SimulationSnapshot(map.getDay(), animalCopies,strongestAnimals, grassesCopy , fireCopies));
+    }
+
+
+    private void createStatsSnapshot(){
+        int energy=0; for(Animal a :animals){energy+=a.getEnergy();} energy=(animals.size()>0 ? energy/animals.size() : 0 );
+        int emptyspaces=0;
+        for(int i=0;i< config.mapHeight();i++){
+            for(int j=0;j<config.mapWidth();j++){
+                Vector2d position = new Vector2d(j,i);
+                if(!(map.getFireSpaces().contains(position) || map.getGrassPlaces().contains(position) || !map.getAnimalsAt(position).isEmpty())){
+                    emptyspaces++;
+                }
+            }
+        }
+        HashMap<Genome,Integer> popularGenotype = new HashMap<>();
+        for(Animal a : animals){
+            if(popularGenotype.containsKey(a.getGenome())){
+                int value= popularGenotype.get(a.getGenome())+1;
+                popularGenotype.put(a.getGenome(),value);
+            }
+            else{
+                popularGenotype.put(a.getGenome(),1);
+            }
+        }
+        Genome top1;
+        if(!popularGenotype.isEmpty()){
+            top1 = Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getKey();
+        }
+        else {
+            top1 = new Genome(1,new ArrayList<>(List.of(0)),0); //zrobione zeby nie bylo errorow,poprawic
+        }
+        int avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
+
+
+        statsSnapshot.put(map.getDay(),new StatsSnapshot(map.getDay(),animals.size() ,map.getGrassPlaces().size(),emptyspaces,top1,energy,(int)(deadAnimals>0?deadDaysLived/deadAnimals:0) ,avgchildren));
     }
 }

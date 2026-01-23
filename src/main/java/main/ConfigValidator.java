@@ -53,6 +53,10 @@ public class ConfigValidator {
         if (!testFirePercentageRange()) { errors++; invalidFields.add("firePercentage"); }
         if (!testBurningDamageRange()) { errors++; invalidFields.add("burningDamage"); }
         if (!testSimTickLengthRange()) { errors++; invalidFields.add("simTickLength"); }
+        if (!testRingBufferRange()) { errors++; invalidFields.add("ringBuffer"); }
+        if (!testGraphDaysRange()) { errors++; invalidFields.add("graphDays"); }
+
+
 
         // Relation tests
         if (!testMutationsRangeCorrect()) {
@@ -298,6 +302,24 @@ public class ConfigValidator {
         if (isOutOfRange(ConfigLimits.SIM_TICK_LENGTH_MIN, ConfigLimits.SIM_TICK_LENGTH_MAX, config.simTickLength())) {
             errorMessage = "Dopuszczalna długość ticku symulacji: %d - %d"
                     .formatted(ConfigLimits.SIM_TICK_LENGTH_MIN, ConfigLimits.SIM_TICK_LENGTH_MAX);
+            return false;
+        }
+        return true;
+    }
+
+    public boolean testRingBufferRange(){
+        if (isOutOfRange(ConfigLimits.RING_BUFFER_MIN, ConfigLimits.RING_BUFFER_MAX, config.ringBuffer())) {
+            errorMessage = "Dopuszczalna długość ring buffera: %d - %d"
+                    .formatted(ConfigLimits.RING_BUFFER_MIN, ConfigLimits.RING_BUFFER_MAX);
+            return false;
+        }
+        return true;
+    }
+
+    public boolean testGraphDaysRange(){
+        if (isOutOfRange(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX, config.graphDays())) {
+            errorMessage = "Dopuszczalna ilość dni wykresu: %d - %d"
+                    .formatted(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX);
             return false;
         }
         return true;
