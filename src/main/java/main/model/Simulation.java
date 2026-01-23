@@ -12,7 +12,7 @@ public class Simulation implements Runnable {
     private final List<Animal> animals ;
     private final Config config;
 
-    volatile boolean ongoingSim = true;
+    volatile boolean ongoingSim = false;
     volatile boolean paused = false;
 
     HashSet<SimulationListener> listeners = new HashSet<>();
@@ -36,6 +36,9 @@ public class Simulation implements Runnable {
         this.paused = true;
     }
 
+    public void kill() {this.ongoingSim = false;}
+
+    public void start() {this.ongoingSim = true;}
 
     public void registerListener(SimulationListener l) {
         listeners.add(l);
@@ -69,6 +72,13 @@ public class Simulation implements Runnable {
                     ongoingSim = false;
                 }
             }
+        }
+        notifyOnConclusion();
+    }
+
+    private void notifyOnConclusion() {
+        for (SimulationListener l : listeners) {
+            l.simulationConcluded();
         }
     }
 

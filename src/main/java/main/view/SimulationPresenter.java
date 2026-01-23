@@ -2,23 +2,20 @@ package main.view;
 
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.geometry.VPos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment;
 import main.Config;
 import main.model.*;
-import java.util.*;
+import main.view.colors.ColorConfig;
+import main.view.colors.ColorKey;
 
 
 public class SimulationPresenter implements SimulationListener {
@@ -42,13 +39,28 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
     @FXML public ColorPicker colorPickerGrid;
+    @FXML public VBox vboxAboveCanvas;
+    @FXML public VBox canvasVBox;
+
+    @FXML private void initialize() {
+        colorConfig = new ColorConfig();
+        mapGrid.widthProperty().bind(canvasVBox.widthProperty());
+        mapGrid.heightProperty().bind(
+                canvasVBox.heightProperty().subtract(vboxAboveCanvas.heightProperty())
+        );
+
+        mapGrid.widthProperty().addListener((_, _, _) -> drawMap(map));
+        mapGrid.heightProperty().addListener((o, ov, nv) -> drawMap(map));
+    }
 
     //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
-    WorldMap map;
-    Simulation simulation;
-    int CELL_SIZE;
-    Animal followedanimal;
-    boolean followAnimal=false;
+
+    private WorldMap map;
+    private Simulation simulation;
+    private Thread simThread;
+    private ColorConfig colorConfig;
+    private Animal followedanimal;
+    private boolean followAnimal=false;
 
     boolean darkMode = false;
     int BORDER_OFFSET=1;
@@ -57,14 +69,29 @@ public class SimulationPresenter implements SimulationListener {
         this.map = new WorldMap(config);
         this.simulation = new Simulation(map);
         this.simulation.registerListener(this);
+        simulation.start();
 
-        Thread thread = new Thread(simulation);
+        this.simThread = new Thread(simulation);
+        simThread.start();
 
+    }
+
+    public void killSimulation() {
+        simulation.kill();
+        simThread.interrupt();
+        try {
+            simThread.join();
+        } catch (InterruptedException e) {
+            //ignored
+        }
     }
 
     @Override
     public void notifyListener() {
-
+        Platform.runLater(() -> {
+            drawMap(this.map);
+            updateInfo();
+        });
     }
 
     @Override
@@ -79,7 +106,47 @@ public class SimulationPresenter implements SimulationListener {
     }
 
     @FXML
-    private void clearMap() {
+    private void drawMap(WorldMap map) {
+        if (map == null) {return;}
+
+        int mapW = map.getConfig().mapWidth();
+        int mapH = map.getConfig().mapHeight();
+
+        double canvasWidth = mapGrid.getWidth();
+        double canvasHeight = mapGrid.getHeight();
+
+        double cellSize = Math.min(canvasWidth / mapW, canvasHeight / mapH);
+        double mapPixelWidth = cellSize * mapW;
+        double mapPixelHeight = cellSize * mapH;
+
+        double startingX = (canvasWidth - mapPixelWidth) / 2;
+        double startingY = (canvasHeight - mapPixelHeight) / 2;
+
+        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
+        graphics.clearRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight());
+
+        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.STEPS_SQUARE)));
+        graphics.fillRect(startingX, startingY, mapPixelWidth, mapPixelHeight);
+
+        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.JUNGLE_SQUARE)));
+        graphics.fillRect(
+                startingX,
+                startingY + map.getJungle().lowerLeft().getY() * cellSize,
+                mapPixelWidth,
+                (map.getJungle().upperRight().getY() - map.getJungle().lowerLeft().getY() + 1) * cellSize
+        );
+
+        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.GRID_LINES)));
+        for (double x = 0; x <= mapPixelWidth + 1; x += cellSize) {
+            graphics.fillRect(startingX + x, startingY, 1, mapPixelHeight);
+        }
+        for (double y = 0; y <= mapPixelHeight + 1; y += cellSize) {
+            graphics.fillRect(startingX, startingY + y, mapPixelWidth, 1);
+        }
+    }
+
+    private void updateInfo() {
+
     }
 
 

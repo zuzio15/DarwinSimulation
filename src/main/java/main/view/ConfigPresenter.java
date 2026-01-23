@@ -192,13 +192,19 @@ public class ConfigPresenter {
             BorderPane viewRoot = loader.load();
             SimulationPresenter presenter = loader.getController();
             stage.setTitle("Darwin World - symulacja");
-            stage.setScene(new Scene(viewRoot));
-            stage.minWidthProperty().bind(viewRoot.minWidthProperty());
-            stage.minHeightProperty().bind(viewRoot.minHeightProperty());
+            Scene scene = (new Scene(viewRoot));
+            stage.setScene(scene);
+//            stage.minWidthProperty().bind(viewRoot.minWidthProperty());
+//            stage.minHeightProperty().bind(viewRoot.minHeightProperty());
             lockConfig();
             stage.setOnHidden(_ -> { runButton.setDisable(false); unlockConfig();});
             stage.show();
+            double frameWidth = stage.getWidth() - scene.getWidth();
+            double frameHeight = stage.getHeight() - scene.getHeight();
+            stage.setMinWidth(viewRoot.getMinWidth() + frameWidth);
+            stage.setMinHeight(viewRoot.getMinHeight() + frameHeight);
             presenter.beginSimulation(config);
+            stage.setOnCloseRequest(_ -> presenter.killSimulation());
         }
         catch (IOException e){
             errorInfo.setStyle("-fx-text-fill: red;");
