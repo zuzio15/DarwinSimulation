@@ -33,8 +33,9 @@ public class Simulation {
             spreadFire();
         }
         spawnGrass();
-        createSnapshot();
         map.nextDay();
+        createSnapshot();
+
     }
 
     private void damageAndBodyClean(){

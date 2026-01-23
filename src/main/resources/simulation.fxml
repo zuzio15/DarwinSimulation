@@ -10,14 +10,14 @@
    <center>
       <VBox alignment="TOP_CENTER" prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
          <children>
-            <Label text="Dzień 1">
+            <Label fx:id="day" >
                <font>
                   <Font name="System Bold" size="15.0" />
                </font>
             </Label>
             <HBox alignment="CENTER" prefHeight="48.0" prefWidth="574.0">
                <children>
-                  <Button id="backwardByFrame" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="←">
+                  <Button fx:id="backwardByFrame" layoutX="277.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="←"  onAction="#onBackwardsOneFrame">
                      <tooltip>
                         <Tooltip text="Cofnij o 1 klatkę" />
                      </tooltip>
@@ -28,7 +28,7 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button id="rewindSimulation" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="◀">
+                  <Button fx:id="rewindSimulation" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏮" onAction="#onBackwardsMaximum">
                      <tooltip>
                         <Tooltip text="Przewijaj symulację wstecz" />
                      </tooltip>
@@ -49,9 +49,9 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button id="runSimulation" layoutX="317.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="▶">
+                  <Button fx:id="forwardSimulation" layoutX="317.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="⏭" onAction="#onForwardMaximum">
                      <tooltip>
-                        <Tooltip text="Wznów symulację" />
+                        <Tooltip text="Przewiń symulacje do przodu" />
                      </tooltip>
                      <font>
                         <Font size="16.0" />
@@ -60,7 +60,7 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button id="forwardByFrame" layoutX="338.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="→">
+                  <Button fx:id="forwardByFrame" layoutX="338.0" layoutY="14.0" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="→"  onAction="#onForwardOneFrame">
                      <tooltip>
                         <Tooltip text="Przewiń o 1 klatkę do przodu" />
                      </tooltip>
@@ -71,7 +71,7 @@
                         <Insets left="10.0" right="10.0" />
                      </HBox.margin>
                   </Button>
-                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="☀" onAction="#onChangeLightMode">
+                  <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" prefHeight="41.0" prefWidth="41.0" text="☀" onAction="#onChangeLightMode" >
                      <font>
                         <Font size="16.0" />
                      </font>

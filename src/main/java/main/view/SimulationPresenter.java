@@ -42,6 +42,10 @@ public class SimulationPresenter {
 
     @FXML public Button pause;
     @FXML public  Button lightMode;
+    @FXML public Button forwardSimulation;
+    @FXML public Button forwardByFrame;
+    @FXML public Button rewindSimulation;
+    @FXML public Button backwardByFrame;
 
 
     @FXML public Canvas mapGrid;
@@ -61,7 +65,8 @@ public class SimulationPresenter {
     boolean darkMode = false;
     int BORDER_OFFSET=1;
 
-    int simulationDay=0;
+    int simulationDay=1;
+
 
 
 
@@ -139,7 +144,7 @@ public class SimulationPresenter {
         CELL_SIZE=Math.min(CELL_HEIGHT,CELL_WIDTH);
         graphics.setFill(Color.web("#000000"));
         clearMap(map,graphics,CELL_SIZE);
-
+        IO.println("rysuje dzien: " + snapshot.day());
 
         for(int x=0; x< config.mapWidth();x++){
             for(int y=0; y< config.mapHeight();y++){
@@ -181,28 +186,40 @@ public class SimulationPresenter {
         simulationRunning=!simulationRunning;
         if(simulationRunning){
             pause.setText("⏸");
+            forwardSimulation.setDisable(true);
+            forwardByFrame.setDisable(true);
+            rewindSimulation.setDisable(true);
+            backwardByFrame.setDisable(true);
+
         }
         else {
             pause.setText("▶");
-            //sledzenie zwierzaka (dane sie pokaza po odpaleniu pomownie symulacji)
-            mapGrid.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                        @Override
-                        public void handle(MouseEvent t) {
-                            int posX = (int)(t.getX()/CELL_SIZE);  //wyliczanie w jaka komorke kliknelismy
-                            int posY = (int)((mapGrid.getHeight()-t.getY())/CELL_SIZE);
-                            //IO.println("klikniente" + new Vector2d(posX,posY));
+            forwardSimulation.setDisable(false);
+            forwardByFrame.setDisable(false);
+            rewindSimulation.setDisable(false);
+            backwardByFrame.setDisable(false);
+            //sledzenie zwierzaka
+            if(simulationDay== map.getDay()){   //sledzenie zwierzaka tylko w teraźniejszości
+                mapGrid.setOnMouseClicked(new EventHandler<MouseEvent>() {
+                    @Override
+                    public void handle(MouseEvent t) {
+                        int posX = (int)(t.getX()/CELL_SIZE);  //wyliczanie w jaka komorke kliknelismy
+                        int posY = (int)((mapGrid.getHeight()-t.getY())/CELL_SIZE);
+                        //IO.println("klikniente" + new Vector2d(posX,posY));
 
 
-                            if(!map.getAnimalsAt(new Vector2d(posX,posY)).isEmpty()){ //sledzimy tylko najsilniejsze na tym polu
-                                followedanimal= map.getStrongestAnimals(new Vector2d(posX,posY)).getFirst();
-                                //IO.println("sledzone zwierze na" + followedanimal.getPosition());
-                                followAnimal=true;
-                                followedAnimalInfo(simulation,map);
+                        if(!map.getAnimalsAt(new Vector2d(posX,posY)).isEmpty()){ //sledzimy tylko najsilniejsze na tym polu
+                            followedanimal= map.getStrongestAnimals(new Vector2d(posX,posY)).getFirst();
+                            //IO.println("sledzone zwierze na" + followedanimal.getPosition());
+                            followAnimal=true;
+                            followedAnimalInfo();
 
-                            }
                         }
+                    }
 
-                    });
+                });
+            }
+
 
         }
     }
@@ -212,25 +229,28 @@ public class SimulationPresenter {
         simulation = new Simulation(map,config);
         borderPane.getScene().getStylesheets().clear();
         borderPane.getScene().getStylesheets().add("LightMode.css");
+        forwardSimulation.setDisable(true);
+        forwardByFrame.setDisable(true);
+        rewindSimulation.setDisable(true);
+        backwardByFrame.setDisable(true);
         new Thread(()->{
             while(true){ //dodac wylaczanie programu po wylaczeniu okienka
                 if(simulationRunning){ //codziennie robimy run potem:
                     if(simulation.getAnimals().size()>0){
                         simulation.run();
                         simulationDay= map.getDay();
+
                     }
                     else {
-                        updateInfo(simulation,map,config);
+                        updateInfo(map.getConfig(),simulation.getSnapshots().get(map.getDay()));
                         break;
                     }
 
-
-
                     Platform.runLater(() -> {
-                        drawMap(map);              //rysujemy mape
-                        updateInfo(simulation,map,config); //updatujemy statystyki
+                        drawMap(map);           //rysujemy mape
+                        updateInfo(map.getConfig(),simulation.getSnapshots().get(map.getDay())); //updatujemy statystyki
                         if(followAnimal){
-                            followedAnimalInfo(simulation,map);  //jak sledzimy zwierzaka to updatujemy jego staty
+                            followedAnimalInfo();  //jak sledzimy zwierzaka to updatujemy jego staty
                         }
 
                     });
@@ -249,20 +269,20 @@ public class SimulationPresenter {
 
     //statystyki symulacji
     @FXML
-    private void updateInfo(Simulation simulation, WorldMap map, Config config){
-        int energy=0; for(Animal a : simulation.getAnimals()){energy+=a.getEnergy();} energy=energy/(simulation.getAnimals().size()>0 ? simulation.getAnimals().size() : 99999999 ); //tymczasowo zeby nie bylo dzielenia przez 0
+    private void updateInfo(Config config,SimulationSnapshot snapshot){
+        int energy=0; for(Animal a : snapshot.animals()){energy+=a.getEnergy();} energy=energy/(snapshot.animals().size()>0 ? snapshot.animals().size() : 99999999 ); //tymczasowo zeby nie bylo dzielenia przez 0
         int emptyspaces=0;
         for(int i=0;i< config.mapHeight();i++){
             for(int j=0;j<config.mapWidth();j++){
                 Vector2d position = new Vector2d(j,i);
-                if(map.getFireAt(position) ==null && map.getGrassAt(position)==null && map.getAnimalsAt(position).isEmpty()){
+                if(!(snapshot.fires().contains(position) || snapshot.grasses().contains(position) || snapshot.strongestAnimals().containsKey(position))){
                     emptyspaces++;
                 }
             }
         }
 
         HashMap<Genome,Integer> popularGenotype = new HashMap<>();
-        for(Animal a : simulation.getAnimals()){
+        for(Animal a : snapshot.animals()){
             if(popularGenotype.containsKey(a.getGenome())){
                 int value= popularGenotype.get(a.getGenome())+1;
                 popularGenotype.put(a.getGenome(),value);
@@ -281,25 +301,25 @@ public class SimulationPresenter {
         }
 
 
-        int avgchildren=0; for(Animal a : simulation.getAnimals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/(simulation.getAnimals().size()>0 ? simulation.getAnimals().size() : 99999999 ); //jakos malo wychodzi
+        int avgchildren=0; for(Animal a : snapshot.animals()){avgchildren+=a.getChildren();} avgchildren=avgchildren/(snapshot.animals().size()>0 ? snapshot.animals().size() : 99999999 ); //jakos malo wychodzi
 
 
 
 
-        animalCount.setText("Liczba wszystkich zwierzaków" + simulation.getAnimals().size());
-        plantCount.setText("Liczba wszystkich roślin" + (config.mapWidth()*config.mapHeight()-(map.getVacantStepSpaces().size()+map.getVacantJungleSpaces().size())) );
-        emptySpacesCount.setText("Liczba wolnych pól" + emptyspaces);
-        popularGenotypes.setText("Najpopularniejsze genotypy" + top1); //na razie jest tylko 1 najpopularniejszy
-        averageEnergyLevel.setText("Średnia energia zwierząt"+ energy);
-        averageDaysLived.setText("Średnia długośc życia");
-        averageChildrenCount.setText("Średnia ilość dzieci" + avgchildren);
+        animalCount.setText("Liczba wszystkich zwierzaków: " + snapshot.animals().size());
+        plantCount.setText("Liczba wszystkich roślin: " + (snapshot.grasses().size()));
+        emptySpacesCount.setText("Liczba wolnych pól: " + emptyspaces);
+        popularGenotypes.setText("Najpopularniejsze genotypy: " + top1); //na razie jest tylko 1 najpopularniejszy
+        averageEnergyLevel.setText("Średnia energia zwierząt: "+ energy);
+        averageDaysLived.setText("Średnia długośc życia: ");               //DOROBIĆ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        averageChildrenCount.setText("Średnia ilość dzieci: " + avgchildren);
         day.setText("Dzień: " + simulationDay);
 
 
     }
 
     @FXML
-    private  void  followedAnimalInfo(Simulation simulation, WorldMap map){ //jeszcze trzeba poprawic ale basic dziala gen powyzej 7?????????
+    private  void  followedAnimalInfo(){
         aStatGenome.setText("Genom:" + followedanimal.getGenome());
         aStatActiveGene.setText("Genom aktywny:" + followedanimal.getGenome().getCurrGene());
         aStatEnergy.setText("Energia:" +followedanimal.getEnergy());
@@ -314,25 +334,23 @@ public class SimulationPresenter {
     private  void onChangeLightMode(){
             darkMode=!darkMode;
             if(darkMode){
-                lightMode.setText("☀");  //znalezc ladniejsze slonce
                 borderPane.getScene().getStylesheets().clear();
                 borderPane.getScene().getStylesheets().add("DarkMode.css");
             }
             else {
-                lightMode.setText("☀");
                 borderPane.getScene().getStylesheets().clear();
                 borderPane.getScene().getStylesheets().add("LightMode.css");
             }
     }
 
     @FXML
-    private  void  onBackwardsOneFrame(){    //dziala przy 2 kliknienciu? poprawic
+    private  void  onBackwardsOneFrame(){
         if(!simulationRunning){
             if(simulation.getSnapshots().containsKey(simulationDay-1)){
                 SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay-1);
                 drawSnapshot(snapshot);
-                IO.println("narysowalem do tylu");
                 simulationDay--;
+                updateInfo(map.getConfig(),snapshot);
             }
 
 
@@ -344,9 +362,10 @@ public class SimulationPresenter {
             if(simulation.getSnapshots().containsKey(simulationDay+1)){
                 SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay+1);
                 drawSnapshot(snapshot);
-                IO.println("narysowalem do przodu");
                 simulationDay++;
+                updateInfo(map.getConfig(),snapshot);
             }
+
 
 
         }
@@ -355,12 +374,13 @@ public class SimulationPresenter {
     @FXML
     private void onForwardMaximum(){
         if(!simulationRunning){
-            if(simulation.getSnapshots().containsKey(map.getDay()-1)){
-                SimulationSnapshot snapshot = simulation.getSnapshots().get(map.getDay()-1);
+            if(simulation.getSnapshots().containsKey(map.getDay())){
+                SimulationSnapshot snapshot = simulation.getSnapshots().get(map.getDay());
                 drawSnapshot(snapshot);
-                IO.println("narysowalem maks do przodu");
-                simulationDay=0;
+                simulationDay= map.getDay();
+                updateInfo(map.getConfig(),snapshot);
             }
+
 
         }
     }
@@ -368,11 +388,11 @@ public class SimulationPresenter {
     @FXML
     private  void  onBackwardsMaximum(){
         if(!simulationRunning){
-            if(simulation.getSnapshots().containsKey(0)){
-                SimulationSnapshot snapshot = simulation.getSnapshots().get(0);
+            if(simulation.getSnapshots().containsKey(1)){
+                SimulationSnapshot snapshot = simulation.getSnapshots().get(1);
                 drawSnapshot(snapshot);
-                IO.println("narysowalem maks do tylu");
-                simulationDay=0;
+                simulationDay=1;
+                updateInfo(map.getConfig(),snapshot);
             }
 
 
