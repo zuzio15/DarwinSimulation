@@ -3,6 +3,7 @@ package main.model;
 import main.Config;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
@@ -10,6 +11,7 @@ public class Simulation {
     private final WorldMap map;
     private final List<Animal> animals ;
     private final Config config;
+    private final HashMap<Integer,SimulationSnapshot> snapshots = new HashMap<>();
 
 
     public Simulation(WorldMap map,  Config config) {
@@ -31,6 +33,7 @@ public class Simulation {
             spreadFire();
         }
         spawnGrass();
+        createSnapshot();
         map.nextDay();
     }
 
@@ -108,5 +111,27 @@ public class Simulation {
 
     public List<Animal> getAnimals() {
         return animals;
+    }
+
+    public HashMap<Integer, SimulationSnapshot> getSnapshots() {
+        return snapshots;
+    }
+
+    private void createSnapshot(){
+        List<Animal> animalCopies=new ArrayList<>();
+        for(Animal a:animals){
+            animalCopies.add(a.copy());
+        }
+
+        HashMap<Vector2d,Animal> strongestAnimals = new HashMap<>();
+        for(Vector2d pos:map.getAnimalSpaces()){
+            strongestAnimals.put(pos, map.getStrongestAnimals(pos).getFirst());
+        }
+
+        List<Vector2d> fireCopies = new ArrayList<>(List.copyOf(map.getFireSpaces()));
+
+        List <Vector2d> grassesCopy = new ArrayList<>(List.copyOf(map.getGrassPlaces()));
+
+        snapshots.put(map.getDay(),new SimulationSnapshot(map.getDay(), animalCopies,strongestAnimals, grassesCopy , fireCopies));
     }
 }

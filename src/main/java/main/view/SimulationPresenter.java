@@ -24,6 +24,7 @@ public class SimulationPresenter {
 
     @FXML public Label infoLabel;
     //statystyki aktualne symulacji
+    @FXML public Label day;
     @FXML public Label animalCount;
     @FXML public Label plantCount;
     @FXML public Label emptySpacesCount;
@@ -59,6 +60,8 @@ public class SimulationPresenter {
     boolean simulationRunning=true;
     boolean darkMode = false;
     int BORDER_OFFSET=1;
+
+    int simulationDay=0;
 
 
 
@@ -125,6 +128,54 @@ public class SimulationPresenter {
         }
 
     }
+
+
+    @FXML
+    private void drawSnapshot(SimulationSnapshot snapshot){
+        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
+        Config config = map.getConfig();
+        int CELL_WIDTH= (int)mapGrid.getWidth()/config.mapWidth();
+        int CELL_HEIGHT= (int)mapGrid.getHeight()/config.mapHeight();
+        CELL_SIZE=Math.min(CELL_HEIGHT,CELL_WIDTH);
+        graphics.setFill(Color.web("#000000"));
+        clearMap(map,graphics,CELL_SIZE);
+
+
+        for(int x=0; x< config.mapWidth();x++){
+            for(int y=0; y< config.mapHeight();y++){
+                Vector2d position = new Vector2d(x,y);
+                int posX = (CELL_SIZE/2) + x*CELL_SIZE;
+                int posY = (CELL_SIZE/2) +(config.mapHeight()-1-y)*CELL_SIZE;
+
+
+                if (snapshot.strongestAnimals().containsKey(position)){
+                    graphics.setFill(Color.web("#000000"));
+                    graphics.fillText(snapshot.strongestAnimals().get(position).toString(),posX,posY);
+                    if(snapshot.strongestAnimals().get(position).getEnergy()>config.startEnergy()){
+                        graphics.setFill(Color.web("#47ff33"));
+                    }
+                    else{
+                        graphics.setFill(Color.web("#e81607"));
+                    }
+                    graphics.fillRect(posX-CELL_SIZE/4,posY,CELL_SIZE/2,CELL_SIZE/10);
+
+
+
+                } else if (snapshot.fires().contains(position)) {
+                    graphics.setFill(Color.web("#000000"));
+                    graphics.fillText("&&",posX,posY);         //tymczasowo
+
+                } else if (snapshot.grasses().contains(position)) {
+                    graphics.setFill(Color.web("#000000"));
+                    graphics.fillText("**",posX,posY);           //tymczasowo
+
+
+                }
+            }
+        }
+
+
+    }
     //po kliknienciu pauzy
     public void onStopAndStart(){
         simulationRunning=!simulationRunning;
@@ -166,6 +217,7 @@ public class SimulationPresenter {
                 if(simulationRunning){ //codziennie robimy run potem:
                     if(simulation.getAnimals().size()>0){
                         simulation.run();
+                        simulationDay= map.getDay();
                     }
                     else {
                         updateInfo(simulation,map,config);
@@ -241,6 +293,7 @@ public class SimulationPresenter {
         averageEnergyLevel.setText("Średnia energia zwierząt"+ energy);
         averageDaysLived.setText("Średnia długośc życia");
         averageChildrenCount.setText("Średnia ilość dzieci" + avgchildren);
+        day.setText("Dzień: " + simulationDay);
 
 
     }
@@ -270,6 +323,60 @@ public class SimulationPresenter {
                 borderPane.getScene().getStylesheets().clear();
                 borderPane.getScene().getStylesheets().add("LightMode.css");
             }
+    }
+
+    @FXML
+    private  void  onBackwardsOneFrame(){    //dziala przy 2 kliknienciu? poprawic
+        if(!simulationRunning){
+            if(simulation.getSnapshots().containsKey(simulationDay-1)){
+                SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay-1);
+                drawSnapshot(snapshot);
+                IO.println("narysowalem do tylu");
+                simulationDay--;
+            }
+
+
+        }
+    }
+    @FXML
+    private  void  onForwardOneFrame(){
+        if(!simulationRunning){
+            if(simulation.getSnapshots().containsKey(simulationDay+1)){
+                SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay+1);
+                drawSnapshot(snapshot);
+                IO.println("narysowalem do przodu");
+                simulationDay++;
+            }
+
+
+        }
+    }
+
+    @FXML
+    private void onForwardMaximum(){
+        if(!simulationRunning){
+            if(simulation.getSnapshots().containsKey(map.getDay()-1)){
+                SimulationSnapshot snapshot = simulation.getSnapshots().get(map.getDay()-1);
+                drawSnapshot(snapshot);
+                IO.println("narysowalem maks do przodu");
+                simulationDay=0;
+            }
+
+        }
+    }
+
+    @FXML
+    private  void  onBackwardsMaximum(){
+        if(!simulationRunning){
+            if(simulation.getSnapshots().containsKey(0)){
+                SimulationSnapshot snapshot = simulation.getSnapshots().get(0);
+                drawSnapshot(snapshot);
+                IO.println("narysowalem maks do tylu");
+                simulationDay=0;
+            }
+
+
+        }
     }
 
 

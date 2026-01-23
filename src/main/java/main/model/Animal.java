@@ -43,6 +43,12 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.parent2 = parent2;
     }
 
+    public Animal copy(){
+        Animal copied= new Animal(this.position,this.genome,this.energy,this.children,this.daysLived);
+        copied.orientation=this.orientation;
+        return  copied;
+    }
+
     public void callDayOfDeath(int day) {
         this.dayOfDeath = day;
     }
@@ -145,26 +151,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         if (map.getFireAt(this.position) != null) {
             this.lightOnFire(map.getConfig().burningTime());
         }
-        //dodac wychodzenie idealnie w róg
-//        if(map.getBoundary().isWithinBounds(this.position.add(this.orientation.getVector()))  ){
-//            this.position=this.position.add(this.orientation.getVector());
-//        //wychodzenie polnoc/polodnie ->odbijanie
-//        } else if (this.position.add(this.orientation.getVector()).precedes(new Vector2d(
-//                map.getBoundary().upperRight().getX(),0)) ||
-//                this.position.add(this.orientation.getVector()).follows(new Vector2d(
-//                        0,map.getBoundary().upperRight().getY())
-//        )) {
-//            this.orientation= (this.orientation==MapDirection.N) ? MapDirection.S:MapDirection.N;
-//        } //wychodzenie wschód/zachód -> przechodznie z 2 strony
-//        else{ //wychodze na zachód
-//            if(this.position.add(this.orientation.getVector()).getX()<0){
-//                this.position= new Vector2d(map.getBoundary().upperRight().getX(),this.position.getY());
-//            }
-//            else { //wychodze na wschód
-//                this.position= new Vector2d(0,this.position.getY());
-//
-//            }
-//        }
+
     }
 
     @Override

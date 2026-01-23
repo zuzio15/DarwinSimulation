@@ -6,6 +6,7 @@ import main.model.util.ConsoleVisualiser;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 
 public class WorldMap {
     private final Square[][] squares;
@@ -18,6 +19,7 @@ public class WorldMap {
     private final HashSet<Vector2d> noGrassInJungle = new HashSet<>();
     private final HashSet<Vector2d> noGrassInSteps = new HashSet<>();
     private final DataObserver dataLog = new DataObserver();
+    private final ArrayList<Vector2d> grassPlaces = new ArrayList<>(); //zeby bylo latwiej w snapshotach
     private int currentDay = 0;
 
     public WorldMap(int height, int width, Config config) {
@@ -65,6 +67,7 @@ public class WorldMap {
         else  {
             if (jungle.isWithinBounds(position)) { noGrassInJungle.remove(position); }
             else {noGrassInSteps.remove(position); }
+            grassPlaces.add(position);
         }
     }
 
@@ -78,6 +81,7 @@ public class WorldMap {
         } else if (element instanceof Grass) {
             if (jungle.isWithinBounds(position)) { noGrassInJungle.add(position); }
             else {noGrassInSteps.add(position); }
+            grassPlaces.remove(position);
         }
     }
 
@@ -103,6 +107,10 @@ public class WorldMap {
 
     public HashSet<Vector2d> getAnimalSpaces() {
         return occupiedByAnimals;
+    }
+
+    public ArrayList<Vector2d> getGrassPlaces() {
+        return grassPlaces;
     }
 
     public HashSet<Vector2d> getFireSpaces () {
