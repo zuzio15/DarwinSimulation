@@ -8,14 +8,13 @@ import java.util.*;
 
 public class Simulation implements Runnable {
     private final WorldMap map;
-    private final List<Animal> animals ;
+    private final List<Animal> animals;
     private final Config config;
-    private final HashMap<Integer,SimulationSnapshot> snapshots = new HashMap<>();
     private final ArrayList<StatsSnapshot> statsSnapshot = new ArrayList<>();
     private DataLog dataLog;
 
-    private int deadAnimals=0;
-    private int deadDaysLived=0;
+    private int deadAnimals = 0;
+    private int deadDaysLived = 0;
 
     volatile boolean ongoingSim = false;
     volatile boolean paused = false;
@@ -24,12 +23,12 @@ public class Simulation implements Runnable {
 
 
     public Simulation(WorldMap map) {
-        this.map=map;
+        this.map = map;
         this.config = map.getConfig();
-        GrassSpawner gSpawner= new GrassSpawner(map, config.startGrassNumber());
+        GrassSpawner gSpawner = new GrassSpawner(map, config.startGrassNumber());
         gSpawner.createGrass();
-        AnimalSpawner aSpawner= new AnimalSpawner(map, config.startAnimalNumber());
-        animals =aSpawner.spawnAnimals();
+        AnimalSpawner aSpawner = new AnimalSpawner(map, config.startAnimalNumber());
+        animals = aSpawner.spawnAnimals();
 
         try {
             dataLog = new DataLog();
@@ -51,9 +50,13 @@ public class Simulation implements Runnable {
         this.paused = true;
     }
 
-    public void kill() {this.ongoingSim = false;}
+    public void kill() {
+        this.ongoingSim = false;
+    }
 
-    public void start() {this.ongoingSim = true;}
+    public void start() {
+        this.ongoingSim = true;
+    }
 
     public void registerListener(SimulationListener l) {
         listeners.add(l);
@@ -66,7 +69,7 @@ public class Simulation implements Runnable {
     }
 
     @Override
-    public void run(){
+    public void run() {
         while (ongoingSim) {
             if (!paused) {
                 damageAndBodyClean();
@@ -95,7 +98,9 @@ public class Simulation implements Runnable {
             }
         }
         notifyOnConclusion();
-        if (dataLog != null) {dataLog.close();}
+        if (dataLog != null) {
+            dataLog.close();
+        }
     }
 
     private void notifyOnConclusion() {
@@ -104,14 +109,14 @@ public class Simulation implements Runnable {
         }
     }
 
-    private void damageAndBodyClean(){
-        animals.removeIf(a->{
+    private void damageAndBodyClean() {
+        animals.removeIf(a -> {
             a.depleteEnergy(map.getConfig().dailyEnergyUsage());
             a.fireTick(map.getConfig().burningDamage());
-            if(a.getEnergy()<=0){
+            if (a.getEnergy() <= 0) {
                 a.callDayOfDeath(map.getDay());
                 deadAnimals++;
-                deadDaysLived+=a.getDaysLived();
+                deadDaysLived += a.getDaysLived();
                 a.unregister(map);
                 return true;
             }
@@ -121,13 +126,13 @@ public class Simulation implements Runnable {
 
     }
 
-    private void turnAndMoveAnimals(){
-        for(Animal a:animals){
+    private void turnAndMoveAnimals() {
+        for (Animal a : animals) {
             a.move(map);
         }
     }
 
-    private void eatGrass(){
+    private void eatGrass() {
         for (Vector2d pos : map.getAnimalSpaces()) {
             Animal animal = map.getStrongestAnimals(pos).getFirst();
             animal.eat(map);
@@ -136,11 +141,11 @@ public class Simulation implements Runnable {
 
     private void mating() {
         for (Vector2d pos : map.getAnimalSpaces()) {
-            ArrayList<Animal> strongAnimals =  map.getStrongestAnimals(pos);
+            ArrayList<Animal> strongAnimals = map.getStrongestAnimals(pos);
             int n = strongAnimals.size();
             int i = 0;
-            while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergyLimit()) { // matches animals in pairs and runs mating if they both meet the conditions
-                Animal child =strongAnimals.get(i).mate(strongAnimals.get(i+1), map);
+            while (i + 1 < n && strongAnimals.get(i + 1).getEnergy() >= config.matingEnergyLimit()) { // matches animals in pairs and runs mating if they both meet the conditions
+                Animal child = strongAnimals.get(i).mate(strongAnimals.get(i + 1), map);
                 i += 2;
                 animals.add(child);
 
@@ -148,29 +153,28 @@ public class Simulation implements Runnable {
         }
     }
 
-    private void spawnGrass(){
-        GrassSpawner spawner= new GrassSpawner(map, config.dailyGrassGrowth());
+    private void spawnGrass() {
+        GrassSpawner spawner = new GrassSpawner(map, config.dailyGrassGrowth());
         spawner.createGrass();
     }
 
-    private void spreadFire(){
+    private void spreadFire() {
         HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());  //kopiuje zeby nie bylo concurent modification exception - może tu istnieje optymalniejsze rozwiazanie - problem na pozniej
-        for(Vector2d f: fireSpacesCopy){
-            for (Vector2d pos :f.adjacentSpaces(map)){ //rozprzestrzenianie sie ognia
-                //IO.println("miesce obok: " + pos);
-                if( map.getGrassAt(pos)!=null){
-                    map.registerElement(new Fire(pos, config.burningTime()),pos);
-                    //IO.println("dodaje ogien" + pos );
-                    for (Animal a: map.getAnimalsAt(pos)) {
+        for (Vector2d f : fireSpacesCopy) {
+            for (Vector2d pos : f.adjacentSpaces(map)) { //rozprzestrzenianie sie ognia
+                if (map.getGrassAt(pos) != null) {
+                    map.registerElement(new Fire(pos, config.burningTime()), pos);
+                    for (Animal a : map.getAnimalsAt(pos)) {
                         a.lightOnFire(map.getConfig().burningTime());
                     }
                 }
             }
 
             map.getFireAt(f).depleteLifetime();  //wypalanie sie ognia
-            if(map.getFireAt(f).getLifetime()==0){
-                map.unregisterElement(map.getFireAt(f),f);
-            } if (map.getFireAt(f) !=null &&map.getFireAt(f).getLifetime()<0) {
+            if (map.getFireAt(f).getLifetime() == 0) {
+                map.unregisterElement(map.getFireAt(f), f);
+            }
+            if (map.getFireAt(f) != null && map.getFireAt(f).getLifetime() < 0) {
                 IO.println("[WARNING] Overdue unextingushed fire at %s".formatted(f));
             }
 
@@ -182,72 +186,56 @@ public class Simulation implements Runnable {
         return animals;
     }
 
-    //public HashMap<Integer, SimulationSnapshot> getSnapshots() {
-    //    return snapshots;
-    //}
 
     public ArrayList<StatsSnapshot> getStatsSnapshot() {
         return statsSnapshot;
     }
 
 
-
-    private void createStatsSnapshot(){
-        int energy = 0; for (Animal a :animals) {energy += a.getEnergy();}
-        energy= (animals.size() > 0 ? energy / animals.size() : 0);
-        int emptyspaces=0;
-        for(int i=0;i< config.mapHeight();i++){
-            for(int j=0;j<config.mapWidth();j++){
-                Vector2d position = new Vector2d(j,i);
-                if(!(map.getFireSpaces().contains(position) || map.getGrassPlaces().contains(position) || !map.getAnimalsAt(position).isEmpty())){
+    private void createStatsSnapshot() {
+        int energy = 0;
+        for (Animal a : animals) {
+            energy += a.getEnergy();
+        }
+        energy = (animals.size() > 0 ? energy / animals.size() : 0);
+        int emptyspaces = 0;
+        for (int i = 0; i < config.mapHeight(); i++) {
+            for (int j = 0; j < config.mapWidth(); j++) {
+                Vector2d position = new Vector2d(j, i);
+                if (!(map.getFireSpaces().contains(position) || map.getGrassPlaces().contains(position) || !map.getAnimalsAt(position).isEmpty())) {
                     emptyspaces++;
                 }
             }
         }
-        HashMap<Genome,Integer> popularGenotype = new HashMap<>();
-        for(Animal a : animals){
-            if(popularGenotype.containsKey(a.getGenome())){
-                int value= popularGenotype.get(a.getGenome())+1;
-                popularGenotype.put(a.getGenome(),value);
-            }
-            else{
-                popularGenotype.put(a.getGenome(),1);
+        HashMap<Genome, Integer> popularGenotype = new HashMap<>();
+        for (Animal a : animals) {
+            if (popularGenotype.containsKey(a.getGenome())) {
+                int value = popularGenotype.get(a.getGenome()) + 1;
+                popularGenotype.put(a.getGenome(), value);
+            } else {
+                popularGenotype.put(a.getGenome(), 1);
             }
         }
         int valueTop1;
         HashSet<Genome> top1 = new HashSet<>();
-        if(!popularGenotype.isEmpty()){
+        if (!popularGenotype.isEmpty()) {
             valueTop1 = Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getValue();
             for (Map.Entry<Genome, Integer> entry : popularGenotype.entrySet()) {
                 if (entry.getValue() == valueTop1) {
                     top1.add(entry.getKey());
                 }
             }
+        } else {
+            top1.add(new Genome(1, new ArrayList<>(0), 0));
         }
-        else {
-            top1.add(new Genome(1,new ArrayList<>(0),0));
+        double avgchildren = 0;
+        for (Animal a : animals) {
+            avgchildren += a.getChildren();
         }
-        double avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
-        avgchildren= (double) Math.round(avgchildren * 100) / 100;
+        avgchildren = (animals.size() > 0 ? avgchildren / animals.size() : 0);
+        avgchildren = (double) Math.round(avgchildren * 100) / 100;
 
 
-        statsSnapshot.add(new StatsSnapshot(map.getDay(),animals.size() ,map.getGrassPlaces().size(),emptyspaces,top1,energy,(int)(deadAnimals>0?deadDaysLived/deadAnimals:0) ,avgchildren));
+        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, (int) (deadAnimals > 0 ? deadDaysLived / deadAnimals : 0), avgchildren));
     }
-//    private void createSimulationSnapshot(){
-//        List<Animal> animalCopies=new ArrayList<>();
-//        for(Animal a:animals){
-//            animalCopies.add(a.copy());
-//        }
-//
-//        HashMap<Vector2d,Animal> strongestAnimals = new HashMap<>();
-//        for(Vector2d pos:map.getAnimalSpaces()){
-//            strongestAnimals.put(pos, map.getStrongestAnimals(pos).getFirst());
-//        }
-//
-//        List<Vector2d> fireCopies = new ArrayList<>(List.copyOf(map.getFireSpaces()));
-//
-//        List <Vector2d> grassesCopy = new ArrayList<>(List.copyOf(map.getGrassPlaces()));
-//
-//        snapshots.put(map.getDay(),new SimulationSnapshot(map.getDay(), animalCopies,strongestAnimals, grassesCopy , fireCopies));
-//    }
 }

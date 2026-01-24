@@ -87,12 +87,6 @@ public class ConsoleVisualiser {
                 .toString()
                 .charAt(0));
 
-        //        if (this.map.isOccupied(currentPosition)) {
-//            Optional<WorldElement> object = this.map.objectAt(currentPosition);
-//            if (object.isPresent()) {
-//                return object.get().toString();
-//            }
-//        }
 
     }
 }

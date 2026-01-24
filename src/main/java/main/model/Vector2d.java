@@ -16,6 +16,7 @@ public class Vector2d {
     public int getX() {
         return this.x;
     }
+
     public int getY() {
         return this.y;
     }
@@ -36,21 +37,21 @@ public class Vector2d {
         return new Vector2d(this.x - other.x, this.y - other.y);
     }
 
-    public HashSet<Vector2d> adjacentSpaces(WorldMap map){
+    public HashSet<Vector2d> adjacentSpaces(WorldMap map) {
         HashSet<Vector2d> result = new HashSet<>();
-        if(map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0,1)))){
-            result.add(this.add(new Vector2d(0,1)));
+        if (map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0, 1)))) {
+            result.add(this.add(new Vector2d(0, 1)));
         }
 
-        if(map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0,-1)))){
-            result.add(this.add(new Vector2d(0,-1)));
+        if (map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0, -1)))) {
+            result.add(this.add(new Vector2d(0, -1)));
         }
 
         int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
-        result.add(new Vector2d((this.getX()+2 + boundaryX) % (boundaryX+1), this.getY()));
-        result.add(new Vector2d((this.getX() + boundaryX) % (boundaryX+1), this.getY()));
+        result.add(new Vector2d((this.getX() + 2 + boundaryX) % (boundaryX + 1), this.getY()));
+        result.add(new Vector2d((this.getX() + boundaryX) % (boundaryX + 1), this.getY()));
 
-        return  result;
+        return result;
     }
 
     private int max(int a, int b) { // zwraca większą z dwóch liczb
@@ -86,7 +87,7 @@ public class Vector2d {
         return Objects.hash(this.x, this.y);
     }
 
-    public boolean equals(Object other){
+    public boolean equals(Object other) {
         if (this == other)
             return true;
         if (!(other instanceof Vector2d))

@@ -11,7 +11,7 @@ public class ConfigValidator {
     String errorMessage = "";
     HashSet<String> invalidFields = new HashSet<>();
 
-    public ConfigValidator (Config config) {
+    public ConfigValidator(Config config) {
         this.config = config;
     }
 
@@ -36,26 +36,82 @@ public class ConfigValidator {
         invalidFields.clear();
 
         // Range tests
-        if (!testWidthRange()) { errors++; invalidFields.add("width"); }
-        if (!testHeightRange()) { errors++; invalidFields.add("height"); }
-        if (!testBurningTimeRange()) { errors++; invalidFields.add("burningTime"); }
-        if (!testStartGrassNumberRange()) { errors++; invalidFields.add("startGrassNumber"); }
-        if (!testConsumptionEnergyRange()) { errors++; invalidFields.add("consumptionEnergy"); }
-        if (!testDailyGrassGrowthRange()) { errors++; invalidFields.add("dailyGrassGrowth"); }
-        if (!testStartAnimalNumberRange()) { errors++; invalidFields.add("startAnimalNumber"); }
-        if (!testStartEnergyRange()) { errors++; invalidFields.add("startEnergy"); }
-        if (!testDailyEnergyUsageRange()) { errors++; invalidFields.add("dailyEnergyUsage"); }
-        if (!testMatingEnergyLimitRange()) { errors++; invalidFields.add("matingEnergyLimit"); }
-        if (!testMatingEnergyDepletionRange()) { errors++; invalidFields.add("matingEnergyDepletion"); }
-        if (!testMinimalMutationNumberRange()) { errors++; invalidFields.add("minimalMutationNumber"); }
-        if (!testMaximalMutationNumberRange()) { errors++; invalidFields.add("maximalMutationNumber"); }
-        if (!testGenomeLengthRange()) { errors++; invalidFields.add("genomeLength"); }
-        if (!testFirePercentageRange()) { errors++; invalidFields.add("firePercentage"); }
-        if (!testBurningDamageRange()) { errors++; invalidFields.add("burningDamage"); }
-        if (!testSimTickLengthRange()) { errors++; invalidFields.add("simTickLength"); }
-        if (!testRingBufferRange()) { errors++; invalidFields.add("ringBuffer"); }
-        if (!testGraphDaysRange()) { errors++; invalidFields.add("graphDays"); }
-
+        if (!testWidthRange()) {
+            errors++;
+            invalidFields.add("width");
+        }
+        if (!testHeightRange()) {
+            errors++;
+            invalidFields.add("height");
+        }
+        if (!testBurningTimeRange()) {
+            errors++;
+            invalidFields.add("burningTime");
+        }
+        if (!testStartGrassNumberRange()) {
+            errors++;
+            invalidFields.add("startGrassNumber");
+        }
+        if (!testConsumptionEnergyRange()) {
+            errors++;
+            invalidFields.add("consumptionEnergy");
+        }
+        if (!testDailyGrassGrowthRange()) {
+            errors++;
+            invalidFields.add("dailyGrassGrowth");
+        }
+        if (!testStartAnimalNumberRange()) {
+            errors++;
+            invalidFields.add("startAnimalNumber");
+        }
+        if (!testStartEnergyRange()) {
+            errors++;
+            invalidFields.add("startEnergy");
+        }
+        if (!testDailyEnergyUsageRange()) {
+            errors++;
+            invalidFields.add("dailyEnergyUsage");
+        }
+        if (!testMatingEnergyLimitRange()) {
+            errors++;
+            invalidFields.add("matingEnergyLimit");
+        }
+        if (!testMatingEnergyDepletionRange()) {
+            errors++;
+            invalidFields.add("matingEnergyDepletion");
+        }
+        if (!testMinimalMutationNumberRange()) {
+            errors++;
+            invalidFields.add("minimalMutationNumber");
+        }
+        if (!testMaximalMutationNumberRange()) {
+            errors++;
+            invalidFields.add("maximalMutationNumber");
+        }
+        if (!testGenomeLengthRange()) {
+            errors++;
+            invalidFields.add("genomeLength");
+        }
+        if (!testFirePercentageRange()) {
+            errors++;
+            invalidFields.add("firePercentage");
+        }
+        if (!testBurningDamageRange()) {
+            errors++;
+            invalidFields.add("burningDamage");
+        }
+        if (!testSimTickLengthRange()) {
+            errors++;
+            invalidFields.add("simTickLength");
+        }
+        if (!testRingBufferRange()) {
+            errors++;
+            invalidFields.add("ringBuffer");
+        }
+        if (!testGraphDaysRange()) {
+            errors++;
+            invalidFields.add("graphDays");
+        }
 
 
         // Relation tests
@@ -97,8 +153,8 @@ public class ConfigValidator {
      * Validates that minimal mutation number is not higher than maximal mutation number
      */
     public boolean testMutationsRangeCorrect() {
-        if(config.minimalMutationNumber() > config.maximalMutationNumber()){
-            errorMessage = "Minimalna ilość mutacji jest większa od maksymalnej" ;
+        if (config.minimalMutationNumber() > config.maximalMutationNumber()) {
+            errorMessage = "Minimalna ilość mutacji jest większa od maksymalnej";
             return false;
         }
         return true;
@@ -108,8 +164,8 @@ public class ConfigValidator {
      * Validates that maximal possible number of mutations doesn't exceed the genome length
      */
     public boolean testMaximalMutationWithinGenomeLength() {
-        if(config.maximalMutationNumber() > config.genomeLength()){
-            errorMessage = "Maksymalna dopuszczalna liczba mutacji przekracza długość genomu" ;
+        if (config.maximalMutationNumber() > config.genomeLength()) {
+            errorMessage = "Maksymalna dopuszczalna liczba mutacji przekracza długość genomu";
             return false;
         }
         return true;
@@ -307,7 +363,7 @@ public class ConfigValidator {
         return true;
     }
 
-    public boolean testRingBufferRange(){
+    public boolean testRingBufferRange() {
         if (isOutOfRange(ConfigLimits.RING_BUFFER_MIN, ConfigLimits.RING_BUFFER_MAX, config.ringBuffer())) {
             errorMessage = "Dopuszczalna długość ring buffera: %d - %d"
                     .formatted(ConfigLimits.RING_BUFFER_MIN, ConfigLimits.RING_BUFFER_MAX);
@@ -316,7 +372,7 @@ public class ConfigValidator {
         return true;
     }
 
-    public boolean testGraphDaysRange(){
+    public boolean testGraphDaysRange() {
         if (isOutOfRange(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX, config.graphDays())) {
             errorMessage = "Dopuszczalna ilość dni wykresu: %d - %d"
                     .formatted(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX);

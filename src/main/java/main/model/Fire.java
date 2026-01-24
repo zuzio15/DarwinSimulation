@@ -1,10 +1,10 @@
 package main.model;
 
-public class Fire implements WorldElement{
+public class Fire implements WorldElement {
     private final Vector2d position;
     private int lifetime;
 
-    public Fire(Vector2d position,  int lifetime) {
+    public Fire(Vector2d position, int lifetime) {
         this.position = position;
         this.lifetime = lifetime;
         if (lifetime <= 0) {
@@ -17,15 +17,14 @@ public class Fire implements WorldElement{
         return position;
     }
 
-    public int getLifetime(){return lifetime;}
-
-    public void depleteLifetime(){
-        this.lifetime-=1;
+    public int getLifetime() {
+        return lifetime;
     }
 
-    public Fire copy(){
-        return new Fire(this.position, this.lifetime);
+    public void depleteLifetime() {
+        this.lifetime -= 1;
     }
+
 
     @Override
     public void register(WorldMap map) {
@@ -38,7 +37,7 @@ public class Fire implements WorldElement{
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return "&&";
     }
 }
