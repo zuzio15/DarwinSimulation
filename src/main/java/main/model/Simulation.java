@@ -30,6 +30,10 @@ public class Simulation implements Runnable {
 
     }
 
+    public boolean isPaused() {
+        return paused;
+    }
+
     public void resume() {
         this.paused = false;
     }

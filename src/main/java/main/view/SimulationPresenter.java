@@ -12,6 +12,7 @@ import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.effect.BlendMode;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -21,11 +22,6 @@ import main.view.colors.ColorConfig;
 import main.view.colors.ColorKey;
 import main.view.sprites.SpriteKey;
 import main.view.sprites.SpriteKit;
-
-import java.io.FileWriter;
-import java.util.Properties;
-import java.io.FileOutputStream;
-import java.io.IOException;
 
 
 public class SimulationPresenter implements SimulationListener {
@@ -59,6 +55,15 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public ColorPicker colorPickerBackground;
     @FXML public VBox vboxAboveCanvas;
     @FXML public VBox canvasVBox;
+    @FXML public Label trackedGenome;
+    @FXML public Label trackedCurrGene;
+    @FXML public Label trackedEnergy;
+    @FXML public Label trackedPlantsEaten;
+    @FXML public Label trackedChildren;
+    @FXML public Label trackedDescendants;
+    @FXML public Label trackedLifetime;
+    @FXML public Label trackedDayDied;
+    @FXML public Button buttonAbandonTrackedAnimal;
 
     @FXML private void initialize() {
         colorConfig = new ColorConfig();
@@ -70,8 +75,11 @@ public class SimulationPresenter implements SimulationListener {
         );
         mapGrid.widthProperty().addListener((_, _, _) -> drawMap(map));
         mapGrid.heightProperty().addListener((o, ov, nv) -> drawMap(map));
+        mapGrid.setOnMouseClicked(event -> selectTrackedAnimal(event));
         sprites = new SpriteKit();
     }
+
+
 
     //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
 
@@ -115,6 +123,7 @@ public class SimulationPresenter implements SimulationListener {
     public void notifyListener() {
         Platform.runLater(() -> {
             drawMap(this.map);
+            updateFollowedAnimal();
             updateInfo();
         });
     }
@@ -127,7 +136,15 @@ public class SimulationPresenter implements SimulationListener {
     public void onChangeLightMode(ActionEvent actionEvent) {
     }
 
+    @FXML
     public void onStopAndStart(ActionEvent actionEvent) {
+        if (simulation.isPaused()) {
+            simulation.resume();
+            pause.setText("⏸");
+        } else {
+            simulation.pause();
+            pause.setText("▶");
+        }
     }
 
     @FXML
@@ -170,6 +187,22 @@ public class SimulationPresenter implements SimulationListener {
             graphics.fillRect(startingX, startingY + y, mapPixelWidth, 1);
         }
 
+        if (followedAnimal != null && !followedAnimal.isDead()) {
+            int x = followedAnimal.getPosition().getX();
+            int y = followedAnimal.getPosition().getY();
+            double drawY = startingY + (mapHeight - 1 - y) * cellSize;
+            graphics.setGlobalBlendMode(BlendMode.SRC_ATOP);
+            graphics.setFill(colorConfig.getColor(ColorKey.SELECTION));
+            graphics.drawImage(
+                    sprites.pick(SpriteKey.SELECTED_OUTLINE),
+                    startingX + cellSize * x,
+                    drawY,
+                    cellSize,
+                    cellSize
+            );
+            graphics.setGlobalBlendMode(BlendMode.SRC_OVER);
+        }
+
         for (int x = 0; x < mapWidth; x++) {
             for (int y = 0; y < mapHeight; y++) {
                 double drawY = startingY + (mapHeight - 1 - y) * cellSize;
@@ -178,19 +211,6 @@ public class SimulationPresenter implements SimulationListener {
 
                 if (map.getAnimalSpaces().contains(mapPos)) {
                     Animal animal = map.getStrongestAnimals(mapPos).getFirst();
-
-                    if (animal == followedAnimal) {
-                        graphics.setGlobalBlendMode(BlendMode.SRC_ATOP);
-                        graphics.setFill(colorConfig.getColor(ColorKey.SELECTION));
-                        graphics.drawImage(
-                                sprites.pick(SpriteKey.SELECTED_OUTLINE),
-                                startingX + cellSize * x,
-                                drawY,
-                                cellSize,
-                                cellSize
-                        );
-                        graphics.setGlobalBlendMode(BlendMode.SRC_OVER);
-                    }
                     graphics.drawImage(
                             sprites.pick(SpriteKey.ANIMAL),
                             startingX + cellSize * x,
@@ -283,6 +303,75 @@ public class SimulationPresenter implements SimulationListener {
         colorPickerGrid.setValue(colorConfig.getColor(ColorKey.GRID_LINES));
     }
 
+    private void selectTrackedAnimal(MouseEvent event) {
+        if (!simulation.isPaused()) {
+            return;
+        }
+        double clickX = event.getX();
+        double clickY = event.getY();
+        int mapWidth = map.getConfig().mapWidth();
+        int mapHeight = map.getConfig().mapHeight();
+        double canvasWidth = mapGrid.getWidth();
+        double canvasHeight = mapGrid.getHeight();
+        double cellSize = Math.min(canvasWidth / mapWidth, canvasHeight / mapHeight);
+        double mapPixelWidth = cellSize * mapWidth;
+        double mapPixelHeight = cellSize * mapHeight;
+        double startingX = (canvasWidth - mapPixelWidth) / 2;
+        double startingY = (canvasHeight - mapPixelHeight) / 2;
+
+        if (
+                clickX < startingX ||
+                clickX > startingX + mapPixelWidth ||
+                clickY < startingY ||
+                clickY > startingY + mapPixelHeight
+        ) {return;}
+
+        int mapX = (int) ((clickX - startingX) / cellSize);
+        int mapY = mapHeight - 1 - (int)((clickY - startingY) / cellSize);
+
+        Vector2d mapPos = new Vector2d(mapX, mapY);
+        if (!map.getAnimalSpaces().contains(mapPos)) {
+            return;
+        } else {
+            followedAnimal = map.getStrongestAnimals(mapPos).getFirst();
+            followAnimal = true;
+            drawMap(map);
+            updateFollowedAnimal();
+        }
+    }
+
+    private void updateFollowedAnimal() {
+        Label[] animalLabels = {trackedChildren, trackedDescendants, trackedEnergy, trackedGenome, trackedPlantsEaten, trackedDayDied, trackedLifetime, trackedCurrGene};
+        if (followedAnimal == null) {
+            for (Label label : animalLabels) {
+                label.setTextFill(Color.web("#c9c9c9"));
+            }
+            buttonAbandonTrackedAnimal.setDisable(true);
+            return;
+        }
+        for (Label label : animalLabels) {
+            label.setTextFill(Color.BLACK);
+        }
+        trackedGenome.setText("Genom: " + followedAnimal.getGenome().getGenes());
+        trackedCurrGene.setText("Aktywny gen: " + followedAnimal.getGenome().getCurrGene());
+        trackedEnergy.setText("Poziom energii: " + (followedAnimal.isDead() ? 0 : followedAnimal.getEnergy()));
+        trackedPlantsEaten.setText("Zjedzonych roślin: " + followedAnimal.getPlantsEaten());
+        trackedChildren.setText("Liczba dzieci: " + followedAnimal.getChildren());
+        trackedDescendants.setText("Liczba potomków: " + followedAnimal.getDescendants());
+        trackedLifetime.setText("Czas życia: " + followedAnimal.getDaysLived());
+        trackedDayDied.setText("Dzień śmierci: " + (followedAnimal.isDead() ? followedAnimal.getDayOfDeath() : "---"));
+        buttonAbandonTrackedAnimal.setDisable(false);
+
+    }
+
+    public void abandonFollowedAnimal(ActionEvent actionEvent) {
+        followedAnimal = null;
+        followAnimal = false;
+        updateFollowedAnimal();
+        drawMap(map);
+    }
+
+
 
     /*
     @FXML
@@ -349,7 +438,7 @@ public class SimulationPresenter implements SimulationListener {
 
     }
     //po kliknienciu pauzy
-    public void onStopAndStart(){
+    public void _onStopAndStart(){
         simulationRunning=!simulationRunning;
         if(simulationRunning){
             pause.setText("⏸");

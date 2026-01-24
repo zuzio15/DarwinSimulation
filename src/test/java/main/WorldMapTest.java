@@ -56,7 +56,7 @@ class WorldMapTest {
     @Test
     void unregisterElement() {
         //given
-        WorldMap map = new WorldMap(new Config(20, 20, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10));
+        WorldMap map = new WorldMap(new Config(20, 20, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
         Animal animal = new Animal(new Vector2d(2,2),5,5);
         Animal animal2 = new Animal(new Vector2d(2,2),5,5);
         Grass grass=new Grass(new Vector2d(3,3));
@@ -156,7 +156,7 @@ class WorldMapTest {
     @Test
     void getVacantJungleSpaces() {
         //given
-        WorldMap map = new WorldMap(new Config(5, 5, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10));
+        WorldMap map = new WorldMap(new Config(5, 5, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
         Grass grass = new Grass(new Vector2d(2,2));
         Grass grass2 = new Grass(new Vector2d(4,2));
         HashSet<Vector2d> positions = new HashSet<>();
@@ -175,7 +175,7 @@ class WorldMapTest {
 
     @Test
     void getVacantStepSpaces() {
-        WorldMap map = new WorldMap(new Config(5, 5, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10));
+        WorldMap map = new WorldMap(new Config(5, 5, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
         Grass grass = new Grass(new Vector2d(2,3));
         Grass grass2 = new Grass(new Vector2d(4,0));
         HashSet<Vector2d> positions = new HashSet<>();

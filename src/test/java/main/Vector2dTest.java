@@ -222,7 +222,7 @@ class Vector2dTest {
         Vector2d vect = new Vector2d(2, 2);
         Vector2d vect2 = new Vector2d(0,0);
         Vector2d vect3 = new Vector2d(9,9);
-        WorldMap map = new WorldMap(new Config(10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10));
+        WorldMap map = new WorldMap(new Config(10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
         //when
         HashSet<Vector2d> spaces = vect.adjacentSpaces(map);
 

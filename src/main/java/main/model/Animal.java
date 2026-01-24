@@ -16,8 +16,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private int children = 0;
     private int fireTicks = 0;
     private int plantsEaten = 0;
-    private int dayOfDeath = 0;
     private final int startingEnergy;
+    private Integer dayOfDeath = null;
     private Animal parent1;
     private Animal parent2;
 
@@ -52,6 +52,10 @@ public class Animal implements WorldElement, Comparable<Animal> {
         copied.orientation=this.orientation;
         return  copied;
     }
+
+    public boolean isDead() {return dayOfDeath != null;}
+
+    public Integer getDayOfDeath() {return dayOfDeath;}
 
     public void callDayOfDeath(int day) {
         this.dayOfDeath = day;
