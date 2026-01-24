@@ -63,7 +63,7 @@ public final class ConfigLimits {
 
 
     public static final int MINIMAL_MUTATION_NUMBER_DEFAULT = 0;
-    public static final int MAXIMAL_MUTATION_NUMBER_DEFAULT = 40;
+    public static final int MAXIMAL_MUTATION_NUMBER_DEFAULT = 6;
 
     public static final int GENOME_LENGTH_MIN = 2;
     public static final int GENOME_LENGTH_MAX = 40;
@@ -72,7 +72,7 @@ public final class ConfigLimits {
     public static final int MINIMAL_MUTATION_NUMBER_MAX = 40;
 
     public static final int MAXIMAL_MUTATION_NUMBER_MIN = 0;
-    public static final int MAXIMAL_MUTATION_NUMBER_MAX = 30;
+    public static final int MAXIMAL_MUTATION_NUMBER_MAX = 40;
 
     public static final int SIM_TICK_LENGTH_MIN = 10;
     public static final int SIM_TICK_LENGTH_MAX = 2000;
