@@ -15,7 +15,7 @@ public record Config(int mapWidth,
                      int maximalMutationNumber,
                      int genomeLength,
                      int firePercentage,
-                     int burningTime, //ma byc >0
+                     int burningTime,
                      int burningDamage,
                      int simTickLength,
                      int chartDays

@@ -49,7 +49,6 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Button pause;
     @FXML public Button lightMode;
 
-
     @FXML public Canvas mapGrid;
     @FXML public Tab ogolne;
     @FXML public Tab sledzenie;
