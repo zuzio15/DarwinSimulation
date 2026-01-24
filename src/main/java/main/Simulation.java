@@ -7,7 +7,19 @@ import main.view.SimulationListener;
 import java.io.IOException;
 import java.util.*;
 
+/**
+ * Core simulation engine responsible for executing daily steps of the Darwin World model.
+ * The Simulation class:
+ *  <p>- manages the world map and all animals living on it,
+ *  <p>- performs daily actions such as movement, eating, mating, fire spreading and grass growth,
+ *  <p>- collects statistical snapshots for each simulated day,
+ *  <p>- notifies registered listeners (typically UI controllers) after each tick,
+ *  <p>- logs simulation data to an external file (if logging is enabled),
+ *  <p>- runs continuously on a separate thread until paused or terminated.
+ * <p>The class implements Runnable and is intended to be executed in its own simulation thread.
+ */
 public class Simulation implements Runnable {
+
     private final WorldMap map;
     private final List<Animal> animals;
     private final Config config;
@@ -22,16 +34,24 @@ public class Simulation implements Runnable {
 
     HashSet<SimulationListener> listeners = new HashSet<>();
 
-
+    /**
+     * Creates a new simulation instance for the given world map.
+     * The constructor:
+     *  <p>- initializes grass and animals using dedicated spawners,
+     *  <p>- loads configuration from the map,
+     *  <p>- prepares the data logger (if available),
+     *  <p>- sets initial simulation state.
+     * @param map the world map on which the simulation will run
+     */
     public Simulation(WorldMap map) {
         this.map = map;
         this.config = map.getConfig();
-        GrassSpawner gSpawner = new GrassSpawner(map, config.startGrassNumber());
+        GrassSpawner gSpawner = new GrassSpawner(map, config.startGrassNumber()); // spawn initial grass
         gSpawner.createGrass();
-        AnimalSpawner aSpawner = new AnimalSpawner(map, config.startAnimalNumber());
+        AnimalSpawner aSpawner = new AnimalSpawner(map, config.startAnimalNumber()); // spawn initial animals
         animals = aSpawner.spawnAnimals();
 
-        try {
+        try { // attempt to create a data collector to generate .csv file
             dataLog = new DataLog();
         } catch (IOException e) {
             IO.println("[WARNING] Failed to setup data logger for simulation!");
@@ -69,12 +89,15 @@ public class Simulation implements Runnable {
         }
     }
 
+    /**
+     * Runs the daily routine of simulation until terminated or all animals are dead
+     */
     @Override
     public void run() {
-        while (ongoingSim) {
-            if (!paused) {
+        while (ongoingSim) { // as long as simulation is on
+            if (!paused) { // run day routine if not paused
                 damageAndBodyClean();
-                if (animals.isEmpty()) {
+                if (animals.isEmpty()) { // terminate simulation if no animals remain
                     kill();
                 }
                 turnAndMoveAnimals();
@@ -89,13 +112,13 @@ public class Simulation implements Runnable {
                 createStatsSnapshot();
                 notifyListeners();
 
-                if (dataLog != null) {
+                if (dataLog != null) { // make snapshot and add a line to data log
                     StatsSnapshot last = statsSnapshot.getLast();
                     dataLog.update(map.getDay(), last.animalNumber(), last.plantsNumber(), last.emptySpaces(), last.averageEnergy(), last.averageChildren(), last.averageDaysLived());
                 }
 
                 try {
-                    Thread.sleep(config.simTickLength());
+                    Thread.sleep(config.simTickLength()); // time between days on simulation
                 } catch (InterruptedException e) {
                     ongoingSim = false;
                 }
@@ -113,14 +136,18 @@ public class Simulation implements Runnable {
         }
     }
 
+    /**
+     * Kill an animal and remove it from the map if after subtracting energy and
+     * taking fire damage it runs out of energy.
+     */
     private void damageAndBodyClean() {
         animals.removeIf(a -> {
-            a.depleteEnergy(map.getConfig().dailyEnergyUsage());
-            a.fireTick(map.getConfig().burningDamage());
+            a.depleteEnergy(map.getConfig().dailyEnergyUsage()); // daily depletion
+            a.fireTick(map.getConfig().burningDamage()); // fire damage if is on fire
             if (a.getEnergy() <= 0) {
-                a.callDayOfDeath(map.getDay());
+                a.callDayOfDeath(map.getDay()); // set day of death
                 deadAnimals++;
-                deadDaysLived += a.getDaysLived();
+                deadDaysLived += a.getDaysLived(); // for statistics purposes
                 a.unregister(map);
                 return true;
             }
@@ -143,6 +170,12 @@ public class Simulation implements Runnable {
         }
     }
 
+    /**
+     * For each field where animals are present, take animals ordered by power.
+     * Until the animal list is exhausted or animals are no longer able to mate, takes
+     * animals in pairs and they mate, producing offspring.
+     * Animals mate ordered by power: 1st with 2nd, 3rd with 4th, etc.
+     */
     private void mating() {
         for (Vector2d pos : map.getAnimalSpaces()) {
             ArrayList<Animal> strongAnimals = map.getStrongestAnimals(pos);
@@ -162,10 +195,15 @@ public class Simulation implements Runnable {
         spawner.createGrass();
     }
 
+    /**
+     * Makes a copy of current fires on the map. For every fire it checks whether there are
+     * adjacent spaces with grass and if so, the fire is spread to these tiles.
+     * <p>After that all the fires' lifetimes are depleted.
+     */
     private void spreadFire() {
-        HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());  //kopiuje zeby nie bylo concurent modification exception - może tu istnieje optymalniejsze rozwiazanie - problem na pozniej
+        HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());
         for (Vector2d f : fireSpacesCopy) {
-            for (Vector2d pos : f.adjacentSpaces(map)) { //rozprzestrzenianie sie ognia
+            for (Vector2d pos : f.adjacentSpaces(map)) { // fire spread
                 if (map.getGrassAt(pos) != null) {
                     map.registerElement(new Fire(pos, config.burningTime()), pos);
                     for (Animal a : map.getAnimalsAt(pos)) {
@@ -174,11 +212,11 @@ public class Simulation implements Runnable {
                 }
             }
 
-            map.getFireAt(f).depleteLifetime();  //wypalanie sie ognia
+            map.getFireAt(f).depleteLifetime();  // fire lifetime decrease
             if (map.getFireAt(f).getLifetime() == 0) {
                 map.unregisterElement(map.getFireAt(f), f);
             }
-            if (map.getFireAt(f) != null && map.getFireAt(f).getLifetime() < 0) {
+            if (map.getFireAt(f) != null && map.getFireAt(f).getLifetime() < 0) { // safety check for fire that should have gone out
                 IO.println("[WARNING] Overdue unextingushed fire at %s".formatted(f));
             }
 
@@ -190,13 +228,15 @@ public class Simulation implements Runnable {
         return statsSnapshot;
     }
 
-
+    /**
+     * Computes and stores a statistical snapshot for the current simulation day.
+     */
     private void createStatsSnapshot() {
-        int energy = 0;
+        int energy = 0; // average energy
         for (Animal a : animals) {
             energy += a.getEnergy();
         }
-        energy = (!animals.isEmpty() ? energy / animals.size() : 0);
+        energy = (!animals.isEmpty() ? energy / animals.size() : 0); // counts empty spaces
         int emptyspaces = 0;
         for (int i = 0; i < config.mapHeight(); i++) {
             for (int j = 0; j < config.mapWidth(); j++) {
@@ -206,8 +246,8 @@ public class Simulation implements Runnable {
                 }
             }
         }
-        HashMap<Genome, Integer> popularGenotype = new HashMap<>();
-        for (Animal a : animals) {
+        HashMap<Genome, Integer> popularGenotype = new HashMap<>(); // genotype occurrences
+        for (Animal a : animals) { // counting
             if (popularGenotype.containsKey(a.getGenome())) {
                 int value = popularGenotype.get(a.getGenome()) + 1;
                 popularGenotype.put(a.getGenome(), value);
@@ -217,7 +257,7 @@ public class Simulation implements Runnable {
         }
         int valueTop1;
         HashSet<Genome> top1 = new HashSet<>();
-        if (!popularGenotype.isEmpty()) {
+        if (!popularGenotype.isEmpty()) { // selecting all whose counts are equal to max
             valueTop1 = Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getValue();
             for (Map.Entry<Genome, Integer> entry : popularGenotype.entrySet()) {
                 if (entry.getValue() == valueTop1) {
@@ -225,15 +265,17 @@ public class Simulation implements Runnable {
                 }
             }
         }
-        double avgchildren = 0;
+        double avgChildren = 0; // average children
         for (Animal a : animals) {
-            avgchildren += a.getChildren();
+            avgChildren += a.getChildren();
         }
-        avgchildren = (!animals.isEmpty() ? avgchildren / animals.size() : 0);
-        avgchildren = (double) Math.round(avgchildren * 100) / 100;
+        avgChildren = (!animals.isEmpty() ? avgChildren / animals.size() : 0);
+        avgChildren = (double) Math.round(avgChildren * 100) / 100;
+
+        int avgLifetime = deadAnimals > 0 ? deadDaysLived / deadAnimals : 0;
 
 
 
-        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, (deadAnimals > 0 ? deadDaysLived / deadAnimals : 0), avgchildren));
+        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, avgLifetime, avgChildren));
     }
 }

@@ -36,7 +36,6 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public BorderPane borderPane;
 
     @FXML public Label day;
-    //statystyki aktualne symulacji
     @FXML public Label animalCount;
     @FXML public Label plantCount;
     @FXML public Label emptySpacesCount;
@@ -52,7 +51,6 @@ public class SimulationPresenter implements SimulationListener {
 
 
     @FXML public Canvas mapGrid;
-    //na razie nie potrzebne
     @FXML public Tab ogolne;
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
@@ -116,8 +114,6 @@ public class SimulationPresenter implements SimulationListener {
 
 
 
-    //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
-
 
     private WorldMap map;
     private Simulation simulation;
@@ -171,9 +167,18 @@ public class SimulationPresenter implements SimulationListener {
         });
     }
 
+    /**
+     * Update UI upon simulation conclusion
+     */
     @Override
     public void simulationConcluded() {
-
+        Platform.runLater(() -> {
+            if (!simulation.isPaused()) {
+                onStopAndStart();
+            }
+            pause.setDisable(true);
+            day.setText("Dzień: " + map.getDay() + " - koniec!");
+        });
     }
 
     /**
