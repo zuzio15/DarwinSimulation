@@ -3,7 +3,7 @@ package main.model;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class DataObserver {
+public class AncestorObserver {
     private final ArrayList<Animal> animalsByTime = new ArrayList<>();
     private final HashSet<Animal> animals = new HashSet<>();
 
