@@ -148,8 +148,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
         Vector2d newPosition = this.position.add(this.orientation.getVector());
 
         if (!map.getBoundary().isWithinVerticalBounds(newPosition)) {
-            newPosition = this.position.add(this.orientation.getVector().opposite());
-            this.orientation = MapDirection.fromNumber((temp + 4) % 8);
+            newPosition = this.position.add(this.orientation.getVector().deflect());
+            this.orientation = this.orientation.deflect();
         }
 
         int boundaryX = map.getBoundary().upperRight().getX();

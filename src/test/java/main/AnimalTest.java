@@ -14,7 +14,7 @@ class AnimalTest {
     @Test
     void descendants() {
         //given
-        WorldMap map = new WorldMap(new Config( 10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
+        WorldMap map = new WorldMap(new Config( 10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5));
         Animal animal1 = new Animal(new Vector2d(2,2),10,1000);
         Animal animal2 = new Animal(new Vector2d(2,2),10,1000);
         map.registerElement(animal1, animal1.getPosition());
@@ -132,27 +132,36 @@ class AnimalTest {
     @Test
     void move() {
         //given
-        WorldMap map = new WorldMap(new Config(10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
-        ArrayList<Integer> genes = new ArrayList<>(List.of(0, 0, 6, 0));
+        WorldMap map = new WorldMap(new Config(10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5));
+        ArrayList<Integer> genes = new ArrayList<>(List.of(1, 0, 5, 2, 1));
         Genome genome = new Genome(5,genes,0,0);
-        Animal animal= new Animal(new Vector2d(8,8), genome,10,2,5);
+        Animal animal= new Animal(new Vector2d(7,8), genome,10,2,5);
+        map.registerElement(animal, new Vector2d(7, 8));
 
         //when
         animal.move(map);
         //then
         assertEquals(new Vector2d(8,9),animal.getPosition());
+
         //when2
         animal.move(map);
         //then2
-        assertEquals(new Vector2d(8,8),animal.getPosition());
+        assertEquals(new Vector2d(9,8),animal.getPosition());
+
         //when3
         animal.move(map);
         //then3
-        assertEquals(new Vector2d(9,8),animal.getPosition());
+        assertEquals(new Vector2d(9,9),animal.getPosition());
+
         //when4
         animal.move(map);
+        //then4
+        assertEquals(new Vector2d(0,9),animal.getPosition());
+
+        //when5
+        animal.move(map);
         //then5
-        assertEquals(new Vector2d(0,8),animal.getPosition());
+        assertEquals(new Vector2d(1,8),animal.getPosition());
 
     }
 
@@ -175,7 +184,7 @@ class AnimalTest {
     void eat() {
         //given
         Animal animal = new Animal(new Vector2d(2,2),new Genome(4),10,5,10);
-        WorldMap map = new WorldMap(new Config(10, 10, false, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
+        WorldMap map = new WorldMap(new Config(10, 10, false, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5));
         map.registerElement(new Grass(new Vector2d(2,2)),new Vector2d(2,2));
 
         //when
@@ -191,7 +200,7 @@ class AnimalTest {
     @Test
     void mate() {
         //given
-        WorldMap map = new WorldMap(new Config( 10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5, 5));
+        WorldMap map = new WorldMap(new Config( 10, 10, true, 20, 4, 5, 7, 5, 1, 3, 2,2, 7, 10,30,4, 2, 10, 5));
         int n = map.getConfig().genomeLength();
         Animal animal = new Animal(new Vector2d(2,2),new Genome(n),10,5,10);
         Animal animal2 = new Animal(new Vector2d(2,2),new Genome(n),9,5,10);

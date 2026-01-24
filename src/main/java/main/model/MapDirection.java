@@ -42,4 +42,17 @@ public enum MapDirection {
             case NW -> 7;
         };
     }
+
+    public MapDirection deflect() {
+        return switch (this) {
+            case N -> S;
+            case NE -> SE;
+            case E -> E;
+            case SE -> NE;
+            case S -> N;
+            case SW -> NW;
+            case W -> W;
+            case NW -> SW;
+        };
+    }
 }
