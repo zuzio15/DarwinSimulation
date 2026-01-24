@@ -77,10 +77,6 @@ public final class ConfigLimits {
     public static final int SIM_TICK_LENGTH_MIN = 10;
     public static final int SIM_TICK_LENGTH_MAX = 2000;
 
-    public static final int RING_BUFFER_DEFAULT = 100;
-    public static final int RING_BUFFER_MIN = 10;
-    public static final int RING_BUFFER_MAX = 1000;
-
     public static final int GRAPH_DAYS_DEFAULT = 50;
     public static final int GRAPH_DAYS_MIN = 10;
     public static final int GRAPH_DAYS_MAX = 100;

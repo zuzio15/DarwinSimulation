@@ -200,7 +200,7 @@ public class SimulationPresenter implements SimulationListener {
         animalCount.setText("Liczba wszystkich zwierzaków: " + statsSnapshot.animalNumber());
         plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
         emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
-        popularGenotypes.setText("Najpopularniejsze genotypy: " + statsSnapshot.popularGenes());
+        popularGenotypes.setText("Najpopularniejsze genotypy: " + (!statsSnapshot.popularGenes().isEmpty() ?statsSnapshot.popularGenes():"brak"));
         genomeTooltip.setText(statsSnapshot.popularGenes().toString());
         averageEnergyLevel.setText("Średnia energia zwierząt: "+ statsSnapshot.averageEnergy());
         averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());
