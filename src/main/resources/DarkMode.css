@@ -30,3 +30,8 @@ Button{
 -fx-background-color: #29282b;
     -fx-text-fill: #edebf5;
 }
+
+
+.color-picker{
+-fx-background-color: #48494a;
+}

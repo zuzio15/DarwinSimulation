@@ -3,11 +3,11 @@ package main.view;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
@@ -24,18 +24,22 @@ import main.view.colors.ColorKey;
 import main.view.sprites.SpriteKey;
 import main.view.sprites.SpriteKit;
 
+import static main.view.colors.ColorKey.GRAPH_LINE;
+
 
 public class SimulationPresenter implements SimulationListener {
     @FXML public BorderPane borderPane;
 
-    @FXML public Label infoLabel;
+    @FXML public Label day;
     //statystyki aktualne symulacji
-    @FXML public Label statLivingAnimals;
-    @FXML public Label statPlants;
-    @FXML public Label statVacantSpaces;
-    @FXML public Label statTopGenome;
-    @FXML public Label statAvgLifespan;
-    @FXML public Label statAvgChildren;
+    @FXML public Label animalCount;
+    @FXML public Label plantCount;
+    @FXML public Label emptySpacesCount;
+    @FXML public Label popularGenotypes;
+    @FXML public Label averageDaysLived;
+    @FXML public Label averageChildrenCount;
+    @FXML public Label averageEnergyLevel;
+
     @FXML public LineChart statFollowingChart;
 
     @FXML public Button pause;
@@ -92,11 +96,13 @@ public class SimulationPresenter implements SimulationListener {
     private Animal followedAnimal;
     private boolean followAnimal=false;
     private SpriteKit sprites;
+    String graphType;
 
     boolean darkMode = false;
     int BORDER_OFFSET=1;
 
     int simulationDay=1;
+    boolean drawingGraph = false;
 
 
     public void beginSimulation(Config config) {
@@ -124,8 +130,10 @@ public class SimulationPresenter implements SimulationListener {
     public void notifyListener() {
         Platform.runLater(() -> {
             drawMap(this.map);
+            simulationDay= map.getDay();
             updateFollowedAnimal();
-            updateInfo();
+            updateInfo(simulation.getStatsSnapshot().get(simulationDay));
+            if(drawingGraph){drawGraph(graphType);}
         });
     }
 
@@ -134,8 +142,6 @@ public class SimulationPresenter implements SimulationListener {
 
     }
 
-    public void onChangeLightMode(ActionEvent actionEvent) {
-    }
 
     @FXML
     public void onStopAndStart(ActionEvent actionEvent) {
@@ -265,29 +271,60 @@ public class SimulationPresenter implements SimulationListener {
     }
 
 
-    private void updateInfo() {
+    @FXML
+    private void updateInfo(StatsSnapshot statsSnapshot){
+
+        animalCount.setText("Liczba wszystkich zwierzaków: " + statsSnapshot.animalNumber());
+        plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
+        emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
+        popularGenotypes.setText("Najpopularniejsze genotypy: " + statsSnapshot.popularGenes());
+        averageEnergyLevel.setText("Średnia energia zwierząt: "+ statsSnapshot.averageEnergy());
+        averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());
+        averageChildrenCount.setText("Średnia ilość dzieci: " + statsSnapshot.averageChildren());
+        day.setText("Dzień: " + simulationDay);
+
 
     }
 
     @FXML
-    private void drawGraph(ActionEvent event){
+    private void handleGraphChange(ActionEvent event){
+        drawingGraph=true;
         Button button = (Button) event.getSource();
-        String type =(String) button.getUserData();
+        graphType =(String) button.getUserData();
+        drawGraph(graphType);
+
+
+    }
+    @FXML
+    private void drawGraph(String type){
+        statFollowingChart.setAnimated(false);
         NumberAxis yAxis = (NumberAxis) statFollowingChart.getYAxis();
         yAxis.setForceZeroInRange(false);
-        simulationDay= map.getDay();        //wyrzucić po naprawie reszty!!
-        GraphManager manager = new GraphManager((simulationDay-map.getConfig().graphDays()>0 ? simulationDay-map.getConfig().graphDays() :1),simulationDay,simulation,type);
+        GraphManager manager = new GraphManager((map.getDay()-map.getConfig().graphDays()>0 ? map.getDay()-map.getConfig().graphDays() :1),map.getDay(),simulation,type);
         statFollowingChart.getData().clear();
-        statFollowingChart.getData().add(manager.getSeries());
-        IO.println("narysowalem graf:" + type);
 
+        String hex =colorConfig.getHex(ColorKey.GRAPH_LINE);
+
+        if (hex != null && !hex.isEmpty()) {
+            Platform.runLater(() -> {
+                for (Node node : statFollowingChart.lookupAll(".chart-series-line")) {
+                    node.setStyle("-fx-stroke: " + hex + ";");
+                }
+                for (Node node : statFollowingChart.lookupAll(".chart-line-symbol")) {   //może usunąć node'y wogóle
+                    node.setStyle("-fx-background-color: " + hex + ", white;");
+                }
+            });
+        }
+        statFollowingChart.getData().add(manager.getSeries());
+
+        IO.println("narysowalem graf:" + type);
     }
 
     @FXML
     private void onChangeColor(){
         colorConfig.setColor(ColorKey.DOMINANT_GENOME,colorPickerDominatingGenome.getValue());
         colorConfig.setColor(ColorKey.SELECTION, colorPickerFollowedAnimal.getValue());
-        colorConfig.setColor(ColorKey.GRAPH_LINE, colorPickerGraphColor.getValue());
+        colorConfig.setColor(GRAPH_LINE, colorPickerGraphColor.getValue());
         colorConfig.setColor(ColorKey.STEPS_SQUARE, colorPickerStepsColor.getValue());
         colorConfig.setColor(ColorKey.JUNGLE_SQUARE, colorPickerJungleColor.getValue());
         colorConfig.setColor(ColorKey.BACKGROUND, colorPickerBackground.getValue());
@@ -300,7 +337,7 @@ public class SimulationPresenter implements SimulationListener {
     private  void setColorPickers(){
         colorPickerDominatingGenome.setValue(colorConfig.getColor(ColorKey.DOMINANT_GENOME));
         colorPickerFollowedAnimal.setValue(colorConfig.getColor(ColorKey.SELECTION));
-        colorPickerGraphColor.setValue(colorConfig.getColor(ColorKey.GRAPH_LINE));
+        colorPickerGraphColor.setValue(colorConfig.getColor(GRAPH_LINE));
         colorPickerStepsColor.setValue(colorConfig.getColor(ColorKey.STEPS_SQUARE));
         colorPickerJungleColor.setValue(colorConfig.getColor(ColorKey.JUNGLE_SQUARE));
         colorPickerBackground.setValue(colorConfig.getColor(ColorKey.BACKGROUND));
@@ -375,7 +412,18 @@ public class SimulationPresenter implements SimulationListener {
         drawMap(map);
     }
 
-
+    @FXML
+    private  void onChangeLightMode(){
+        darkMode=!darkMode;
+        if(darkMode){
+            borderPane.getScene().getStylesheets().clear();
+            borderPane.getScene().getStylesheets().add("DarkMode.css");
+        }
+        else {
+            borderPane.getScene().getStylesheets().clear();
+            borderPane.getScene().getStylesheets().add("LightMode.css");
+        }
+    }
 
     /*
     @FXML
@@ -528,21 +576,7 @@ public class SimulationPresenter implements SimulationListener {
 //
 //    }
 
-    //statystyki symulacji
-    @FXML
-    private void updateInfo(StatsSnapshot statsSnapshot){
 
-        animalCount.setText("Liczba wszystkich zwierzaków: " + statsSnapshot.animalNumber());
-        plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
-        emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
-        popularGenotypes.setText("Najpopularniejsze genotypy: " + statsSnapshot.popularGenes()); //na razie jest tylko 1 najpopularniejszy
-        averageEnergyLevel.setText("Średnia energia zwierząt: "+ statsSnapshot.averageEnergy());
-        averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());               //DOROBIĆ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        averageChildrenCount.setText("Średnia ilość dzieci: " + statsSnapshot.averageChildren());
-        day.setText("Dzień: " + simulationDay);
-
-
-    }
 
     @FXML
     private  void  followedAnimalInfo(){
@@ -556,20 +590,7 @@ public class SimulationPresenter implements SimulationListener {
 
     }
 
-    @FXML
-    private  void onChangeLightMode(){
-            darkMode=!darkMode;
-            if(darkMode){
-                lightMode.setText("☼");
-                borderPane.getScene().getStylesheets().clear();
-                borderPane.getScene().getStylesheets().add("DarkMode.css");
-            }
-            else {
-                lightMode.setText("☀");
-                borderPane.getScene().getStylesheets().clear();
-                borderPane.getScene().getStylesheets().add("LightMode.css");
-            }
-    }
+
 
     @FXML
     private  void  onBackwardsOneFrame(){

@@ -14,7 +14,7 @@
          <children>
             <VBox fx:id="vboxAboveCanvas" alignment="CENTER" prefHeight="75.0" prefWidth="100.0">
                <children>
-                  <Label text="Dzień 1">
+                  <Label   fx:id="day" text="Dzień 1">
                      <font>
                         <Font name="System Bold" size="15.0" />
                      </font>
@@ -94,12 +94,12 @@
                       <VBox>
                         <HBox alignment="CENTER_LEFT" prefHeight="30.0" prefWidth="200.0">
                            <children>
-                              <Button fx:id="followAnimals" mnemonicParsing="false" text="👁" userData="followAnimals" onAction="#drawGraph">
+                              <Button fx:id="followAnimals" mnemonicParsing="false" text="👁" userData="followAnimals" onAction="#handleGraphChange">
                                  <font>
                                     <Font size="15.0" />
                                  </font>
                               </Button>
-                                <Label id="statLivingAnimals" fx:id="animalCount" text="Żywych zwierzaków: ">
+                                <Label  fx:id="animalCount" text="Żywych zwierzaków: ">
                                  <HBox.margin>
                                     <Insets left="10.0" />
                                  </HBox.margin>
@@ -111,12 +111,12 @@
                         </HBox>
                         <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="10.0" prefHeight="30.0" prefWidth="200.0">
                            <children>
-                              <Button fx:id="followPlants" mnemonicParsing="false" text="👁" userData="followPlants" onAction="#drawGraph">
+                              <Button fx:id="followPlants" mnemonicParsing="false" text="👁" userData="followPlants" onAction="#handleGraphChange">
                                  <font>
                                     <Font size="15.0" />
                                  </font>
                               </Button>
-                                <Label id="statPlants" fx:id="plantCount" text="Roślin: ">
+                                <Label  fx:id="plantCount" text="Roślin: ">
                                  <HBox.margin>
                                     <Insets left="10.0" />
                                  </HBox.margin>
@@ -128,7 +128,7 @@
                         </HBox>
                         <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="273.0" prefHeight="30.0" prefWidth="200.0">
                            <children>
-                              <Button fx:id="followVacantSpaces" mnemonicParsing="false" text="👁" userData="followVacantSpaces" onAction="#drawGraph">
+                              <Button fx:id="followVacantSpaces" mnemonicParsing="false" text="👁" userData="followVacantSpaces" onAction="#handleGraphChange">
                                  <font>
                                     <Font size="15.0" />
                                  </font>
@@ -145,12 +145,12 @@
                         </HBox>
                           <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="314.0" prefHeight="30.0" prefWidth="200.0">
                               <children>
-                                  <Button fx:id="followAvgEnergy" mnemonicParsing="false" text="👁" onAction="#drawGraph" userData="followAvgEnergy">
+                                  <Button fx:id="followAvgEnergy" mnemonicParsing="false" text="👁" onAction="#handleGraphChange" userData="followAvgEnergy">
                                       <font>
                                           <Font size="15.0" />
                                       </font>
                                   </Button>
-                                  <Label id="statAvgEnergy"  text="Średnia ilość energii: ">
+                                  <Label fx:id="averageEnergyLevel"  text="Średnia ilość energii: ">
                                       <HBox.margin>
                                           <Insets left="10.0" />
                                       </HBox.margin>
@@ -175,12 +175,12 @@
                         </HBox>
                         <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="314.0" prefHeight="30.0" prefWidth="200.0">
                            <children>
-                              <Button fx:id="followAvgLifespan" mnemonicParsing="false" text="👁" onAction="#drawGraph" userData="followAvgLifespan">
+                              <Button fx:id="followAvgLifespan" mnemonicParsing="false" text="👁" onAction="#handleGraphChange" userData="followAvgLifespan">
                                  <font>
                                     <Font size="15.0" />
                                  </font>
                               </Button>
-                                <Label id="statAvgLifespan"  text="Średnia długość życia (martwych): ">
+                                <Label fx:id="averageDaysLived"  text="Średnia długość życia (martwych): ">
                                  <HBox.margin>
                                     <Insets left="10.0" />
                                  </HBox.margin>
@@ -192,12 +192,12 @@
                         </HBox>
                         <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="355.0" prefHeight="30.0" prefWidth="200.0">
                            <children>
-                              <Button fx:id="followAvgChildren" mnemonicParsing="false" text="👁" userData="followAvgChildren" onAction="#drawGraph">
+                              <Button fx:id="followAvgChildren" mnemonicParsing="false" text="👁" userData="followAvgChildren" onAction="#handleGraphChange">
                                  <font>
                                     <Font size="15.0" />
                                  </font>
                               </Button>
-                                <Label id="statAvgChildren" fx:id="averageDaysLived" text="Średnio dzieci (żyjących zwierząt): ">
+                                <Label id="statAvgChildren" fx:id="averageChildrenCount" text="Średnio dzieci (żyjących zwierząt): ">
                                  <HBox.margin>
                                     <Insets left="10.0" />
                                  </HBox.margin>

@@ -1,7 +1,10 @@
 package main.view;
 
 import javafx.scene.chart.XYChart;
+import javafx.scene.paint.Color;
 import main.model.Simulation;
+import main.view.colors.ColorConfig;
+import main.view.colors.ColorKey;
 
 public class GraphManager {
 

@@ -27,3 +27,7 @@ Button{
 .tab-header-area .tab-header-background {
       -fx-background-color:#b9babd;
 }
+
+.color-picker{
+-fx-background-color: #a8a8a7;
+}
