@@ -2,7 +2,9 @@ package main.view.charts;
 
 import javafx.scene.chart.XYChart;
 import main.Simulation;
-
+/**
+ * creates data for charts based on simulation snapshots
+ */
 public class ChartManager {
 
     private final XYChart.Series<Number, Number> series;

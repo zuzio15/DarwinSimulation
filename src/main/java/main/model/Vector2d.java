@@ -2,7 +2,9 @@ package main.model;
 
 import java.util.HashSet;
 import java.util.Objects;
-
+/**
+ * 2D position based on x and y axis
+ */
 public class Vector2d {
     private final int x;
     private final int y;
@@ -37,6 +39,9 @@ public class Vector2d {
         return new Vector2d(this.x - other.x, this.y - other.y);
     }
 
+    /**
+     * Returns all spaces right next to this Vector, that includes passing though eastern and western borders
+     */
     public HashSet<Vector2d> adjacentSpaces(WorldMap map) {
         HashSet<Vector2d> result = new HashSet<>();
         if (map.getBoundary().isWithinVerticalBounds(this.add(new Vector2d(0, 1)))) {
