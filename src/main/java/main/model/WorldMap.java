@@ -64,7 +64,6 @@ public class WorldMap {
         return jungle;
     }
 
-    //sugestia na kiedys: mozna by zrobic element.getPosition na poczatku i nie przekazywac position bo to trch nie potrzebne
     public void registerElement(WorldElement element, Vector2d position) {
         if (element instanceof Animal) {
             occupiedByAnimals.add(position);

@@ -46,7 +46,7 @@
          <children>
             <TabPane prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
               <tabs>
-                  <Tab fx:id="ogolne" text="Ogólne">
+                  <Tab id="ogolne" text="Ogólne">
                       <VBox>
                         <HBox alignment="CENTER_LEFT" prefHeight="30.0" prefWidth="200.0">
                            <children>
@@ -183,7 +183,7 @@
 
 
                   </Tab>
-                  <Tab fx:id="sledzenie" text="Śledzenie zwierzaka">
+                  <Tab id="sledzenie" text="Śledzenie zwierzaka">
                       <VBox>
                         <children>
                            <Label layoutX="20.0" layoutY="279.0" text="Zapauzuj symulację i wybierz zwierzę...">
@@ -237,7 +237,7 @@
                            </Button>
                         </children></VBox>
                   </Tab>
-                  <Tab fx:id="opcje" text="Opcje">
+                  <Tab id="opcje" text="Opcje">
                       <VBox alignment="TOP_CENTER">
                           <Button fx:id="lightMode" alignment="CENTER" mnemonicParsing="false" onAction="#onChangeLightMode" text="Tryb jasny / ciemny">
                               <tooltip>

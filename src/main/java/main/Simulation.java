@@ -163,9 +163,9 @@ public class Simulation implements Runnable {
     }
 
     private void spreadFire() {
-        HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());  //kopiuje zeby nie bylo concurent modification exception - może tu istnieje optymalniejsze rozwiazanie - problem na pozniej
+        HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());
         for (Vector2d f : fireSpacesCopy) {
-            for (Vector2d pos : f.adjacentSpaces(map)) { //rozprzestrzenianie sie ognia
+            for (Vector2d pos : f.adjacentSpaces(map)) {
                 if (map.getGrassAt(pos) != null) {
                     map.registerElement(new Fire(pos, config.burningTime()), pos);
                     for (Animal a : map.getAnimalsAt(pos)) {
@@ -174,7 +174,7 @@ public class Simulation implements Runnable {
                 }
             }
 
-            map.getFireAt(f).depleteLifetime();  //wypalanie sie ognia
+            map.getFireAt(f).depleteLifetime();
             if (map.getFireAt(f).getLifetime() == 0) {
                 map.unregisterElement(map.getFireAt(f), f);
             }

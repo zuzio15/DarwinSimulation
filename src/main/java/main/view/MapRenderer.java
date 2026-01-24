@@ -47,7 +47,7 @@ public class MapRenderer {
         GraphicsContext graphics = mapGrid.getGraphicsContext2D();
         graphics.clearRect(0, 0, canvasWidth, canvasHeight);
 
-        // --- STEPY ---
+        // STEPS
         graphics.setFill(Color.web(colorManager.getHex(ColorKey.STEPS_SQUARE)));
         graphics.fillRect(startingX, startingY, mapPixelWidth, mapPixelHeight);
 
@@ -69,22 +69,6 @@ public class MapRenderer {
 
         if (followedAnimal != null && !followedAnimal.isDead()) {
             drawSelectedAnimal( graphics, sprites, colorManager, startingX, startingY, cellSize, mapHeight, followedAnimal );
-//            IO.println(colorConfig.getHex(ColorKey.SELECTION));
-//            int x = followedAnimal.getPosition().getX();
-//            int y = followedAnimal.getPosition().getY();
-//            double drawY = startingY + (mapHeight - 1 - y) * cellSize;
-//            graphics.drawImage(
-//                    sprites.pick(SpriteKey.SELECTED_OUTLINE),
-//                    startingX + cellSize * x,
-//                    drawY,
-//                    cellSize,
-//                    cellSize
-//            );
-//
-//            graphics.setGlobalBlendMode(BlendMode.SRC_ATOP);
-//            graphics.setFill(colorConfig.getColor(ColorKey.SELECTION));
-//            graphics.fillRect(startingX + cellSize * x, drawY, cellSize, cellSize);
-//            graphics.setGlobalBlendMode(BlendMode.SRC_OVER);
         }
 
         for (int x = 0; x < mapWidth; x++) {

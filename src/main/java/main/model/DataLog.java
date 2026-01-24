@@ -14,17 +14,15 @@ public class DataLog {
             boolean _ = directory.mkdirs();
         }
 
-        // 2. Utworzenie pliku simulation.csv
         File file = new File(directory, "simulation.csv");
-
-        // 3. Nagłówki
+        
         try (FileWriter headerWriter = new FileWriter(file, false)) {
             headerWriter.write("Dzień;Żyjące zwierzęta;Żyjące rośliny;Wolne pola;Średnia energia zwierzaków;Średnio dzieci żyjących zwierzaków;Średnia długość życia martwych" + System.lineSeparator());
         } catch (IOException e) {
             System.out.println(e.getMessage());
         }
 
-        writer = new FileWriter(file, true); // false = nadpisz, true = dopisz
+        writer = new FileWriter(file, true);
     }
 
     /**

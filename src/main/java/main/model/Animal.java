@@ -23,12 +23,12 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
     public Animal(Vector2d position, int n, int energy) { // animal created, without any parents
         this.position = position;
-        this.genome = new Genome(n); //ewentualnie przerzucic do Genome
+        this.genome = new Genome(n);
         this.energy = energy;
         this.startingEnergy = energy;
     }
 
-    public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) { // ONLY FOR TESTING PURPOSES
+    public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) {
         this.orientation = MapDirection.N;
         this.position = position;
         this.genome = genome;
@@ -128,8 +128,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     @Override
     public String toString() {
         return switch (this.getOrientation()) {
-            case N -> "N-";  //robie testy i patrze czemu tu jest ta pauza (usunelam ją
-            // na chwile i printowanie wyglada tak samo chyba, czy to potrzebne)?
+            case N -> "N-";
             case E -> "E-";
             case W -> "W-";
             case S -> "S-";
@@ -148,13 +147,13 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
         Vector2d newPosition = this.position.add(this.orientation.getVector());
 
-        if (!map.getBoundary().isWithinVerticalBounds(newPosition)) { // granice góra/dół
+        if (!map.getBoundary().isWithinVerticalBounds(newPosition)) {
             newPosition = this.position.add(this.orientation.getVector().opposite());
             this.orientation = MapDirection.fromNumber((temp + 4) % 8);
         }
 
-        int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
-        newPosition = new Vector2d((newPosition.getX() + boundaryX + 1) % (boundaryX + 1), newPosition.getY()); //wiem jak to wyglada ale to działa nie zmieniaj bez potrzeby!!!!!
+        int boundaryX = map.getBoundary().upperRight().getX();
+        newPosition = new Vector2d((newPosition.getX() + boundaryX + 1) % (boundaryX + 1), newPosition.getY());
 
         this.position = newPosition;
 

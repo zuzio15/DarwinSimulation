@@ -36,7 +36,6 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public BorderPane borderPane;
 
     @FXML public Label day;
-    //statystyki aktualne symulacji
     @FXML public Label animalCount;
     @FXML public Label plantCount;
     @FXML public Label emptySpacesCount;
@@ -50,12 +49,7 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Button pause;
     @FXML public Button lightMode;
 
-
     @FXML public Canvas mapGrid;
-    //na razie nie potrzebne
-    @FXML public Tab ogolne;
-    @FXML public Tab sledzenie;
-    @FXML public Tab opcje;
     @FXML public ColorPicker colorPickerGrid;
     @FXML public ColorPicker colorPickerDominatingGenome;
     @FXML public ColorPicker colorPickerFollowedAnimal;
@@ -114,9 +108,6 @@ public class SimulationPresenter implements SimulationListener {
         Platform.runLater(this::updateGraphicsMode);
     }
 
-
-
-    //przechowywyujemy to trch globalnie ale jest osobny simulationPresenter do kazdej symulacji wiec ok
 
 
     private WorldMap map;

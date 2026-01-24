@@ -198,8 +198,6 @@ public class ConfigPresenter {
             stage.setTitle("Darwin World - symulacja");
             Scene scene = (new Scene(viewRoot));
             stage.setScene(scene);
-//            stage.minWidthProperty().bind(viewRoot.minWidthProperty());
-//            stage.minHeightProperty().bind(viewRoot.minHeightProperty());
             lockConfig();
             stage.setOnHidden(_ -> { runButton.setDisable(false); unlockConfig();});
             stage.show();
