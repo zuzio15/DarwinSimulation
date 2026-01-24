@@ -19,28 +19,57 @@ import java.util.*;
 
 public class ConfigPresenter {
 
-    // Pola tekstowe
-    @FXML private TextField widthInput;
-    @FXML private TextField heightInput;
-    @FXML private TextField burningTimeInput;
-    @FXML private TextField burningDamageInput;
-    @FXML private TextField firePercentageInput;
-    @FXML private TextField startGrassNumberInput;
-    @FXML private TextField startEnergyInput;
-    @FXML private TextField consumptionEnergyInput;
-    @FXML private TextField dailyGrassGrowthInput;
-    @FXML private TextField startAnimalNumberInput;
-    @FXML private TextField dailyEnergyUsageInput;
-    @FXML private TextField matingEnergyLimitInput;
-    @FXML private TextField matingEnergyDepletionInput;
-    @FXML private TextField genomeLengthInput;
-    @FXML private TextField minimalMutationNumberInput;
-    @FXML private TextField maximalMutationNumberInput;
-    @FXML private TextField simTickLengthInput;
-    @FXML private TextField graphDaysInput;
+    @FXML
+    private TextField widthInput;
+    @FXML
+    private TextField heightInput;
+    @FXML
+    private TextField burningTimeInput;
+    @FXML
+    private TextField burningDamageInput;
+    @FXML
+    private TextField firePercentageInput;
+    @FXML
+    private TextField startGrassNumberInput;
+    @FXML
+    private TextField startEnergyInput;
+    @FXML
+    private TextField consumptionEnergyInput;
+    @FXML
+    private TextField dailyGrassGrowthInput;
+    @FXML
+    private TextField startAnimalNumberInput;
+    @FXML
+    private TextField dailyEnergyUsageInput;
+    @FXML
+    private TextField matingEnergyLimitInput;
+    @FXML
+    private TextField matingEnergyDepletionInput;
+    @FXML
+    private TextField genomeLengthInput;
+    @FXML
+    private TextField minimalMutationNumberInput;
+    @FXML
+    private TextField maximalMutationNumberInput;
+    @FXML
+    private TextField simTickLengthInput;
+    @FXML
+    private TextField graphDaysInput;
+    @FXML
+    private Button savePreset;
+    @FXML
+    private Button loadPreset;
+    @FXML
+    private Button runButton;
+    @FXML
+    private CheckBox fireVariantSwitch;
+    @FXML
+    private Label errorInfo;
 
     private ArrayList<TextField> allInputs;
-    @FXML public void initialize() {
+
+    @FXML
+    public void initialize() {
         widthInput.setPromptText(String.valueOf(ConfigLimits.WIDTH_DEFAULT));
         heightInput.setPromptText(String.valueOf(ConfigLimits.HEIGHT_DEFAULT));
         burningTimeInput.setPromptText(String.valueOf(ConfigLimits.BURNING_TIME_DEFAULT));
@@ -64,11 +93,9 @@ public class ConfigPresenter {
                 firePercentageInput, startGrassNumberInput, startEnergyInput, consumptionEnergyInput,
                 dailyGrassGrowthInput, startAnimalNumberInput, dailyEnergyUsageInput, matingEnergyLimitInput,
                 matingEnergyDepletionInput, genomeLengthInput, minimalMutationNumberInput, maximalMutationNumberInput,
-                simTickLengthInput,graphDaysInput))); }
+                simTickLengthInput, graphDaysInput)));
+    }
 
-    @FXML private CheckBox fireVariantSwitch;
-
-    @FXML private Label errorInfo;
 
     private int intOrDefault(TextField field, int defaultValue) {
         String text = field.getText();
@@ -83,12 +110,8 @@ public class ConfigPresenter {
     }
 
 
-    @FXML private Button savePreset;
-    @FXML private Button loadPreset;
-
-    @FXML private Button runButton;
-
     private boolean variantOnValue = false;
+
     public void validateTextField(TextField field) {
         field.setStyle("-fx-border-color: #aaaaaa");
     }
@@ -98,7 +121,7 @@ public class ConfigPresenter {
                 startGrassNumberValue, dailyGrassGrowthValue, startEnergyValue, dailyEnergyUsageValue,
                 consumptionEnergyValue, startAnimalNumberValue, matingEnergyLimitValue,
                 matingEnergyDepletionValue, genomeLengthValue, minimalMutationNumberValue,
-                maximalMutationNumberValue, simTickLengthValue,graphDaysValue;
+                maximalMutationNumberValue, simTickLengthValue, graphDaysValue;
 
         try {
             widthValue = intOrDefault(widthInput, ConfigLimits.WIDTH_DEFAULT);
@@ -127,7 +150,7 @@ public class ConfigPresenter {
                     matingEnergyLimitValue, matingEnergyDepletionValue,
                     minimalMutationNumberValue, maximalMutationNumberValue,
                     genomeLengthValue, firePercentageValue, burningTimeValue,
-                    burningDamageValue, simTickLengthValue,graphDaysValue
+                    burningDamageValue, simTickLengthValue, graphDaysValue
             );
         } catch (NumberFormatException e) {
             return null;
@@ -138,7 +161,7 @@ public class ConfigPresenter {
         ConfigValidator validator = new ConfigValidator(config);
         validator.validate();
 
-        for (TextField input: allInputs) {
+        for (TextField input : allInputs) {
             validateTextField(input);
         }
 
@@ -152,9 +175,12 @@ public class ConfigPresenter {
         if (validator.getInvalidFields().contains("startEnergy")) invalidateTextField(startEnergyInput);
         if (validator.getInvalidFields().contains("dailyEnergyUsage")) invalidateTextField(dailyEnergyUsageInput);
         if (validator.getInvalidFields().contains("matingEnergyLimit")) invalidateTextField(matingEnergyLimitInput);
-        if (validator.getInvalidFields().contains("matingEnergyDepletion")) invalidateTextField(matingEnergyDepletionInput);
-        if (validator.getInvalidFields().contains("minimalMutationNumber")) invalidateTextField(minimalMutationNumberInput);
-        if (validator.getInvalidFields().contains("maximalMutationNumber")) invalidateTextField(maximalMutationNumberInput);
+        if (validator.getInvalidFields().contains("matingEnergyDepletion"))
+            invalidateTextField(matingEnergyDepletionInput);
+        if (validator.getInvalidFields().contains("minimalMutationNumber"))
+            invalidateTextField(minimalMutationNumberInput);
+        if (validator.getInvalidFields().contains("maximalMutationNumber"))
+            invalidateTextField(maximalMutationNumberInput);
         if (validator.getInvalidFields().contains("genomeLength")) invalidateTextField(genomeLengthInput);
         if (validator.getInvalidFields().contains("firePercentage")) invalidateTextField(firePercentageInput);
         if (validator.getInvalidFields().contains("burningDamage")) invalidateTextField(burningDamageInput);
@@ -167,7 +193,7 @@ public class ConfigPresenter {
                 errorInfo.setText(validator.errorMessage());
                 return false;
             }
-            errorInfo.setText(validator.errorMessage() + " (+%d innych błędów)".formatted(validator.errorCount()-1));
+            errorInfo.setText(validator.errorMessage() + " (+%d innych błędów)".formatted(validator.errorCount() - 1));
             return false;
         }
         return true;
@@ -189,9 +215,9 @@ public class ConfigPresenter {
         errorInfo.setStyle("-fx-text-fill: #008d16;");
         errorInfo.setText("Konfiguracja poprawna! Uruchamianie symulacji...");
 
-        try{
+        try {
             FXMLLoader loader = new FXMLLoader();
-                        Stage stage = new Stage();
+            Stage stage = new Stage();
             loader.setLocation(getClass().getClassLoader().getResource("simulation.fxml"));
             BorderPane viewRoot = loader.load();
             SimulationPresenter presenter = loader.getController();
@@ -199,7 +225,10 @@ public class ConfigPresenter {
             Scene scene = (new Scene(viewRoot));
             stage.setScene(scene);
             lockConfig();
-            stage.setOnHidden(_ -> { runButton.setDisable(false); unlockConfig();});
+            stage.setOnHidden(_ -> {
+                runButton.setDisable(false);
+                unlockConfig();
+            });
             stage.show();
             double frameWidth = stage.getWidth() - scene.getWidth();
             double frameHeight = stage.getHeight() - scene.getHeight();
@@ -207,8 +236,7 @@ public class ConfigPresenter {
             stage.setMinHeight(viewRoot.getMinHeight() + frameHeight);
             presenter.beginSimulation(config);
             stage.setOnCloseRequest(_ -> presenter.killSimulation());
-        }
-        catch (IOException e){
+        } catch (IOException e) {
             errorInfo.setStyle("-fx-text-fill: red;");
             errorInfo.setText("Błąd: " + e);
             runButton.setDisable(false);
@@ -220,7 +248,7 @@ public class ConfigPresenter {
         burningDamageInput.setDisable(!variantOnValue);
         burningTimeInput.setDisable(!variantOnValue);
         firePercentageInput.setDisable(!variantOnValue);
-        if(!variantOnValue){
+        if (!variantOnValue) {
             burningDamageInput.clear();
             burningTimeInput.clear();
             firePercentageInput.clear();
@@ -233,7 +261,7 @@ public class ConfigPresenter {
         loadPreset.setDisable(true);
         fireVariantSwitch.setDisable(true);
 
-        for (TextField input: allInputs) {
+        for (TextField input : allInputs) {
             input.setDisable(true);
         }
     }
@@ -244,11 +272,11 @@ public class ConfigPresenter {
         loadPreset.setDisable(false);
         fireVariantSwitch.setDisable(false);
 
-        for (TextField input: allInputs) {
+        for (TextField input : allInputs) {
             input.setDisable(false);
         }
 
-        if(!variantOnValue){
+        if (!variantOnValue) {
             burningDamageInput.clear();
             burningTimeInput.clear();
             firePercentageInput.clear();
@@ -327,7 +355,7 @@ public class ConfigPresenter {
             unlockConfig();
             return;
         }
-        try (FileWriter writer = new FileWriter(preset, false)) { // false = nadpisz, true = dopisz
+        try (FileWriter writer = new FileWriter(preset, false)) {
             writer.write("width=" + config.mapWidth() + System.lineSeparator());
             writer.write("height=" + config.mapHeight() + System.lineSeparator());
             writer.write("variantOn=" + config.variantOn() + System.lineSeparator());
@@ -347,8 +375,7 @@ public class ConfigPresenter {
             writer.write("burningDamage=" + config.burningDamage() + System.lineSeparator());
             writer.write("simTickLength=" + config.simTickLength() + System.lineSeparator());
             writer.write("chartDays=" + config.chartDays() + System.lineSeparator());
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             errorInfo.setStyle("-fx-text-fill: red;");
             errorInfo.setText("Błąd zapisu pliku: " + e.getMessage());
             unlockConfig();
