@@ -3,7 +3,7 @@ package main;
 public final class ConfigLimits {
     public static final int WIDTH_DEFAULT = 100;
     public static final int HEIGHT_DEFAULT = 100;
-    public static final int FIRE_PERCENTAGE_DEFAULT= 5;
+    public static final int FIRE_PERCENTAGE_DEFAULT = 5;
     public static final int BURNING_TIME_DEFAULT = 4;
     public static final int BURNING_DAMAGE_DEFAULT = 4;
     public static final int START_GRASS_NUMBER_DEFAULT = 100;
@@ -25,8 +25,6 @@ public final class ConfigLimits {
     public static final int MIN_HEIGHT = 4;
 
 
-
-
     public static final int FIRE_PERCENTAGE_MIN = 1;
     public static final int FIRE_PERCENTAGE_MAX = 50;
 
@@ -37,13 +35,11 @@ public final class ConfigLimits {
     public static final int BURNING_DAMAGE_MIN = 1;
 
 
-
     public static final int START_GRASS_NUMBER_MIN = 1;
     public static final int START_GRASS_NUMBER_MAX = 10000;
 
     public static final int DAILY_GRASS_GROWTH_MIN = 1;
     public static final int DAILY_GRASS_GROWTH_MAX = 10000;
-
 
 
     public static final int START_ENERGY_MIN = 1;
@@ -58,7 +54,6 @@ public final class ConfigLimits {
 
     public static final int START_ANIMAL_NUMBER_MIN = 1;
     public static final int START_ANIMAL_NUMBER_MAX = 1000;
-
 
 
     public static final int MATING_ENERGY_LIMIT_MIN = 1;
@@ -83,13 +78,13 @@ public final class ConfigLimits {
     public static final int SIM_TICK_LENGTH_MIN = 10;
     public static final int SIM_TICK_LENGTH_MAX = 2000;
 
-    public static final int  RING_BUFFER_DEFAULT=100;
-    public static final int  RING_BUFFER_MIN =10;
-    public static final int  RING_BUFFER_MAX=1000;
+    public static final int RING_BUFFER_DEFAULT = 100;
+    public static final int RING_BUFFER_MIN = 10;
+    public static final int RING_BUFFER_MAX = 1000;
 
-    public static final int GRAPH_DAYS_DEFAULT=50;
-    public static final int GRAPH_DAYS_MIN=10;
-    public static final int GRAPH_DAYS_MAX=100;
+    public static final int GRAPH_DAYS_DEFAULT = 50;
+    public static final int GRAPH_DAYS_MIN = 10;
+    public static final int GRAPH_DAYS_MAX = 100;
 }
 
 

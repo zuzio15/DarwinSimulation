@@ -41,7 +41,7 @@ public class DataLog {
                             avgChildrenOfLiving + ";" +
                             avgDeceasedLifespan +
                             System.lineSeparator()
-                                ).replace(".",",")
+                    ).replace(".", ",")
             );
             writer.flush();
         } catch (IOException e) {

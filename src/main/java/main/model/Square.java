@@ -16,7 +16,7 @@ public class Square {
         this.grass = null;
         this.fire = null;
     }
-    
+
     public void register(WorldElement element) {
         switch (element) {
             case Animal animal -> {
@@ -59,14 +59,22 @@ public class Square {
         }
     }
 
-    public HashSet<Animal> getAnimals() {return animals;}
-    public Grass getGrass() {return grass;}
-    public Fire getFire() {return fire;}
+    public HashSet<Animal> getAnimals() {
+        return animals;
+    }
+
+    public Grass getGrass() {
+        return grass;
+    }
+
+    public Fire getFire() {
+        return fire;
+    }
 
     public ArrayList<Animal> getAnimalsOrderedByPower() {
         ArrayList<Animal> result = animals.stream()
-                                              .sorted()
-                                              .collect(Collectors.toCollection(ArrayList::new));
+                .sorted()
+                .collect(Collectors.toCollection(ArrayList::new));
         Collections.reverse(result);
         return result;
     }

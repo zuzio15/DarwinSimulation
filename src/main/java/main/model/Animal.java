@@ -1,13 +1,14 @@
 package main.model;
 
 import main.Config;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 
 public class Animal implements WorldElement, Comparable<Animal> {
 
     private Vector2d position;
-    private MapDirection orientation = (MapDirection.fromNumber ((int) (Math.random()*8)));
+    private MapDirection orientation = (MapDirection.fromNumber((int) (Math.random() * 8)));
     private final Genome genome;
     private int energy;
     private int daysLived = 0;
@@ -28,7 +29,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     }
 
     public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) { // ONLY FOR TESTING PURPOSES
-        this.orientation=  MapDirection.N;
+        this.orientation = MapDirection.N;
         this.position = position;
         this.genome = genome;
         this.energy = energy;
@@ -47,15 +48,21 @@ public class Animal implements WorldElement, Comparable<Animal> {
     }
 
 
-    public boolean isDead() {return dayOfDeath != null;}
+    public boolean isDead() {
+        return dayOfDeath != null;
+    }
 
-    public Integer getDayOfDeath() {return dayOfDeath;}
+    public Integer getDayOfDeath() {
+        return dayOfDeath;
+    }
 
     public void callDayOfDeath(int day) {
         this.dayOfDeath = day;
     }
 
-    public int getStartingEnergy() {return this.startingEnergy;}
+    public int getStartingEnergy() {
+        return this.startingEnergy;
+    }
 
     public Vector2d getPosition() {
         return position;
@@ -88,13 +95,17 @@ public class Animal implements WorldElement, Comparable<Animal> {
         }
     }
 
-    public int getEnergy(){return energy;}
+    public int getEnergy() {
+        return energy;
+    }
 
     public int getPlantsEaten() {
         return plantsEaten;
     }
 
-    public void depleteEnergy(int energy) {this.energy -= energy;}
+    public void depleteEnergy(int energy) {
+        this.energy -= energy;
+    }
 
     @Override
     public void register(WorldMap map) {
@@ -110,15 +121,15 @@ public class Animal implements WorldElement, Comparable<Animal> {
         return orientation;
     }
 
-    public boolean isAt(Vector2d position){
+    public boolean isAt(Vector2d position) {
         return this.position.equals(position);
     }
 
     @Override
-    public String toString(){
-        return  switch (this.getOrientation()){
+    public String toString() {
+        return switch (this.getOrientation()) {
             case N -> "N-";  //robie testy i patrze czemu tu jest ta pauza (usunelam ją
-                                // na chwile i printowanie wyglada tak samo chyba, czy to potrzebne)?
+            // na chwile i printowanie wyglada tak samo chyba, czy to potrzebne)?
             case E -> "E-";
             case W -> "W-";
             case S -> "S-";
@@ -129,7 +140,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         };
     }
 
-    public void move( WorldMap map){
+    public void move(WorldMap map) {
         unregister(map);
         int temp = genome.getGene() + this.orientation.toNumber();
         temp = temp % 8;
@@ -139,15 +150,15 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
         if (!map.getBoundary().isWithinVerticalBounds(newPosition)) { // granice góra/dół
             newPosition = this.position.add(this.orientation.getVector().opposite());
-            this.orientation=MapDirection.fromNumber((temp+4)%8);
+            this.orientation = MapDirection.fromNumber((temp + 4) % 8);
         }
 
         int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
-        newPosition = new Vector2d((newPosition.getX() + boundaryX+1) % (boundaryX+1), newPosition.getY()); //wiem jak to wyglada ale to działa nie zmieniaj bez potrzeby!!!!!
+        newPosition = new Vector2d((newPosition.getX() + boundaryX + 1) % (boundaryX + 1), newPosition.getY()); //wiem jak to wyglada ale to działa nie zmieniaj bez potrzeby!!!!!
 
         this.position = newPosition;
 
-        this.daysLived+=1;
+        this.daysLived += 1;
         register(map);
 
         if (map.getFireAt(this.position) != null) {
@@ -158,19 +169,23 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
     @Override
     public int compareTo(Animal o) {
-        if (this.energy != o.energy) {return Integer.compare(this.energy, o.energy);}
-        if (this.daysLived != o.daysLived) {return Integer.compare(this.daysLived, o.daysLived);}
+        if (this.energy != o.energy) {
+            return Integer.compare(this.energy, o.energy);
+        }
+        if (this.daysLived != o.daysLived) {
+            return Integer.compare(this.daysLived, o.daysLived);
+        }
         return Integer.compare(this.children, o.children);
     }
 
-    public void eat(WorldMap map){
+    public void eat(WorldMap map) {
         if (map.getGrassAt(position) == null) {
             return;
         }
         map.unregisterElement(map.getGrassAt(position), position);
-        if(map.getConfig().variantOn()){
-            if((int)(Math.random()*100)<map.getConfig().firePercentage()){
-                map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
+        if (map.getConfig().variantOn()) {
+            if ((int) (Math.random() * 100) < map.getConfig().firePercentage()) {
+                map.registerElement(new Fire(position, map.getConfig().burningTime()), position);
                 this.lightOnFire(map.getConfig().burningTime());
                 return;
             }
@@ -193,7 +208,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
                 childGenes.set(i, weakerGenes.get(i));
             }
         } else {
-            for (int i = config.genomeLength() - 1; i >= config.genomeLength() * (1-proportion); i--) {
+            for (int i = config.genomeLength() - 1; i >= config.genomeLength() * (1 - proportion); i--) {
                 childGenes.set(i, weakerGenes.get(i));
             }
         }
@@ -203,9 +218,9 @@ public class Animal implements WorldElement, Comparable<Animal> {
                 childGenes,
                 config.minimalMutationNumber() + (int) (Math.random() * (config.maximalMutationNumber() - config.minimalMutationNumber())));
 
-        Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion()*2, this, weaker);
+        Animal child = new Animal(this.position, childGenome, config.matingEnergyDepletion() * 2, this, weaker);
 
-        map.registerElement(child,this.position);
+        map.registerElement(child, this.position);
         map.notifyChildAncestors();
         return child;
 
@@ -223,8 +238,12 @@ public class Animal implements WorldElement, Comparable<Animal> {
 
     public HashSet<Animal> getParents() {
         HashSet<Animal> result = new HashSet<>();
-        if (parent1 != null) {result.add(parent1);}
-        if (parent2 != null) {result.add(parent2);}
+        if (parent1 != null) {
+            result.add(parent1);
+        }
+        if (parent2 != null) {
+            result.add(parent2);
+        }
         return result;
     }
 

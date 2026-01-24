@@ -14,7 +14,9 @@ public class DataObserver {
         }
     }
 
-    public ArrayList<Animal> getAllAnimalsByTime() {return animalsByTime;}
+    public ArrayList<Animal> getAllAnimalsByTime() {
+        return animalsByTime;
+    }
 
 
 }
