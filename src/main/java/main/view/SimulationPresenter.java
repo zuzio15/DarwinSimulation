@@ -318,8 +318,8 @@ public class SimulationPresenter implements SimulationListener {
 
     @FXML
     private  void onChangeLightMode(){
-        darkMode=!darkMode;
-        if(darkMode){
+        colorConfig.setDarkMode(!colorConfig.getDarkMode());
+        if(colorConfig.getDarkMode()){
             borderPane.getScene().getStylesheets().clear();
             borderPane.getScene().getStylesheets().add("DarkMode.css");
         }
@@ -327,6 +327,7 @@ public class SimulationPresenter implements SimulationListener {
             borderPane.getScene().getStylesheets().clear();
             borderPane.getScene().getStylesheets().add("LightMode.css");
         }
+        colorConfig.saveToFile();
     }
 
     /*

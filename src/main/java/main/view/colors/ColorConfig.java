@@ -6,12 +6,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.HashMap;
-import java.util.stream.Collectors;
 
 public class ColorConfig {
 
     private final HashMap<ColorKey, String> colors = new HashMap<>();
-
+    private boolean darkMode;
     public ColorConfig() {
         colors.put(ColorKey.DOMINANT_GENOME, "#ff9c9c");
         colors.put(ColorKey.SELECTION,      "#98deff");
@@ -20,6 +19,7 @@ public class ColorConfig {
         colors.put(ColorKey.JUNGLE_SQUARE,  "#c5ffbe");
         colors.put(ColorKey.BACKGROUND,     "#f5f5ff");
         colors.put(ColorKey.GRID_LINES,     "#363636");
+        darkMode =false;
     }
 
     public String getHex(ColorKey key) {
@@ -34,6 +34,14 @@ public class ColorConfig {
         colors.put(key, toHex(color));
     }
 
+    public void setDarkMode(boolean darkMode) {
+        this.darkMode = darkMode;
+    }
+
+    public boolean getDarkMode(){
+        return darkMode;
+    }
+
     private String toHex(Color c) {
         return String.format("#%02x%02x%02x",
                 (int)(c.getRed()   * 255),
@@ -44,6 +52,7 @@ public class ColorConfig {
 
     public void saveToFile() {
         try (FileWriter writer = new FileWriter("colorConfig.txt", false)) {
+            writer.write("darkMode="+darkMode+ System.lineSeparator());
             for (var entry : colors.entrySet()) {
                 writer.write(
                         entry.getKey() + "=" + entry.getValue() + System.lineSeparator()
@@ -61,9 +70,19 @@ public class ColorConfig {
             if (!Files.exists(path)) return;
 
             var lines = Files.readAllLines(path);
+
             for (String line : lines) {
                 line = line.trim();
+                if (line.startsWith("darkMode=")) {
+                    String[] parts = line.split("=", 2);
+                    if (parts.length == 2) {
+                        this.darkMode = Boolean.parseBoolean(parts[1].trim());
+                    }
+                    continue;
+                }
                 if (line.isEmpty() || !line.contains("=")) continue;
+
+
 
                 String[] parts = line.split("=", 2);
                 try {
