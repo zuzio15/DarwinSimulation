@@ -198,23 +198,28 @@ public class SimulationPresenter implements SimulationListener {
                             cellSize,
                             cellSize
                     );
-                    graphics.drawImage(
-                            sprites.pick(SpriteKey.HEALTH_BAR_EMPTY),
-                            startingX + cellSize * 0.1 + cellSize * x,
-                            drawY + cellSize * 0.8,
-                            cellSize * 0.8,
-                            cellSize * 0.9 * 10 / 64
-                    );
-                    double fill = Math.min(1.0, animal.getEnergy() / (double)(animal.getStartingEnergy() * 2));
-                    graphics.drawImage(
-                            sprites.pick(SpriteKey.HEALTH_BAR),
-                            0, 0,                                 // source X = 0 (lewa strona)
-                            Math.max(1, 1280 * fill), 200,        // source width = ile energii
-                            startingX + cellSize * (x + 0.1),    // rysuj od lewej strony komórki
-                            drawY + cellSize * 0.8,
-                            cellSize * 0.8 * fill,                // szerokość paska na mapie
-                            cellSize * 0.9 * 200 / 1280           // wysokość paska na mapie
-                    );
+                    if (cellSize > 18){
+                        graphics.drawImage(
+                                sprites.pick(SpriteKey.HEALTH_BAR_EMPTY),
+                                startingX + cellSize * 0.1 + cellSize * x,
+                                drawY + cellSize * 0.8,
+                                cellSize * 0.8,
+                                cellSize * 0.9 * 10 / 64
+                        );
+                        double fill = Math.min(1.0, animal.getEnergy() / (double) (animal.getStartingEnergy() * 2));
+                        graphics.drawImage(
+                                sprites.pick(SpriteKey.HEALTH_BAR),
+                                0, 0,                                 // source X = 0 (lewa strona)
+                                Math.max(1, 1280 * fill), 200,        // source width = ile energii
+                                startingX + cellSize * (x + 0.1),    // rysuj od lewej strony komórki
+                                drawY + cellSize * 0.8,
+                                cellSize * 0.8 * fill,                // szerokość paska na mapie
+                                cellSize * 0.9 * 200 / 1280           // wysokość paska na mapie
+                        );
+                    } else {
+                        graphics.setFill(animal.getEnergy() > animal.getStartingEnergy() * 0.6 ? Color.LIME : Color.RED);
+                        graphics.fillRect(startingX + cellSize * 0.1 + cellSize * x, drawY + cellSize * 0.7, cellSize * 0.8, cellSize * 0.2);
+                    }
 
 
                 } else if (map.getGrassAt(mapPos) != null) {
