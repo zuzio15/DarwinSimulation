@@ -232,12 +232,14 @@ public class Simulation implements Runnable {
      * Computes and stores a statistical snapshot for the current simulation day.
      */
     private void createStatsSnapshot() {
-        int energy = 0; // average energy
+        double energy = 0; // average energy
         for (Animal a : animals) {
             energy += a.getEnergy();
         }
-        energy = (!animals.isEmpty() ? energy / animals.size() : 0); // counts empty spaces
-        int emptyspaces = 0;
+        energy = (!animals.isEmpty() ? energy / animals.size() : 0);
+        energy = (double) Math.round(energy * 100) / 100;
+
+        int emptyspaces = 0; // counts empty spaces
         for (int i = 0; i < config.mapHeight(); i++) {
             for (int j = 0; j < config.mapWidth(); j++) {
                 Vector2d position = new Vector2d(j, i);
@@ -272,7 +274,8 @@ public class Simulation implements Runnable {
         avgChildren = (!animals.isEmpty() ? avgChildren / animals.size() : 0);
         avgChildren = (double) Math.round(avgChildren * 100) / 100;
 
-        int avgLifetime = deadAnimals > 0 ? deadDaysLived / deadAnimals : 0;
+        double avgLifetime = deadAnimals > 0 ? (double) deadDaysLived / deadAnimals : 0;
+        avgLifetime = (double) Math.round(avgLifetime * 100) / 100;
 
 
 

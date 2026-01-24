@@ -67,7 +67,9 @@ public class ConfigPresenter {
     private Label errorInfo;
 
     private ArrayList<TextField> allInputs;
-
+    /**
+     * Sets text prompts to default values
+     */
     @FXML
     public void initialize() {
         widthInput.setPromptText(String.valueOf(ConfigLimits.WIDTH_DEFAULT));
@@ -156,7 +158,9 @@ public class ConfigPresenter {
             return null;
         }
     }
-
+    /**
+     * Checks inputs validation
+     */
     boolean run_validation(Config config) {
         ConfigValidator validator = new ConfigValidator(config);
         validator.validate();
@@ -198,7 +202,9 @@ public class ConfigPresenter {
         }
         return true;
     }
-
+    /**
+     * Starts simulation if there are no errors
+     */
     public void onRunButtonClicked() {
         Config config = prepareConfig();
         if (config == null) {
@@ -242,7 +248,9 @@ public class ConfigPresenter {
             runButton.setDisable(false);
         }
     }
-
+    /**
+     * Lets user input variant values if variant is selected
+     */
     public void onCheckBoxClicked() {
         variantOnValue = fireVariantSwitch.isSelected();
         burningDamageInput.setDisable(!variantOnValue);
@@ -285,7 +293,9 @@ public class ConfigPresenter {
             burningDamageInput.setDisable(true);
         }
     }
-
+    /**
+     * Loads presets
+     */
     public void onLoadButtonClicked() {
         Config config = prepareConfig();
         if (config == null) {
@@ -330,7 +340,9 @@ public class ConfigPresenter {
         errorInfo.setText("Konfiguracja została wczytana!");
 
     }
-
+    /**
+     * Saves presets
+     */
     public void onSaveButtonClicked() {
         Config config = prepareConfig();
         if (config == null) {
