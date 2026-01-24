@@ -280,6 +280,9 @@ public class ConfigPresenter {
             burningDamageInput.clear();
             burningTimeInput.clear();
             firePercentageInput.clear();
+            firePercentageInput.setDisable(true);
+            burningTimeInput.setDisable(true);
+            burningDamageInput.setDisable(true);
         }
     }
 
