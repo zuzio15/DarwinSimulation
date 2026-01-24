@@ -1,17 +1,14 @@
 package main.view;
 
 import javafx.scene.chart.XYChart;
-import javafx.scene.paint.Color;
 import main.model.Simulation;
-import main.view.colors.ColorConfig;
-import main.view.colors.ColorKey;
 
 public class GraphManager {
 
-    private XYChart.Series<Number,Number> series;
+    private final XYChart.Series<Number,Number> series;
     public GraphManager(int startDay, int endDay, Simulation simulation,String type){
        this.series = new XYChart.Series<>();
-        for(int i=startDay; i<endDay;i++){
+        for(int i=startDay-1; i<endDay-1;i++){
             if(simulation.getStatsSnapshot().get(i)!=null){
                 Number value=0;
                 switch (type){
@@ -39,7 +36,7 @@ public class GraphManager {
                 }
 
 
-                series.getData().add(new XYChart.Data<Number,Number>(i, value));
+                series.getData().add(new XYChart.Data<>(i, value));
 
 
             }

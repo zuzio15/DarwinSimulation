@@ -301,24 +301,30 @@ public class SimulationPresenter implements SimulationListener {
         NumberAxis xAxis = (NumberAxis) statFollowingChart.getXAxis();
         yAxis.setForceZeroInRange(false);
         xAxis.setForceZeroInRange(false);
-        GraphManager manager = new GraphManager((map.getDay()-map.getConfig().graphDays()-1>0 ? map.getDay()-map.getConfig().graphDays()-1 :1),map.getDay()-1,simulation,type);
+
+        int startDay = Math.max(map.getDay() - map.getConfig().graphDays(), 1);
+        int endDay = map.getDay();
+
+        GraphManager manager = new GraphManager((Math.max(map.getDay() - map.getConfig().graphDays(), 1)),map.getDay(),simulation,type);
         statFollowingChart.getData().clear();
 
+        xAxis.setAutoRanging(false);
+        xAxis.setLowerBound(startDay);
+        xAxis.setUpperBound(endDay);
+        xAxis.setTickUnit(1);
+
         String hex =colorConfig.getHex(ColorKey.GRAPH_LINE);
+        statFollowingChart.setCreateSymbols(false);
+
 
         if (hex != null && !hex.isEmpty()) {
             Platform.runLater(() -> {
                 for (Node node : statFollowingChart.lookupAll(".chart-series-line")) {
                     node.setStyle("-fx-stroke: " + hex + ";");
                 }
-                for (Node node : statFollowingChart.lookupAll(".chart-line-symbol")) {   //może usunąć node'y wogóle
-                    node.setStyle("-fx-background-color: " + hex + ", white;");
-                }
             });
         }
         statFollowingChart.getData().add(manager.getSeries());
-
-        //IO.println("narysowalem graf:" + type);
     }
 
     @FXML
