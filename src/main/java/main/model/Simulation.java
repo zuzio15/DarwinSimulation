@@ -73,6 +73,9 @@ public class Simulation implements Runnable {
         while (ongoingSim) {
             if (!paused) {
                 damageAndBodyClean();
+                if (animals.isEmpty()) {
+                    kill();
+                }
                 turnAndMoveAnimals();
                 eatGrass();
                 mating();
@@ -225,8 +228,6 @@ public class Simulation implements Runnable {
                     top1.add(entry.getKey());
                 }
             }
-        } else {
-            top1.add(new Genome(1, new ArrayList<>(0), 0));
         }
         double avgchildren = 0;
         for (Animal a : animals) {
