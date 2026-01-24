@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.stream.Collectors;
 
+/**
+ * Contains all elements that are registered in one square of the map
+ */
 public class Square {
     HashSet<Animal> animals;
     Grass grass;
@@ -70,7 +73,9 @@ public class Square {
     public Fire getFire() {
         return fire;
     }
-
+    /**
+     * Sorts animals in the square according to their power
+     */
     public ArrayList<Animal> getAnimalsOrderedByPower() {
         ArrayList<Animal> result = animals.stream()
                 .sorted()

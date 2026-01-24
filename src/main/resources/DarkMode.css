@@ -37,3 +37,32 @@ Button{
 .color-picker{
 -fx-background-color: #48494a;
 }
+
+.chart {
+    -fx-background-color: #2b2a2a;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: #c9c9c9;
+    -fx-opacity: 0.5;
+}
+.chart-horizontal-grid-lines {
+    -fx-stroke: #c9c9c9;
+    -fx-opacity: 0.5;
+}
+
+.chart-plot-background {
+    -fx-background-color: #4d4c4c;
+}
+
+.chart-legend-label{
+ -fx-text-fill: #edebf5;
+}
+
+.axis {
+    -fx-stroke: #cccccc;
+}
+
+.axis {
+    -fx-tick-label-fill: white;
+}

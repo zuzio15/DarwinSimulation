@@ -28,7 +28,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.startingEnergy = energy;
     }
 
-    public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) {
+    public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) { //For testing purposes
         this.orientation = MapDirection.N;
         this.position = position;
         this.genome = genome;
@@ -88,6 +88,9 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.fireTicks = burningTime;
     }
 
+    /**
+     * Counts down remaining time on fire
+     */
     public void fireTick(int damage) {
         if (this.fireTicks > 0) {
             this.fireTicks--;
@@ -138,7 +141,9 @@ public class Animal implements WorldElement, Comparable<Animal> {
             case SW -> "SW";
         };
     }
-
+    /**
+     * Moves animal on map, bounces from north and southern border, passes through east and west to the other side
+     */
     public void move(WorldMap map) {
         unregister(map);
         int temp = genome.getGene() + this.orientation.toNumber();
@@ -176,7 +181,9 @@ public class Animal implements WorldElement, Comparable<Animal> {
         }
         return Integer.compare(this.children, o.children);
     }
-
+    /**
+     * Animal eats grass if possible. There is a chance of starting a fire if the fire variant is on.
+     */
     public void eat(WorldMap map) {
         if (map.getGrassAt(position) == null) {
             return;
@@ -192,7 +199,9 @@ public class Animal implements WorldElement, Comparable<Animal> {
         energy += map.getConfig().consumptionEnergy();
         plantsEaten++;
     }
-
+    /**
+     * Mates 2 animals, handles gene mutations and creates a child.
+     */
     public Animal mate(Animal weaker, WorldMap map) {
 
         Config config = map.getConfig();

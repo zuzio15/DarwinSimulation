@@ -11,7 +11,9 @@ public class GrassSpawner {
         this.map = map;
         this.number = number;
     }
-
+    /**
+     *  Spawns grass on map according to the rule: 80% of grass is supposed to spawn in jungle and 20 % in steps
+     */
     public void createGrass() {
         for (int i = 0; i < number; i++) { //randomize how much grass will spawn in each biome
             if (Math.random() < 0.8 && !map.getVacantJungleSpaces().isEmpty()) { //spawn grass in jungle
