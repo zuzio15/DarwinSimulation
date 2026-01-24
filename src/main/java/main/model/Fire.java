@@ -23,10 +23,7 @@ public class Fire implements WorldElement{
         this.lifetime-=1;
     }
 
-    public Fire copy(){
-        return new Fire(this.position, this.lifetime);
-    }
-
+   
     @Override
     public void register(WorldMap map) {
         map.registerElement(this, position);

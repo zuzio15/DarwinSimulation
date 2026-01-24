@@ -1,7 +1,6 @@
 package main.model;
 
 import main.Config;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 
@@ -47,11 +46,6 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.parent2 = parent2;
     }
 
-    public Animal copy(){
-        Animal copied= new Animal(this.position,this.genome,this.energy,this.children,this.daysLived);
-        copied.orientation=this.orientation;
-        return  copied;
-    }
 
     public boolean isDead() {return dayOfDeath != null;}
 
@@ -140,10 +134,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
         int temp = genome.getGene() + this.orientation.toNumber();
         temp = temp % 8;
         this.orientation = MapDirection.fromNumber(temp);
-        //O.println("ide z " + this.position + "w kierunku  "  + this.orientation );
 
         Vector2d newPosition = this.position.add(this.orientation.getVector());
-        //IO.println("przewidywana pozycja: " + newPosition);
 
         if (!map.getBoundary().isWithinVerticalBounds(newPosition)) { // granice góra/dół
             newPosition = this.position.add(this.orientation.getVector().opposite());
@@ -154,7 +146,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         newPosition = new Vector2d((newPosition.getX() + boundaryX+1) % (boundaryX+1), newPosition.getY()); //wiem jak to wyglada ale to działa nie zmieniaj bez potrzeby!!!!!
 
         this.position = newPosition;
-        //IO.println("koncowa pozycja" + newPosition);
+
         this.daysLived+=1;
         register(map);
 
@@ -179,7 +171,6 @@ public class Animal implements WorldElement, Comparable<Animal> {
         if(map.getConfig().variantOn()){
             if((int)(Math.random()*100)<map.getConfig().firePercentage()){
                 map.registerElement(new Fire(position,map.getConfig().burningTime()),position);
-                //IO.println("Zaprószyłem ogień na" + position);
                 this.lightOnFire(map.getConfig().burningTime());
                 return;
             }

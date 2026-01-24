@@ -26,7 +26,6 @@ public class AnimalSpawner {
     private Animal createAnimal(){
         Boundary bound = map.getBoundary();
         Vector2d position= new Vector2d((int)(Math.random()*(bound.upperRight().getX()+1)),(int)(Math.random()*(bound.upperRight().getY()+1)));
-        //MapDirection direction = MapDirection.fromNumber((int)(Math.random()*8));
         return new Animal(position, map.getConfig().genomeLength(), map.getConfig().startEnergy());
     }
 

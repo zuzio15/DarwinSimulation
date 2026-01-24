@@ -10,7 +10,6 @@ public class Simulation implements Runnable {
     private final WorldMap map;
     private final List<Animal> animals ;
     private final Config config;
-    private final HashMap<Integer,SimulationSnapshot> snapshots = new HashMap<>();
     private final ArrayList<StatsSnapshot> statsSnapshot = new ArrayList<>();
     private DataLog dataLog;
 
@@ -157,10 +156,8 @@ public class Simulation implements Runnable {
         HashSet<Vector2d> fireSpacesCopy = new HashSet<>(map.getFireSpaces());  //kopiuje zeby nie bylo concurent modification exception - może tu istnieje optymalniejsze rozwiazanie - problem na pozniej
         for(Vector2d f: fireSpacesCopy){
             for (Vector2d pos :f.adjacentSpaces(map)){ //rozprzestrzenianie sie ognia
-                //IO.println("miesce obok: " + pos);
                 if( map.getGrassAt(pos)!=null){
                     map.registerElement(new Fire(pos, config.burningTime()),pos);
-                    //IO.println("dodaje ogien" + pos );
                     for (Animal a: map.getAnimalsAt(pos)) {
                         a.lightOnFire(map.getConfig().burningTime());
                     }
@@ -182,9 +179,6 @@ public class Simulation implements Runnable {
         return animals;
     }
 
-    //public HashMap<Integer, SimulationSnapshot> getSnapshots() {
-    //    return snapshots;
-    //}
 
     public ArrayList<StatsSnapshot> getStatsSnapshot() {
         return statsSnapshot;
@@ -233,21 +227,4 @@ public class Simulation implements Runnable {
 
         statsSnapshot.add(new StatsSnapshot(map.getDay(),animals.size() ,map.getGrassPlaces().size(),emptyspaces,top1,energy,(int)(deadAnimals>0?deadDaysLived/deadAnimals:0) ,avgchildren));
     }
-//    private void createSimulationSnapshot(){
-//        List<Animal> animalCopies=new ArrayList<>();
-//        for(Animal a:animals){
-//            animalCopies.add(a.copy());
-//        }
-//
-//        HashMap<Vector2d,Animal> strongestAnimals = new HashMap<>();
-//        for(Vector2d pos:map.getAnimalSpaces()){
-//            strongestAnimals.put(pos, map.getStrongestAnimals(pos).getFirst());
-//        }
-//
-//        List<Vector2d> fireCopies = new ArrayList<>(List.copyOf(map.getFireSpaces()));
-//
-//        List <Vector2d> grassesCopy = new ArrayList<>(List.copyOf(map.getGrassPlaces()));
-//
-//        snapshots.put(map.getDay(),new SimulationSnapshot(map.getDay(), animalCopies,strongestAnimals, grassesCopy , fireCopies));
-//    }
 }
