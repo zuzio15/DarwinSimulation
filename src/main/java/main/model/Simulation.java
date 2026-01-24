@@ -3,6 +3,7 @@ package main.model;
 import main.Config;
 import main.view.SimulationListener;
 
+import java.io.IOException;
 import java.util.*;
 
 public class Simulation implements Runnable {
@@ -10,7 +11,9 @@ public class Simulation implements Runnable {
     private final List<Animal> animals ;
     private final Config config;
     private final HashMap<Integer,SimulationSnapshot> snapshots = new HashMap<>();
-    private final HashMap<Integer,StatsSnapshot> statsSnapshot = new HashMap<>();
+    private final ArrayList<StatsSnapshot> statsSnapshot = new ArrayList<>();
+    private DataLog dataLog;
+
     private int deadAnimals=0;
     private int deadDaysLived=0;
 
@@ -28,7 +31,13 @@ public class Simulation implements Runnable {
         AnimalSpawner aSpawner= new AnimalSpawner(map, config.startAnimalNumber());
         animals =aSpawner.spawnAnimals();
 
+        try {
+            dataLog = new DataLog();
+        } catch (IOException e) {
+            IO.println("[WARNING] Failed to setup data logger for simulation!");
+        }
     }
+
 
     public boolean isPaused() {
         return paused;
@@ -70,9 +79,13 @@ public class Simulation implements Runnable {
                 spawnGrass();
                 map.nextDay();
 
-                createSimulationSnapshot();
                 createStatsSnapshot();
                 notifyListeners();
+
+                if (dataLog != null) {
+                    StatsSnapshot last = statsSnapshot.getLast();
+                    dataLog.update(map.getDay(), last.animalNumber(), last.plantsNumber(), last.emptySpaces(), last.averageEnergy(), last.averageChildren(), last.averageDaysLived());
+                }
 
                 try {
                     Thread.sleep(config.simTickLength());
@@ -82,6 +95,7 @@ public class Simulation implements Runnable {
             }
         }
         notifyOnConclusion();
+        if (dataLog != null) {dataLog.close();}
     }
 
     private void notifyOnConclusion() {
@@ -168,35 +182,19 @@ public class Simulation implements Runnable {
         return animals;
     }
 
-    public HashMap<Integer, SimulationSnapshot> getSnapshots() {
-        return snapshots;
-    }
+    //public HashMap<Integer, SimulationSnapshot> getSnapshots() {
+    //    return snapshots;
+    //}
 
-    public HashMap<Integer, StatsSnapshot> getStatsSnapshot() {
+    public ArrayList<StatsSnapshot> getStatsSnapshot() {
         return statsSnapshot;
     }
 
-    private void createSimulationSnapshot(){
-        List<Animal> animalCopies=new ArrayList<>();
-        for(Animal a:animals){
-            animalCopies.add(a.copy());
-        }
-
-        HashMap<Vector2d,Animal> strongestAnimals = new HashMap<>();
-        for(Vector2d pos:map.getAnimalSpaces()){
-            strongestAnimals.put(pos, map.getStrongestAnimals(pos).getFirst());
-        }
-
-        List<Vector2d> fireCopies = new ArrayList<>(List.copyOf(map.getFireSpaces()));
-
-        List <Vector2d> grassesCopy = new ArrayList<>(List.copyOf(map.getGrassPlaces()));
-
-        snapshots.put(map.getDay(),new SimulationSnapshot(map.getDay(), animalCopies,strongestAnimals, grassesCopy , fireCopies));
-    }
 
 
     private void createStatsSnapshot(){
-        int energy=0; for(Animal a :animals){energy+=a.getEnergy();} energy=(animals.size()>0 ? energy/animals.size() : 0 );
+        int energy = 0; for (Animal a :animals) {energy += a.getEnergy();}
+        energy= (animals.size() > 0 ? energy / animals.size() : 0);
         int emptyspaces=0;
         for(int i=0;i< config.mapHeight();i++){
             for(int j=0;j<config.mapWidth();j++){
@@ -226,6 +224,23 @@ public class Simulation implements Runnable {
         int avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
 
 
-        statsSnapshot.put(map.getDay(),new StatsSnapshot(map.getDay(),animals.size() ,map.getGrassPlaces().size(),emptyspaces,top1,energy,(int)(deadAnimals>0?deadDaysLived/deadAnimals:0) ,avgchildren));
+        statsSnapshot.add(new StatsSnapshot(map.getDay(),animals.size() ,map.getGrassPlaces().size(),emptyspaces,top1,energy,(int)(deadAnimals>0?deadDaysLived/deadAnimals:0) ,avgchildren));
     }
+//    private void createSimulationSnapshot(){
+//        List<Animal> animalCopies=new ArrayList<>();
+//        for(Animal a:animals){
+//            animalCopies.add(a.copy());
+//        }
+//
+//        HashMap<Vector2d,Animal> strongestAnimals = new HashMap<>();
+//        for(Vector2d pos:map.getAnimalSpaces()){
+//            strongestAnimals.put(pos, map.getStrongestAnimals(pos).getFirst());
+//        }
+//
+//        List<Vector2d> fireCopies = new ArrayList<>(List.copyOf(map.getFireSpaces()));
+//
+//        List <Vector2d> grassesCopy = new ArrayList<>(List.copyOf(map.getGrassPlaces()));
+//
+//        snapshots.put(map.getDay(),new SimulationSnapshot(map.getDay(), animalCopies,strongestAnimals, grassesCopy , fireCopies));
+//    }
 }
