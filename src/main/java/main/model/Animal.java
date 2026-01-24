@@ -17,6 +17,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private int fireTicks = 0;
     private int plantsEaten = 0;
     private int dayOfDeath = 0;
+    private final int startingEnergy;
     private Animal parent1;
     private Animal parent2;
 
@@ -24,6 +25,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.position = position;
         this.genome = new Genome(n); //ewentualnie przerzucic do Genome
         this.energy = energy;
+        this.startingEnergy = energy;
     }
 
     public Animal(Vector2d position, Genome genome, int energy, int children, int daysLived) { // ONLY FOR TESTING PURPOSES
@@ -31,6 +33,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.position = position;
         this.genome = genome;
         this.energy = energy;
+        this.startingEnergy = energy;
         this.children = children;
         this.daysLived = daysLived;
     }
@@ -39,6 +42,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
         this.position = position;
         this.genome = genome;
         this.energy = energy;
+        this.startingEnergy = energy;
         this.parent1 = parent1;
         this.parent2 = parent2;
     }
@@ -52,6 +56,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
     public void callDayOfDeath(int day) {
         this.dayOfDeath = day;
     }
+
+    public int getStartingEnergy() {return this.startingEnergy;}
 
     public Vector2d getPosition() {
         return position;

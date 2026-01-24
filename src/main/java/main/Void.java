@@ -1,25 +1,20 @@
 package main;
 
-import main.model.Simulation;
-import main.model.WorldMap;
+import main.view.sprites.SpriteKit;
 
 public class Void {
     static void main(String[] args) {
 
-        IO.println("Hello World");
-        Config config =new Config();
-        WorldMap map=new WorldMap(config);
-        Simulation simulation=new Simulation(map);
-        //testowe odpalenie symulacji
-        for(int i=0; i<20;i++){
-            simulation.run();
-            IO.println(map.toString());
-            IO.println("dzien: "+ i);
+//        IO.println("Hello World");
+//        Config config =new Config();
+//        WorldMap map=new WorldMap(config);
+//        Simulation simulation=new Simulation(map);
+//        //testowe odpalenie symulacji
+//        for(int i=0; i<20;i++){
+//            simulation.run();
+//            IO.println(map.toString());
+//            IO.println("dzien: "+ i);
 
 
         }
     }
-
-
-
-}

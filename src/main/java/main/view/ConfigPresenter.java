@@ -216,7 +216,7 @@ public class ConfigPresenter {
         }
         catch (IOException e){
             errorInfo.setStyle("-fx-text-fill: red;");
-            errorInfo.setText("Błąd uruchamiania symulacji...");
+            errorInfo.setText("Błąd: " + e);
             runButton.setDisable(false);
         }
     }
