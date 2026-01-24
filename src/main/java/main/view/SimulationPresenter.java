@@ -21,6 +21,7 @@ import main.view.charts.ChartManager;
 import main.view.charts.ChartType;
 import main.view.colors.ColorManager;
 import main.view.colors.ColorKey;
+import main.view.map.MapRenderer;
 import main.view.sprites.SpriteKit;
 
 import java.awt.*;
@@ -50,9 +51,6 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Button lightMode;
 
     @FXML public Canvas mapGrid;
-    @FXML public Tab ogolne;
-    @FXML public Tab sledzenie;
-    @FXML public Tab opcje;
     @FXML public ColorPicker colorPickerGrid;
     @FXML public ColorPicker colorPickerDominatingGenome;
     @FXML public ColorPicker colorPickerFollowedAnimal;
