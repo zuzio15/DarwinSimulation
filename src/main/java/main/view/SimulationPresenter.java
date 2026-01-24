@@ -5,14 +5,12 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
-import javafx.scene.effect.BlendMode;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
@@ -21,7 +19,6 @@ import main.Config;
 import main.model.*;
 import main.view.colors.ColorConfig;
 import main.view.colors.ColorKey;
-import main.view.sprites.SpriteKey;
 import main.view.sprites.SpriteKit;
 
 import static main.view.colors.ColorKey.GRAPH_LINE;
@@ -71,17 +68,18 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Button buttonAbandonTrackedAnimal;
 
     @FXML private void initialize() {
-        colorConfig = new ColorConfig();
-        colorConfig.loadFromFile();
-        setColorPickers();
         mapGrid.widthProperty().bind(canvasVBox.widthProperty());
         mapGrid.heightProperty().bind(
                 canvasVBox.heightProperty().subtract(vboxAboveCanvas.heightProperty())
         );
-        mapGrid.widthProperty().addListener((_, _, _) -> drawMap(map));
-        mapGrid.heightProperty().addListener((o, ov, nv) -> drawMap(map));
-        mapGrid.setOnMouseClicked(event -> selectTrackedAnimal(event));
+        colorConfig = new ColorConfig();
+        colorConfig.loadFromFile();
+        setColorPickers();
         sprites = new SpriteKit();
+        mapRenderer = new MapRenderer(sprites, colorConfig);
+        mapGrid.widthProperty().addListener((_, _, _) -> mapRenderer.drawMap(mapGrid, map, followedAnimal));
+        mapGrid.heightProperty().addListener((o, ov, nv) -> mapRenderer.drawMap(mapGrid, map, followedAnimal));
+        mapGrid.setOnMouseClicked(this::selectTrackedAnimal);
     }
 
 
@@ -97,6 +95,7 @@ public class SimulationPresenter implements SimulationListener {
     private boolean followAnimal=false;
     private SpriteKit sprites;
     String graphType;
+    private MapRenderer mapRenderer;
 
     boolean darkMode = false;
     int BORDER_OFFSET=1;
@@ -129,7 +128,7 @@ public class SimulationPresenter implements SimulationListener {
     @Override
     public void notifyListener() {
         Platform.runLater(() -> {
-            drawMap(this.map);
+            mapRenderer.drawMap(mapGrid, map, followedAnimal);
             updateFollowedAnimal();
             updateInfo(simulation.getStatsSnapshot().getLast());
             if(drawingGraph){drawGraph(graphType);}
@@ -152,123 +151,6 @@ public class SimulationPresenter implements SimulationListener {
             pause.setText("▶");
         }
     }
-
-    @FXML
-    private void drawMap(WorldMap map) {
-        if (map == null) {return;}
-
-        int mapWidth = map.getConfig().mapWidth();
-        int mapHeight = map.getConfig().mapHeight();
-
-        double canvasWidth = mapGrid.getWidth();
-        double canvasHeight = mapGrid.getHeight();
-
-        double cellSize = Math.min(canvasWidth / mapWidth, canvasHeight / mapHeight);
-        double mapPixelWidth = cellSize * mapWidth;
-        double mapPixelHeight = cellSize * mapHeight;
-
-        double startingX = (canvasWidth - mapPixelWidth) / 2;
-        double startingY = (canvasHeight - mapPixelHeight) / 2;
-
-        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
-        graphics.clearRect(0, 0, canvasWidth, canvasHeight);
-
-        // --- STEPY ---
-        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.STEPS_SQUARE)));
-        graphics.fillRect(startingX, startingY, mapPixelWidth, mapPixelHeight);
-
-        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.JUNGLE_SQUARE)));
-        graphics.fillRect(
-                startingX,
-                startingY + (mapHeight - 1 - map.getJungle().upperRight().getY()) * cellSize,
-                mapPixelWidth,
-                (map.getJungle().upperRight().getY() - map.getJungle().lowerLeft().getY() + 1) * cellSize
-        );
-
-        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.GRID_LINES)));
-        for (double x = 0; x <= mapPixelWidth + 1; x += cellSize) {
-            graphics.fillRect(startingX + x, startingY, 1, mapPixelHeight);
-        }
-        for (double y = 0; y <= mapPixelHeight + 1; y += cellSize) {
-            graphics.fillRect(startingX, startingY + y, mapPixelWidth, 1);
-        }
-
-        if (followedAnimal != null && !followedAnimal.isDead()) {
-            int x = followedAnimal.getPosition().getX();
-            int y = followedAnimal.getPosition().getY();
-            double drawY = startingY + (mapHeight - 1 - y) * cellSize;
-            graphics.setGlobalBlendMode(BlendMode.SRC_ATOP);
-            graphics.setFill(colorConfig.getColor(ColorKey.SELECTION));
-            graphics.drawImage(
-                    sprites.pick(SpriteKey.SELECTED_OUTLINE),
-                    startingX + cellSize * x,
-                    drawY,
-                    cellSize,
-                    cellSize
-            );
-            graphics.setGlobalBlendMode(BlendMode.SRC_OVER);
-        }
-
-        for (int x = 0; x < mapWidth; x++) {
-            for (int y = 0; y < mapHeight; y++) {
-                double drawY = startingY + (mapHeight - 1 - y) * cellSize;
-
-                Vector2d mapPos = new Vector2d(x, y);
-
-                if (map.getAnimalSpaces().contains(mapPos)) {
-                    Animal animal = map.getStrongestAnimals(mapPos).getFirst();
-                    graphics.drawImage(
-                            sprites.pick(SpriteKey.ANIMAL),
-                            startingX + cellSize * x,
-                            drawY,
-                            cellSize,
-                            cellSize
-                    );
-                    if (cellSize > 18){
-                        graphics.drawImage(
-                                sprites.pick(SpriteKey.HEALTH_BAR_EMPTY),
-                                startingX + cellSize * 0.1 + cellSize * x,
-                                drawY + cellSize * 0.8,
-                                cellSize * 0.8,
-                                cellSize * 0.9 * 10 / 64
-                        );
-                        double fill = Math.min(1.0, animal.getEnergy() / (double) (animal.getStartingEnergy() * 2));
-                        graphics.drawImage(
-                                sprites.pick(SpriteKey.HEALTH_BAR),
-                                0, 0,                                 // source X = 0 (lewa strona)
-                                Math.max(1, 1280 * fill), 200,        // source width = ile energii
-                                startingX + cellSize * (x + 0.1),    // rysuj od lewej strony komórki
-                                drawY + cellSize * 0.8,
-                                cellSize * 0.8 * fill,                // szerokość paska na mapie
-                                cellSize * 0.9 * 200 / 1280           // wysokość paska na mapie
-                        );
-                    } else {
-                        graphics.setFill(animal.getEnergy() > animal.getStartingEnergy() * 0.6 ? Color.LIME : Color.RED);
-                        graphics.fillRect(startingX + cellSize * 0.1 + cellSize * x, drawY + cellSize * 0.7, cellSize * 0.8, cellSize * 0.2);
-                    }
-
-
-                } else if (map.getGrassAt(mapPos) != null) {
-                    graphics.drawImage(
-                            sprites.pick(SpriteKey.GRASS),
-                            startingX + cellSize * (x + 0.05),
-                            drawY + 0.05,
-                            cellSize * 0.9,
-                            cellSize * 0.9
-                    );
-                } else if (map.getFireAt(mapPos) != null) {
-                    graphics.drawImage(
-                            sprites.pick(SpriteKey.FIRE),
-                            startingX + cellSize * (x + 0.05),
-                            drawY - cellSize * 0.05,
-                            cellSize * 0.9,
-                            cellSize * 0.9
-                    );
-                }
-            }
-        }
-    }
-
 
     @FXML
     private void updateInfo(StatsSnapshot statsSnapshot){
@@ -383,8 +265,10 @@ public class SimulationPresenter implements SimulationListener {
         } else {
             followedAnimal = map.getStrongestAnimals(mapPos).getFirst();
             followAnimal = true;
-            drawMap(map);
-            updateFollowedAnimal();
+            Platform.runLater(() -> {
+                mapRenderer.drawMap(mapGrid, map, followedAnimal);
+                updateFollowedAnimal();
+            });
         }
     }
 
@@ -415,8 +299,10 @@ public class SimulationPresenter implements SimulationListener {
     public void abandonFollowedAnimal(ActionEvent actionEvent) {
         followedAnimal = null;
         followAnimal = false;
-        updateFollowedAnimal();
-        drawMap(map);
+        Platform.runLater(() -> {
+            mapRenderer.drawMap(mapGrid, map, followedAnimal);
+            updateFollowedAnimal();
+        });
     }
 
     @FXML
