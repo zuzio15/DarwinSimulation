@@ -5,6 +5,17 @@ import main.model.util.ConsoleVisualiser;
 
 import java.util.*;
 
+/**
+ * Represents the 2D world in which the simulation takes place.
+ * The WorldMap stores:
+ *  <p>- the grid of squares containing animals, grass and fire,
+ *  <p>- boundaries of the map and the jungle region,
+ *  <p>- collections tracking occupied and vacant positions,
+ *  <p>- the current simulation day,
+ *  <p>- an ancestor observer used for genealogy tracking.
+ * <p>The class provides methods for registering and unregistering world elements,
+ * querying map contents, and updating internal state as the simulation progresses.
+ */
 public class WorldMap {
     private final Square[][] squares;
     private final ConsoleVisualiser visualiser = new ConsoleVisualiser(this);
@@ -19,6 +30,10 @@ public class WorldMap {
     private final ArrayList<Vector2d> grassPlaces = new ArrayList<>();
     private int currentDay = 0;
 
+    /**
+     * Creates a world map based on the given configuration.
+     * Initializes the grid, jungle region and collections tracking grass availability.
+     */
     public WorldMap(Config config) {
         int height = config.mapHeight();
         int width = config.mapWidth();
@@ -64,21 +79,24 @@ public class WorldMap {
         return jungle;
     }
 
+    /**
+     * Registers an element at the given position and updates occupancy collections.
+     */
     public void registerElement(WorldElement element, Vector2d position) {
         if (element instanceof Animal) {
             occupiedByAnimals.add(position);
             ancestorObserver.registerAnimal((Animal) element);
         } else if (element instanceof Fire) {
             occupiedByFire.add(position);
-            Grass grass = getGrassAt(position);
+            Grass grass = getGrassAt(position); // fire destroys grass
             if (grass != null) {
                 unregisterElement(grass, position);
             }
         } else {
-            if (occupiedByFire.contains(position)) {
+            if (occupiedByFire.contains(position)) { // grass cannot grow on fire
                 return;
             }
-            if (jungle.isWithinBounds(position)) {
+            if (jungle.isWithinBounds(position)) { // remove from vacancy lists
                 noGrassInJungle.remove(position);
             } else {
                 noGrassInSteps.remove(position);
@@ -88,6 +106,9 @@ public class WorldMap {
         squares[position.getY()][position.getX()].register(element);
     }
 
+    /**
+     * Unregisters an element from the given position and updates occupancy collections.
+     */
     public void unregisterElement(WorldElement element, Vector2d position) {
         squares[position.getY()][position.getX()].unregister(element);
         if (element instanceof Animal && !squares[position.getY()][position.getX()].hasAnimals()) {
@@ -95,7 +116,7 @@ public class WorldMap {
         } else if (element instanceof Fire) {
             occupiedByFire.remove(position);
         } else if (element instanceof Grass) {
-            if (jungle.isWithinBounds(position)) {
+            if (jungle.isWithinBounds(position)) { // Mark space as available for grass again
                 noGrassInJungle.add(position);
             } else {
                 noGrassInSteps.add(position);
@@ -147,13 +168,13 @@ public class WorldMap {
      */
     public void notifyChildAncestors() {
         ArrayList<Animal> allAnimals = ancestorObserver.getAllAnimalsByTime();
-        int i = allAnimals.size() - 2;
-        HashSet<Animal> parents = allAnimals.getLast().getParents();
-        while (i >= 0) {
+        int i = allAnimals.size() - 2; // Start from the second-to-last animal (last is the newborn)
+        HashSet<Animal> parents = allAnimals.getLast().getParents(); // Direct parents of the newborn
+        while (i >= 0) { // Walk backwards through history
             Animal currAnimal = allAnimals.get(i);
             if (parents.contains(currAnimal)) {
                 currAnimal.notifyDescendant();
-                parents.addAll(currAnimal.getParents());
+                parents.addAll(currAnimal.getParents()); // Add grandparents, great-grandparents, etc.
             }
             i--;
         }
