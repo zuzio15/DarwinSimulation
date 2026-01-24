@@ -5,6 +5,8 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
@@ -20,6 +22,11 @@ import main.model.*;
 import main.view.colors.ColorConfig;
 import main.view.colors.ColorKey;
 
+import java.io.FileWriter;
+import java.util.Properties;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
 
 public class SimulationPresenter implements SimulationListener {
     @FXML public BorderPane borderPane;
@@ -32,6 +39,7 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Label statTopGenome;
     @FXML public Label statAvgLifespan;
     @FXML public Label statAvgChildren;
+    @FXML public LineChart statFollowingChart;
 
     @FXML public Button pause;
     @FXML public Button lightMode;
@@ -43,11 +51,19 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Tab sledzenie;
     @FXML public Tab opcje;
     @FXML public ColorPicker colorPickerGrid;
+    @FXML public ColorPicker colorPickerDominatingGenome;
+    @FXML public ColorPicker colorPickerFollowedAnimal;
+    @FXML public ColorPicker colorPickerGraphColor;
+    @FXML public ColorPicker colorPickerStepsColor;
+    @FXML public ColorPicker colorPickerJungleColor;
+    @FXML public ColorPicker colorPickerBackground;
     @FXML public VBox vboxAboveCanvas;
     @FXML public VBox canvasVBox;
 
     @FXML private void initialize() {
         colorConfig = new ColorConfig();
+        colorConfig.loadFromFile();
+        setColorPickers();
         mapGrid.widthProperty().bind(canvasVBox.widthProperty());
         mapGrid.heightProperty().bind(
                 canvasVBox.heightProperty().subtract(vboxAboveCanvas.heightProperty())
@@ -155,6 +171,41 @@ public class SimulationPresenter implements SimulationListener {
 
     private void updateInfo() {
 
+    }
+
+    @FXML
+    private void drawGraph(){
+        XYChart.Series series = new XYChart.Series();
+        for(int i=(simulationDay-map.getConfig().graphDays()>0 ? simulationDay-map.getConfig().graphDays() :1); i<simulationDay+1;i++){
+            series.getData().add(new XYChart.Data(i, simulation.getStatsSnapshot().get(i).averageEnergy()));     //przykladowo
+        }
+        statFollowingChart.getData().add(series);
+
+
+    }
+
+    @FXML
+    private void onChangeColor(){
+        colorConfig.setColor(ColorKey.DOMINANT_GENOME,colorPickerDominatingGenome.getValue());
+        colorConfig.setColor(ColorKey.SELECTION, colorPickerFollowedAnimal.getValue());
+        colorConfig.setColor(ColorKey.GRAPH_LINE, colorPickerGraphColor.getValue());
+        colorConfig.setColor(ColorKey.STEPS_SQUARE, colorPickerStepsColor.getValue());
+        colorConfig.setColor(ColorKey.JUNGLE_SQUARE, colorPickerJungleColor.getValue());
+        colorConfig.setColor(ColorKey.BACKGROUND, colorPickerBackground.getValue());
+        colorConfig.setColor(ColorKey.GRID_LINES, colorPickerGrid.getValue());
+
+        colorConfig.saveToFile();
+    }
+
+    @FXML
+    private  void setColorPickers(){
+        colorPickerDominatingGenome.setValue(colorConfig.getColor(ColorKey.DOMINANT_GENOME));
+        colorPickerFollowedAnimal.setValue(colorConfig.getColor(ColorKey.SELECTION));
+        colorPickerGraphColor.setValue(colorConfig.getColor(ColorKey.GRAPH_LINE));
+        colorPickerStepsColor.setValue(colorConfig.getColor(ColorKey.STEPS_SQUARE));
+        colorPickerJungleColor.setValue(colorConfig.getColor(ColorKey.JUNGLE_SQUARE));
+        colorPickerBackground.setValue(colorConfig.getColor(ColorKey.BACKGROUND));
+        colorPickerGrid.setValue(colorConfig.getColor(ColorKey.GRID_LINES));
     }
 
 

@@ -2,7 +2,11 @@ package main.view.colors;
 
 import javafx.scene.paint.Color;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 
 public class ColorConfig {
 
@@ -37,5 +41,44 @@ public class ColorConfig {
                 (int)(c.getBlue()  * 255)
         );
     }
+
+    public void saveToFile() {
+        try (FileWriter writer = new FileWriter("colorConfig.txt", false)) {
+            for (var entry : colors.entrySet()) {
+                writer.write(
+                        entry.getKey() + "=" + entry.getValue() + System.lineSeparator()
+                );
+            }
+        }
+        catch (IOException e) {
+                e.printStackTrace();
+        }
+    }
+
+    public void loadFromFile() {
+        try {
+            var path = java.nio.file.Paths.get("colorConfig.txt");
+            if (!Files.exists(path)) return;
+
+            var lines = Files.readAllLines(path);
+            for (String line : lines) {
+                line = line.trim();
+                if (line.isEmpty() || !line.contains("=")) continue;
+
+                String[] parts = line.split("=", 2);
+                try {
+                    ColorKey key = ColorKey.valueOf(parts[0].trim());
+                    String hex = parts[1].trim();
+                    colors.put(key, hex);
+                } catch (IllegalArgumentException e) {
+                    System.err.println("Nieznany klucz koloru w pliku " );
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
 }
 
