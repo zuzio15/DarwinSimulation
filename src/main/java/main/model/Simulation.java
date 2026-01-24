@@ -215,7 +215,7 @@ public class Simulation implements Runnable {
             }
         }
         int valueTop1;
-        List<Genome> top1 = new ArrayList<>();
+        HashSet<Genome> top1 = new HashSet<>();
         if(!popularGenotype.isEmpty()){
             valueTop1 = Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getValue();
             for (Map.Entry<Genome, Integer> entry : popularGenotype.entrySet()) {
@@ -225,7 +225,7 @@ public class Simulation implements Runnable {
             }
         }
         else {
-            top1=List.of(new Genome(1,new ArrayList<>(0),0));
+            top1.add(new Genome(1,new ArrayList<>(0),0));
         }
         double avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
         avgchildren= (double) Math.round(avgchildren * 100) / 100;
