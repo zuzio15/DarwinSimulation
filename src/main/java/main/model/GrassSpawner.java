@@ -13,7 +13,7 @@ public class GrassSpawner {
 
     public void createGrass(){
         for( int i=0; i < number; i++) { //losujemy ile trawy sie zrespi w jakim biomie
-            if (Math.random() > 0.8 && !map.getVacantJungleSpaces().isEmpty()) { //spawn grass in jungle
+            if (Math.random() < 0.8 && !map.getVacantJungleSpaces().isEmpty()) { //spawn grass in jungle
                 Vector2d position = choice(map.getVacantJungleSpaces());
                 map.registerElement(new Grass(position), position);
             } else { //spawn grass in steps

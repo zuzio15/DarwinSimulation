@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ColorPicker;
@@ -249,13 +250,16 @@ public class SimulationPresenter implements SimulationListener {
     }
 
     @FXML
-    private void drawGraph(){
-        XYChart.Series series = new XYChart.Series();
-        for(int i=(simulationDay-map.getConfig().graphDays()>0 ? simulationDay-map.getConfig().graphDays() :1); i<simulationDay+1;i++){
-            series.getData().add(new XYChart.Data(i, simulation.getStatsSnapshot().get(i).averageEnergy()));     //przykladowo
-        }
-        statFollowingChart.getData().add(series);
-
+    private void drawGraph(ActionEvent event){
+        Button button = (Button) event.getSource();
+        String type =(String) button.getUserData();
+        NumberAxis yAxis = (NumberAxis) statFollowingChart.getYAxis();
+        yAxis.setForceZeroInRange(false);
+        simulationDay= map.getDay();        //wyrzucić po naprawie reszty!!
+        GraphManager manager = new GraphManager((simulationDay-map.getConfig().graphDays()>0 ? simulationDay-map.getConfig().graphDays() :1),simulationDay,simulation,type);
+        statFollowingChart.getData().clear();
+        statFollowingChart.getData().add(manager.getSeries());
+        IO.println("narysowalem graf:" + type);
 
     }
 
