@@ -154,9 +154,9 @@ public class SimulationPresenter implements SimulationListener {
     public void notifyListener() {
         Platform.runLater(() -> {
             mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
-            updateFollowedAnimal();
             updateInfo(simulation.getStatsSnapshot().getLast());
-            if(drawingGraph){drawGraph(graphType);}
+            if (followedAnimal != null) updateFollowedAnimal();
+            if (drawingGraph) drawGraph(graphType);
         });
     }
 
@@ -174,6 +174,9 @@ public class SimulationPresenter implements SimulationListener {
         } else {
             simulation.pause();
             pause.setText("▶");
+            for (Animal a : simulation.getAnimals()) {
+                IO.println(a.getGenome().getGenes());
+            }
         }
     }
 
@@ -296,10 +299,8 @@ public class SimulationPresenter implements SimulationListener {
         } else {
             followedAnimal = map.getStrongestAnimals(mapPos).getFirst();
             followAnimal = true;
-            Platform.runLater(() -> {
-                mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
-                updateFollowedAnimal();
-            });
+            updateFollowedAnimal();
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
         }
     }
 
@@ -313,7 +314,7 @@ public class SimulationPresenter implements SimulationListener {
             return;
         }
         for (Label label : animalLabels) {
-            label.setTextFill(null);
+            label.setTextFill(colorManager.getDarkMode() ? Color.WHITE : Color.BLACK);
         }
         trackedGenome.setText("Genom: " + followedAnimal.getGenome().getGenes());
         trackedCurrGene.setText("Aktywny gen: " + followedAnimal.getGenome().getCurrGene());
