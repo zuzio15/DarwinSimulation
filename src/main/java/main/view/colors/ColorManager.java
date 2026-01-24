@@ -14,19 +14,19 @@ public class ColorManager {
     private boolean darkMode;
 
     public ColorManager() {
-        lightColors.put(ColorKey.DOMINANT_GENOME, "#ff9c9c");
-        lightColors.put(ColorKey.SELECTION, "#98deff");
+        lightColors.put(ColorKey.DOMINANT_GENOME, "#e64d4d");
+        lightColors.put(ColorKey.SELECTION, "#334db3");
         lightColors.put(ColorKey.GRAPH_LINE, "#00c5ff");
         lightColors.put(ColorKey.STEPS_SQUARE, "#fdfebd");
         lightColors.put(ColorKey.JUNGLE_SQUARE, "#c5ffbe");
-        lightColors.put(ColorKey.GRID_LINES, "#363636");
+        lightColors.put(ColorKey.GRID_LINES, "#cccccc");
 
-        darkColors.put(ColorKey.DOMINANT_GENOME, "#ff6b6b");
-        darkColors.put(ColorKey.SELECTION, "#4db8ff");
-        darkColors.put(ColorKey.GRAPH_LINE, "#00a2d4");
-        darkColors.put(ColorKey.STEPS_SQUARE, "#b1b266");
-        darkColors.put(ColorKey.JUNGLE_SQUARE, "#5a8f5a");
-        darkColors.put(ColorKey.GRID_LINES, "#aaaaaa");
+        darkColors.put(ColorKey.DOMINANT_GENOME, "ff0000");
+        darkColors.put(ColorKey.SELECTION, "#ffffff");
+        darkColors.put(ColorKey.GRAPH_LINE, "#00c5ff");
+        darkColors.put(ColorKey.STEPS_SQUARE, "#80801a");
+        darkColors.put(ColorKey.JUNGLE_SQUARE, "#336633");
+        darkColors.put(ColorKey.GRID_LINES, "#999999");
 
         darkMode = false;
     }

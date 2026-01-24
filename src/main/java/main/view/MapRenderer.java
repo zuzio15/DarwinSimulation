@@ -70,8 +70,6 @@ public class MapRenderer {
         if (followedAnimal != null && !followedAnimal.isDead()) {
             drawSelectedAnimal(graphics, sprites, colorManager, startingX, startingY, cellSize, mapHeight, followedAnimal);
         }
-        graphics.fillText(String.valueOf(cellSize), 100, 100);
-
         for (int x = 0; x < mapWidth; x++) {
             for (int y = 0; y < mapHeight; y++) {
                 double drawY = startingY + (mapHeight - 1 - y) * cellSize;
