@@ -47,7 +47,7 @@ public class Vector2d {
             result.add(this.add(new Vector2d(0, -1)));
         }
 
-        int boundaryX = map.getBoundary().upperRight().getX(); // granice lewo/prawo
+        int boundaryX = map.getBoundary().upperRight().getX();   //pass to the other side of the map
         result.add(new Vector2d((this.getX() + 2 + boundaryX) % (boundaryX + 1), this.getY()));
         result.add(new Vector2d((this.getX() + boundaryX) % (boundaryX + 1), this.getY()));
 

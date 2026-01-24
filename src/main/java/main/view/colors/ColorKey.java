@@ -6,6 +6,5 @@ public enum ColorKey {
     GRAPH_LINE,
     STEPS_SQUARE,
     JUNGLE_SQUARE,
-    BACKGROUND,
     GRID_LINES
 }

@@ -68,7 +68,7 @@ public class MapRenderer {
         }
 
         if (followedAnimal != null && !followedAnimal.isDead()) {
-            drawSelectedAnimal( graphics, sprites, colorManager, startingX, startingY, cellSize, mapHeight, followedAnimal );
+            drawSelectedAnimal(graphics, sprites, colorManager, startingX, startingY, cellSize, mapHeight, followedAnimal);
         }
 
         for (int x = 0; x < mapWidth; x++) {
@@ -88,7 +88,7 @@ public class MapRenderer {
                     );
                     if (dominantGenomes.contains(animal.getGenome())) {
                         graphics.setStroke(colorManager.getColor(ColorKey.DOMINANT_GENOME));
-                        graphics.setLineWidth(1); // grubość ramki
+                        graphics.setLineWidth(1);
                         graphics.strokeRect(
                                 startingX + cellSize * x,
                                 drawY,
@@ -97,7 +97,7 @@ public class MapRenderer {
                         );
                     }
 
-                    if (cellSize > 18){
+                    if (cellSize > 18) {
                         graphics.drawImage(
                                 sprites.pick(SpriteKey.HEALTH_BAR_EMPTY),
                                 startingX + cellSize * 0.1 + cellSize * x,
@@ -108,12 +108,12 @@ public class MapRenderer {
                         double fill = Math.min(1.0, animal.getEnergy() / (double) (animal.getStartingEnergy() * 2));
                         graphics.drawImage(
                                 sprites.pick(SpriteKey.HEALTH_BAR),
-                                0, 0,                                 // source X = 0 (lewa strona)
-                                Math.max(1, 1280 * fill), 200,        // source width = ile energii
-                                startingX + cellSize * (x + 0.1),    // rysuj od lewej strony komórki
+                                0, 0,
+                                Math.max(1, 1280 * fill), 200,        // source width = energy level
+                                startingX + cellSize * (x + 0.1),
                                 drawY + cellSize * 0.8,
-                                cellSize * 0.8 * fill,                // szerokość paska na mapie
-                                cellSize * 0.9 * 200 / 1280           // wysokość paska na mapie
+                                cellSize * 0.8 * fill,                //height
+                                cellSize * 0.9 * 200 / 1280           // width
                         );
                     } else {
                         graphics.setFill(animal.getEnergy() > animal.getStartingEnergy() * 0.6 ? Color.LIME : Color.RED);
@@ -183,7 +183,7 @@ public class MapRenderer {
             for (int x = 0; x < w; x++) {
                 Color c = pr.getColor(x, y);
 
-                // zachowujemy alfę sprite’a, ale kolorujemy go tintem
+                // keep spirit alpha, but tint it
                 Color tinted = Color.color(
                         tint.getRed(),
                         tint.getGreen(),
@@ -197,8 +197,6 @@ public class MapRenderer {
 
         return out;
     }
-
-
 
 
 }

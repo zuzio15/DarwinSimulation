@@ -9,16 +9,16 @@ import java.util.HashMap;
 
 public class ColorManager {
     private final HashMap<ColorKey, String> lightColors = new HashMap<>();
-    private final HashMap<ColorKey, String> darkColors  = new HashMap<>();
+    private final HashMap<ColorKey, String> darkColors = new HashMap<>();
 
     private boolean darkMode;
+
     public ColorManager() {
         lightColors.put(ColorKey.DOMINANT_GENOME, "#ff9c9c");
         lightColors.put(ColorKey.SELECTION, "#98deff");
         lightColors.put(ColorKey.GRAPH_LINE, "#00c5ff");
         lightColors.put(ColorKey.STEPS_SQUARE, "#fdfebd");
         lightColors.put(ColorKey.JUNGLE_SQUARE, "#c5ffbe");
-        lightColors.put(ColorKey.BACKGROUND, "#f5f5ff");
         lightColors.put(ColorKey.GRID_LINES, "#363636");
 
         darkColors.put(ColorKey.DOMINANT_GENOME, "#ff6b6b");
@@ -26,37 +26,33 @@ public class ColorManager {
         darkColors.put(ColorKey.GRAPH_LINE, "#00a2d4");
         darkColors.put(ColorKey.STEPS_SQUARE, "#b1b266");
         darkColors.put(ColorKey.JUNGLE_SQUARE, "#5a8f5a");
-        darkColors.put(ColorKey.BACKGROUND, "#1e1e2e");
         darkColors.put(ColorKey.GRID_LINES, "#aaaaaa");
 
         darkMode = false;
     }
 
     public String getHex(ColorKey key) {
-        if(darkMode){
+        if (darkMode) {
             return darkColors.get(key);
-        }
-        else{
+        } else {
             return lightColors.get(key);
         }
 
     }
 
     public Color getColor(ColorKey key) {
-        if(darkMode){
+        if (darkMode) {
             return Color.web(darkColors.get(key));
-        }
-        else{
+        } else {
             return Color.web(lightColors.get(key));
         }
 
     }
 
     public void setColor(ColorKey key, Color color) {
-        if(darkMode){
+        if (darkMode) {
             darkColors.put(key, toHex(color));
-        }
-        else{
+        } else {
             lightColors.put(key, toHex(color));
         }
 
@@ -66,15 +62,15 @@ public class ColorManager {
         this.darkMode = darkMode;
     }
 
-    public boolean getDarkMode(){
+    public boolean getDarkMode() {
         return darkMode;
     }
 
     private String toHex(Color c) {
         return String.format("#%02x%02x%02x",
-                (int)(c.getRed()   * 255),
-                (int)(c.getGreen() * 255),
-                (int)(c.getBlue()  * 255)
+                (int) (c.getRed() * 255),
+                (int) (c.getGreen() * 255),
+                (int) (c.getBlue() * 255)
         );
     }
 
