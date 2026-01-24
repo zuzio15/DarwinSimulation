@@ -1,6 +1,6 @@
 package main.model;
 
-import main.Config;
+import main.config.Config;
 
 import java.util.ArrayList;
 import java.util.HashSet;

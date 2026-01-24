@@ -1,5 +1,6 @@
 package main;
 
+import main.config.Config;
 import main.model.*;
 import org.junit.jupiter.api.Test;
 

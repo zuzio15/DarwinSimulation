@@ -1,7 +1,7 @@
 package main.view.charts;
 
 import javafx.scene.chart.XYChart;
-import main.model.Simulation;
+import main.Simulation;
 
 public class ChartManager {
 

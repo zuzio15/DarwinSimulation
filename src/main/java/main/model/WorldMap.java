@@ -1,6 +1,6 @@
 package main.model;
 
-import main.Config;
+import main.config.Config;
 import main.model.util.ConsoleVisualiser;
 
 import java.util.*;
@@ -15,7 +15,7 @@ public class WorldMap {
     private final HashSet<Vector2d> occupiedByFire = new HashSet<>();
     private final HashSet<Vector2d> noGrassInJungle = new HashSet<>();
     private final HashSet<Vector2d> noGrassInSteps = new HashSet<>();
-    private final DataObserver dataLog = new DataObserver();
+    private final AncestorObserver ancestorObserver = new AncestorObserver();
     private final ArrayList<Vector2d> grassPlaces = new ArrayList<>();
     private int currentDay = 0;
 
@@ -68,7 +68,7 @@ public class WorldMap {
     public void registerElement(WorldElement element, Vector2d position) {
         if (element instanceof Animal) {
             occupiedByAnimals.add(position);
-            dataLog.registerAnimal((Animal) element);
+            ancestorObserver.registerAnimal((Animal) element);
         } else if (element instanceof Fire) {
             occupiedByFire.add(position);
             Grass grass = getGrassAt(position);
@@ -142,16 +142,12 @@ public class WorldMap {
         return noGrassInSteps;
     }
 
-    public DataObserver getDataLog() {
-        return dataLog;
-    }
-
     /**
      * Notifies all ancestors of the child to increment their descendant count.
      * <b>Assumes that the child in question is the last one added</b>
      */
     public void notifyChildAncestors() {
-        ArrayList<Animal> allAnimals = dataLog.getAllAnimalsByTime();
+        ArrayList<Animal> allAnimals = ancestorObserver.getAllAnimalsByTime();
         int i = allAnimals.size() - 2;
         HashSet<Animal> parents = allAnimals.getLast().getParents();
         while (i >= 0) {

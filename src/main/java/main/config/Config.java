@@ -1,4 +1,4 @@
-package main;
+package main.config;
 
 public record Config(int mapWidth,
                      int mapHeight,

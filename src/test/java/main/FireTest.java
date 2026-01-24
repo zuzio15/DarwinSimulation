@@ -1,5 +1,6 @@
 package main;
 
+import main.config.Config;
 import main.model.Fire;
 import main.model.Vector2d;
 import main.model.WorldMap;

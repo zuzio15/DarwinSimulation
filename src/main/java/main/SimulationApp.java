@@ -9,29 +9,31 @@ import main.view.ConfigPresenter;
 public class SimulationApp extends javafx.application.Application {
 
     private void configureStage(Stage primaryStage, BorderPane viewRoot) {
-        // stworzenie sceny (panelu do wyświetlania wraz zawartością z FXML)
+        // create the scene (a panel that displays the content loaded from FXML)
         var scene = new Scene(viewRoot);
 
-        // ustawienie sceny w oknie
+        // attach the scene to the window
         primaryStage.setScene(scene);
 
-        // konfiguracja okna
+        // configure the window
         primaryStage.setTitle("Darwin World Project");
     }
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(); // zainicjowanie wczytywania FXML
+        FXMLLoader loader = new FXMLLoader(); // initialize FXML loading
 
-        // wczytanie zasobu z katalogu resources (uniwersalny sposób)
+        // load the resource from the resources directory (universal approach)
         loader.setLocation(getClass().getClassLoader().getResource("config.fxml"));
 
-        // Wczytanie FXML, konwersja FXML -> obiekty w Javie
+        // load the FXML and convert it into Java objects
         BorderPane viewRoot = loader.load();
         ConfigPresenter presenter = loader.getController();
 
         configureStage(primaryStage, viewRoot);
         primaryStage.show();
+
+        // calculate window frame size to enforce minimum window dimensions
         double frameWidth = primaryStage.getWidth() - primaryStage.getScene().getWidth();
         double frameHeight = primaryStage.getHeight() - primaryStage.getScene().getHeight();
         primaryStage.setMinWidth(viewRoot.getMinWidth() + frameWidth);

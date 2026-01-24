@@ -1,5 +1,6 @@
 package main;
 
+import main.config.Config;
 import main.model.GrassSpawner;
 import main.model.WorldMap;
 import org.junit.jupiter.api.Test;

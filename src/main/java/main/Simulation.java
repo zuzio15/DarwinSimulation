@@ -1,6 +1,7 @@
-package main.model;
+package main;
 
-import main.Config;
+import main.config.Config;
+import main.model.*;
 import main.view.SimulationListener;
 
 import java.io.IOException;
@@ -182,11 +183,6 @@ public class Simulation implements Runnable {
         }
     }
 
-    public List<Animal> getAnimals() {
-        return animals;
-    }
-
-
     public ArrayList<StatsSnapshot> getStatsSnapshot() {
         return statsSnapshot;
     }
@@ -197,7 +193,7 @@ public class Simulation implements Runnable {
         for (Animal a : animals) {
             energy += a.getEnergy();
         }
-        energy = (animals.size() > 0 ? energy / animals.size() : 0);
+        energy = (!animals.isEmpty() ? energy / animals.size() : 0);
         int emptyspaces = 0;
         for (int i = 0; i < config.mapHeight(); i++) {
             for (int j = 0; j < config.mapWidth(); j++) {
@@ -232,11 +228,11 @@ public class Simulation implements Runnable {
         for (Animal a : animals) {
             avgchildren += a.getChildren();
         }
-        avgchildren = (animals.size() > 0 ? avgchildren / animals.size() : 0);
+        avgchildren = (!animals.isEmpty() ? avgchildren / animals.size() : 0);
         avgchildren = (double) Math.round(avgchildren * 100) / 100;
 
 
 
-        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, (int) (deadAnimals > 0 ? deadDaysLived / deadAnimals : 0), avgchildren));
+        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, (deadAnimals > 0 ? deadDaysLived / deadAnimals : 0), avgchildren));
     }
 }

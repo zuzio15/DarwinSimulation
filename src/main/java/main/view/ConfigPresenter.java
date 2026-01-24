@@ -7,10 +7,10 @@ import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import main.Config;
-import main.ConfigLimits;
-import main.ConfigValidator;
-import main.PresetParser;
+import main.config.Config;
+import main.config.ConfigLimits;
+import main.config.ConfigValidator;
+import main.config.PresetParser;
 
 import java.io.File;
 import java.io.FileWriter;

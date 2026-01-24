@@ -1,4 +1,4 @@
-package main;
+package main.config;
 
 import java.util.HashSet;
 
