@@ -140,7 +140,7 @@ public class Simulation implements Runnable {
             int n = strongAnimals.size();
             int i = 0;
             while (i+1 < n && strongAnimals.get(i+1).getEnergy() >= config.matingEnergyLimit()) { // matches animals in pairs and runs mating if they both meet the conditions
-                Animal child =strongAnimals.get(i).mate(strongAnimals.get(i), map);
+                Animal child =strongAnimals.get(i).mate(strongAnimals.get(i+1), map);
                 i += 2;
                 animals.add(child);
 
@@ -221,7 +221,8 @@ public class Simulation implements Runnable {
         else {
             top1 = new Genome(1,new ArrayList<>(List.of(0)),0); //zrobione zeby nie bylo errorow,poprawic
         }
-        int avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
+        double avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
+        avgchildren= (double) Math.round(avgchildren * 100) / 100;
 
 
         statsSnapshot.add(new StatsSnapshot(map.getDay(),animals.size() ,map.getGrassPlaces().size(),emptyspaces,top1,energy,(int)(deadAnimals>0?deadDaysLived/deadAnimals:0) ,avgchildren));

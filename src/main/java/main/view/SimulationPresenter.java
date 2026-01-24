@@ -318,7 +318,7 @@ public class SimulationPresenter implements SimulationListener {
         }
         statFollowingChart.getData().add(manager.getSeries());
 
-        IO.println("narysowalem graf:" + type);
+        //IO.println("narysowalem graf:" + type);
     }
 
     @FXML
