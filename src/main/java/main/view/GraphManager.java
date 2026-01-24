@@ -11,7 +11,7 @@ public class GraphManager {
     private XYChart.Series<Number,Number> series;
     public GraphManager(int startDay, int endDay, Simulation simulation,String type){
        this.series = new XYChart.Series<>();
-        for(int i=startDay; i<endDay+1;i++){
+        for(int i=startDay; i<endDay;i++){
             if(simulation.getStatsSnapshot().get(i)!=null){
                 Number value=0;
                 switch (type){

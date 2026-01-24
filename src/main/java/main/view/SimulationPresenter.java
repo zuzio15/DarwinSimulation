@@ -130,9 +130,8 @@ public class SimulationPresenter implements SimulationListener {
     public void notifyListener() {
         Platform.runLater(() -> {
             drawMap(this.map);
-            simulationDay= map.getDay();
             updateFollowedAnimal();
-            updateInfo(simulation.getStatsSnapshot().get(simulationDay));
+            updateInfo(simulation.getStatsSnapshot().getLast());
             if(drawingGraph){drawGraph(graphType);}
         });
     }
@@ -299,8 +298,10 @@ public class SimulationPresenter implements SimulationListener {
     private void drawGraph(String type){
         statFollowingChart.setAnimated(false);
         NumberAxis yAxis = (NumberAxis) statFollowingChart.getYAxis();
+        NumberAxis xAxis = (NumberAxis) statFollowingChart.getXAxis();
         yAxis.setForceZeroInRange(false);
-        GraphManager manager = new GraphManager((map.getDay()-map.getConfig().graphDays()>0 ? map.getDay()-map.getConfig().graphDays() :1),map.getDay(),simulation,type);
+        xAxis.setForceZeroInRange(false);
+        GraphManager manager = new GraphManager((map.getDay()-map.getConfig().graphDays()-1>0 ? map.getDay()-map.getConfig().graphDays()-1 :1),map.getDay()-1,simulation,type);
         statFollowingChart.getData().clear();
 
         String hex =colorConfig.getHex(ColorKey.GRAPH_LINE);
