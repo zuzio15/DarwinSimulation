@@ -7,10 +7,9 @@ import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
+import javafx.scene.control.*;
 import javafx.scene.control.Button;
-import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tab;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
@@ -77,6 +76,7 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Button followAvgEnergy;
     @FXML public Button followAvgLifespan;
     @FXML public Button followAvgChildren;
+    @FXML public Tooltip genomeTooltip;
     public Button buttonGoToData;
 
     @FXML private void initialize() {
@@ -122,10 +122,7 @@ public class SimulationPresenter implements SimulationListener {
     String graphType;
     private MapRenderer mapRenderer;
 
-    boolean darkMode = false;
-    int BORDER_OFFSET=1;
 
-    int simulationDay=1;
     boolean drawingGraph = false;
 
 
@@ -174,9 +171,7 @@ public class SimulationPresenter implements SimulationListener {
         } else {
             simulation.pause();
             pause.setText("▶");
-            for (Animal a : simulation.getAnimals()) {
-                IO.println(a.getGenome().getGenes());
-            }
+
         }
     }
 
@@ -189,6 +184,7 @@ public class SimulationPresenter implements SimulationListener {
         plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
         emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
         popularGenotypes.setText("Najpopularniejsze genotypy: " + statsSnapshot.popularGenes());
+        genomeTooltip.setText(statsSnapshot.popularGenes().toString());
         averageEnergyLevel.setText("Średnia energia zwierząt: "+ statsSnapshot.averageEnergy());
         averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());
         averageChildrenCount.setText("Średnia ilość dzieci: " + statsSnapshot.averageChildren());

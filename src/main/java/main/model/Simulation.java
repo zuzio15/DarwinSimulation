@@ -236,6 +236,7 @@ public class Simulation implements Runnable {
         avgchildren = (double) Math.round(avgchildren * 100) / 100;
 
 
+
         statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, (int) (deadAnimals > 0 ? deadDaysLived / deadAnimals : 0), avgchildren));
     }
 }

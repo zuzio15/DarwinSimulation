@@ -154,6 +154,9 @@
                            <children>
 
                                 <Label id="statTopGenome" fx:id="popularGenotypes" text="Najczęstszy genotyp: ">
+                                    <tooltip>
+                                        <Tooltip fx:id = "genomeTooltip" />
+                                    </tooltip>
                                  <HBox.margin>
                                     <Insets left="10.0" />
                                  </HBox.margin>

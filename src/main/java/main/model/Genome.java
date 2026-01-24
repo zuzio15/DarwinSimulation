@@ -2,6 +2,7 @@ package main.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Objects;
 
 public class Genome {
     private final ArrayList<Integer> genes;
@@ -91,4 +92,18 @@ public class Genome {
     public String toString() {
         return genes.toString();
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Genome genome = (Genome) o;
+        return Objects.equals(genes, genome.genes);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(genes);
+    }
+
 }
