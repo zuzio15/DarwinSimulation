@@ -54,20 +54,24 @@ public class WorldMap {
 
     //sugestia na kiedys: mozna by zrobic element.getPosition na poczatku i nie przekazywac position bo to trch nie potrzebne
     public void registerElement(WorldElement element, Vector2d position) {
-        squares[position.getY()][position.getX()].register(element);
         if (element instanceof Animal) {
             occupiedByAnimals.add(position);
             dataLog.registerAnimal((Animal) element);
         }
         else if (element instanceof Fire) {
             occupiedByFire.add(position);
+            Grass grass = getGrassAt(position);
+            if (grass != null) {unregisterElement(grass, position);}
         }
         else  {
+            if (occupiedByFire.contains(position)) {
+                return;
+            }
             if (jungle.isWithinBounds(position)) { noGrassInJungle.remove(position); }
             else {noGrassInSteps.remove(position); }
             grassPlaces.add(position);
-
         }
+        squares[position.getY()][position.getX()].register(element);
     }
 
     public void unregisterElement(WorldElement element, Vector2d position) {
