@@ -176,7 +176,7 @@ public class MapRenderer {
         Image outline = sprites.pick(SpriteKey.SELECTED_OUTLINE);
         Color tint = colorManager.getColor(ColorKey.SELECTION);
 
-        Image tinted = tintSprite(outline, tint, 1);
+        Image tinted = tintSprite(outline, tint);
 
         graphics.drawImage(
                 tinted,
@@ -187,7 +187,7 @@ public class MapRenderer {
         );
     }
 
-    private Image tintSprite(Image sprite, Color tint, double strength) {
+    private Image tintSprite(Image sprite, Color tint) {
         int w = (int) sprite.getWidth();
         int h = (int) sprite.getHeight();
 
@@ -199,10 +199,15 @@ public class MapRenderer {
             for (int x = 0; x < w; x++) {
                 Color c = pr.getColor(x, y);
 
-                // interpolacja: 0 = oryginał, 1 = pełny tint
-                Color mixed = c.interpolate(tint, strength);
+                // zachowujemy alfę sprite’a, ale kolorujemy go tintem
+                Color tinted = Color.color(
+                        tint.getRed(),
+                        tint.getGreen(),
+                        tint.getBlue(),
+                        c.getOpacity()
+                );
 
-                pw.setColor(x, y, mixed);
+                pw.setColor(x, y, tinted);
             }
         }
 
