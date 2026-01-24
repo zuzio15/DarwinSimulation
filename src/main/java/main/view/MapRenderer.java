@@ -70,6 +70,7 @@ public class MapRenderer {
         if (followedAnimal != null && !followedAnimal.isDead()) {
             drawSelectedAnimal(graphics, sprites, colorManager, startingX, startingY, cellSize, mapHeight, followedAnimal);
         }
+        graphics.fillText(String.valueOf(cellSize), 100, 100);
 
         for (int x = 0; x < mapWidth; x++) {
             for (int y = 0; y < mapHeight; y++) {
@@ -88,7 +89,8 @@ public class MapRenderer {
                     );
                     if (dominantGenomes.contains(animal.getGenome())) {
                         graphics.setStroke(colorManager.getColor(ColorKey.DOMINANT_GENOME));
-                        graphics.setLineWidth(1);
+                        double lineWidth = 0.02464 * cellSize + 0.50144;
+                        graphics.setLineWidth(lineWidth);
                         graphics.strokeRect(
                                 startingX + cellSize * x,
                                 drawY,
