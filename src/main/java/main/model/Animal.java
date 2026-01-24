@@ -4,6 +4,7 @@ import main.Config;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.UUID;
 
 public class Animal implements WorldElement, Comparable<Animal> {
 
@@ -20,6 +21,7 @@ public class Animal implements WorldElement, Comparable<Animal> {
     private Integer dayOfDeath = null;
     private Animal parent1;
     private Animal parent2;
+    private final UUID uuid =  UUID.randomUUID();
 
     public Animal(Vector2d position, int n, int energy) { // animal created, without any parents
         this.position = position;
@@ -52,6 +54,8 @@ public class Animal implements WorldElement, Comparable<Animal> {
         copied.orientation=this.orientation;
         return  copied;
     }
+
+    public UUID getUuid() {return uuid;}
 
     public boolean isDead() {return dayOfDeath != null;}
 
