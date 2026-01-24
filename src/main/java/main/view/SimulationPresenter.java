@@ -21,6 +21,9 @@ import main.view.colors.ColorConfig;
 import main.view.colors.ColorKey;
 import main.view.sprites.SpriteKit;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static main.view.colors.ColorKey.GRAPH_LINE;
 
 
@@ -54,7 +57,6 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public ColorPicker colorPickerGraphColor;
     @FXML public ColorPicker colorPickerStepsColor;
     @FXML public ColorPicker colorPickerJungleColor;
-    @FXML public ColorPicker colorPickerBackground;
     @FXML public VBox vboxAboveCanvas;
     @FXML public VBox canvasVBox;
     @FXML public Label trackedGenome;
@@ -66,6 +68,12 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Label trackedLifetime;
     @FXML public Label trackedDayDied;
     @FXML public Button buttonAbandonTrackedAnimal;
+    @FXML public Button followPlants;
+    @FXML public Button followAnimals;
+    @FXML public Button followVacantSpaces;
+    @FXML public Button followAvgEnergy;
+    @FXML public Button followAvgLifespan;
+    @FXML public Button followAvgChildren;
 
     @FXML private void initialize() {
         mapGrid.widthProperty().bind(canvasVBox.widthProperty());
@@ -155,6 +163,8 @@ public class SimulationPresenter implements SimulationListener {
     @FXML
     private void updateInfo(StatsSnapshot statsSnapshot){
 
+
+
         animalCount.setText("Liczba wszystkich zwierzaków: " + statsSnapshot.animalNumber());
         plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
         emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
@@ -162,15 +172,18 @@ public class SimulationPresenter implements SimulationListener {
         averageEnergyLevel.setText("Średnia energia zwierząt: "+ statsSnapshot.averageEnergy());
         averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());
         averageChildrenCount.setText("Średnia ilość dzieci: " + statsSnapshot.averageChildren());
-        day.setText("Dzień: " + simulationDay);
+        day.setText("Dzień: " + map.getDay());
 
 
     }
 
     @FXML
     private void handleGraphChange(ActionEvent event){
+        ArrayList<Button> buttons = new ArrayList<>(List.of(followAnimals, followPlants, followAvgChildren, followAvgEnergy, followAvgLifespan, followVacantSpaces));
+        for (Button button : buttons) {button.setDisable(false);}
         drawingGraph=true;
         Button button = (Button) event.getSource();
+        button.setDisable(true);
         graphType =(String) button.getUserData();
         drawGraph(graphType);
 
@@ -216,7 +229,6 @@ public class SimulationPresenter implements SimulationListener {
         colorConfig.setColor(GRAPH_LINE, colorPickerGraphColor.getValue());
         colorConfig.setColor(ColorKey.STEPS_SQUARE, colorPickerStepsColor.getValue());
         colorConfig.setColor(ColorKey.JUNGLE_SQUARE, colorPickerJungleColor.getValue());
-        colorConfig.setColor(ColorKey.BACKGROUND, colorPickerBackground.getValue());
         colorConfig.setColor(ColorKey.GRID_LINES, colorPickerGrid.getValue());
 
         colorConfig.saveToFile();
@@ -229,7 +241,6 @@ public class SimulationPresenter implements SimulationListener {
         colorPickerGraphColor.setValue(colorConfig.getColor(GRAPH_LINE));
         colorPickerStepsColor.setValue(colorConfig.getColor(ColorKey.STEPS_SQUARE));
         colorPickerJungleColor.setValue(colorConfig.getColor(ColorKey.JUNGLE_SQUARE));
-        colorPickerBackground.setValue(colorConfig.getColor(ColorKey.BACKGROUND));
         colorPickerGrid.setValue(colorConfig.getColor(ColorKey.GRID_LINES));
     }
 
