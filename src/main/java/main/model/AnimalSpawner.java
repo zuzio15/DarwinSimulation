@@ -7,12 +7,17 @@ import java.util.List;
 public class AnimalSpawner {
     private final WorldMap map;
     private final int animalCount;
-
+    /**
+     * @param animalCount = number of animals to spawn on map
+     */
     public AnimalSpawner(WorldMap map, int animalCount) {
         this.map = map;
         this.animalCount = animalCount;
     }
 
+    /**
+     * Spawns animals on map
+     */
     public List<Animal> spawnAnimals() {
 
         List<Animal> animals = new LinkedList<>();

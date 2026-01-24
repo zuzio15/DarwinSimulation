@@ -12,7 +12,9 @@ public class ColorManager {
     private final HashMap<ColorKey, String> darkColors = new HashMap<>();
 
     private boolean darkMode;
-
+    /**
+     * Default color settings, used if file is not present
+     */
     public ColorManager() {
         lightColors.put(ColorKey.DOMINANT_GENOME, "#e64d4d");
         lightColors.put(ColorKey.SELECTION, "#334db3");
@@ -73,7 +75,9 @@ public class ColorManager {
                 (int) (c.getBlue() * 255)
         );
     }
-
+    /**
+     * Saves color setting to file: first if dark mode is on then light mode color setting and dark mode color settings
+     */
     public void saveToFile() {
         try (FileWriter writer = new FileWriter("colorConfig.txt", false)) {
             writer.write("darkMode=" + darkMode + System.lineSeparator());
@@ -93,7 +97,9 @@ public class ColorManager {
         }
 
     }
-
+    /**
+     * Loads all color setting from file
+     */
     public void loadFromFile() {
         try {
             var path = java.nio.file.Paths.get("colorConfig.txt");
