@@ -7,12 +7,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.HashMap;
 
-public class ColorConfig {
+public class ColorManager {
     private final HashMap<ColorKey, String> lightColors = new HashMap<>();
     private final HashMap<ColorKey, String> darkColors  = new HashMap<>();
 
     private boolean darkMode;
-    public ColorConfig() {
+    public ColorManager() {
         lightColors.put(ColorKey.DOMINANT_GENOME, "#ff9c9c");
         lightColors.put(ColorKey.SELECTION, "#98deff");
         lightColors.put(ColorKey.GRAPH_LINE, "#00c5ff");

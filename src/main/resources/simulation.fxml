@@ -171,6 +171,11 @@
                             <NumberAxis side="LEFT" />
                           </yAxis>
                         </LineChart>
+                        <Button mnemonicParsing="false" text="Przejdź do pliku z danymi" fx:id="buttonGoToData" onAction="#goToDataFile">
+                           <VBox.margin>
+                              <Insets bottom="10.0" left="10.0" top="10.0" />
+                           </VBox.margin>
+                        </Button>
                       </VBox>
 
 

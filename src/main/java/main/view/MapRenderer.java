@@ -8,25 +8,28 @@ import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import main.model.Animal;
+import main.model.Genome;
 import main.model.Vector2d;
 import main.model.WorldMap;
-import main.view.colors.ColorConfig;
+import main.view.colors.ColorManager;
 import main.view.colors.ColorKey;
 import main.view.sprites.SpriteKey;
 import main.view.sprites.SpriteKit;
 
+import java.util.HashSet;
+
 public class MapRenderer {
 
     private final SpriteKit sprites;
-    private final ColorConfig colorConfig;
+    private final ColorManager colorManager;
 
-    public MapRenderer(SpriteKit sprites, ColorConfig colorConfig) {
+    public MapRenderer(SpriteKit sprites, ColorManager colorManager) {
         this.sprites = sprites;
-        this.colorConfig = colorConfig;
+        this.colorManager = colorManager;
     }
 
-    public void drawMap(Canvas mapGrid, WorldMap map, Animal followedAnimal) {
-        if (map == null) {return;}
+    public void drawMap(Canvas mapGrid, WorldMap map, Animal followedAnimal, HashSet<Genome> dominantGenomes) {
+        if (map == null || dominantGenomes == null) return;
 
         int mapWidth = map.getConfig().mapWidth();
         int mapHeight = map.getConfig().mapHeight();
@@ -45,10 +48,10 @@ public class MapRenderer {
         graphics.clearRect(0, 0, canvasWidth, canvasHeight);
 
         // --- STEPY ---
-        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.STEPS_SQUARE)));
+        graphics.setFill(Color.web(colorManager.getHex(ColorKey.STEPS_SQUARE)));
         graphics.fillRect(startingX, startingY, mapPixelWidth, mapPixelHeight);
 
-        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.JUNGLE_SQUARE)));
+        graphics.setFill(Color.web(colorManager.getHex(ColorKey.JUNGLE_SQUARE)));
         graphics.fillRect(
                 startingX,
                 startingY + (mapHeight - 1 - map.getJungle().upperRight().getY()) * cellSize,
@@ -56,7 +59,7 @@ public class MapRenderer {
                 (map.getJungle().upperRight().getY() - map.getJungle().lowerLeft().getY() + 1) * cellSize
         );
 
-        graphics.setFill(Color.web(colorConfig.getHex(ColorKey.GRID_LINES)));
+        graphics.setFill(Color.web(colorManager.getHex(ColorKey.GRID_LINES)));
         for (double x = 0; x <= mapPixelWidth + 1; x += cellSize) {
             graphics.fillRect(startingX + x, startingY, 1, mapPixelHeight);
         }
@@ -65,7 +68,7 @@ public class MapRenderer {
         }
 
         if (followedAnimal != null && !followedAnimal.isDead()) {
-            drawSelectedAnimal( graphics, sprites, colorConfig, startingX, startingY, cellSize, mapHeight, followedAnimal );
+            drawSelectedAnimal( graphics, sprites, colorManager, startingX, startingY, cellSize, mapHeight, followedAnimal );
 //            IO.println(colorConfig.getHex(ColorKey.SELECTION));
 //            int x = followedAnimal.getPosition().getX();
 //            int y = followedAnimal.getPosition().getY();
@@ -99,6 +102,17 @@ public class MapRenderer {
                             cellSize,
                             cellSize
                     );
+                    if (dominantGenomes.contains(animal.getGenome())) {
+                        graphics.setStroke(colorManager.getColor(ColorKey.DOMINANT_GENOME));
+                        graphics.setLineWidth(1); // grubość ramki
+                        graphics.strokeRect(
+                                startingX + cellSize * x,
+                                drawY,
+                                cellSize,
+                                cellSize
+                        );
+                    }
+
                     if (cellSize > 18){
                         graphics.drawImage(
                                 sprites.pick(SpriteKey.HEALTH_BAR_EMPTY),
@@ -147,7 +161,7 @@ public class MapRenderer {
     private void drawSelectedAnimal(
             GraphicsContext graphics,
             SpriteKit sprites,
-            ColorConfig colorConfig,
+            ColorManager colorManager,
             double startingX,
             double startingY,
             double cellSize,
@@ -160,9 +174,9 @@ public class MapRenderer {
         double drawY = startingY + (mapHeight - 1 - y) * cellSize;
 
         Image outline = sprites.pick(SpriteKey.SELECTED_OUTLINE);
-        Color tint = colorConfig.getColor(ColorKey.SELECTION);
+        Color tint = colorManager.getColor(ColorKey.SELECTION);
 
-        Image tinted = tintSprite(outline, tint);
+        Image tinted = tintSprite(outline, tint, 1);
 
         graphics.drawImage(
                 tinted,
@@ -173,7 +187,7 @@ public class MapRenderer {
         );
     }
 
-    private Image tintSprite(Image sprite, Color tint) {
+    private Image tintSprite(Image sprite, Color tint, double strength) {
         int w = (int) sprite.getWidth();
         int h = (int) sprite.getHeight();
 
@@ -185,20 +199,16 @@ public class MapRenderer {
             for (int x = 0; x < w; x++) {
                 Color c = pr.getColor(x, y);
 
-                // zachowujemy alfę sprite’a, ale kolorujemy go tintem
-                Color tinted = Color.color(
-                        tint.getRed(),
-                        tint.getGreen(),
-                        tint.getBlue(),
-                        c.getOpacity()
-                );
+                // interpolacja: 0 = oryginał, 1 = pełny tint
+                Color mixed = c.interpolate(tint, strength);
 
-                pw.setColor(x, y, tinted);
+                pw.setColor(x, y, mixed);
             }
         }
 
         return out;
     }
+
 
 
 

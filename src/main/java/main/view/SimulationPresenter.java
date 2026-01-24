@@ -17,10 +17,13 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import main.Config;
 import main.model.*;
-import main.view.colors.ColorConfig;
+import main.view.colors.ColorManager;
 import main.view.colors.ColorKey;
 import main.view.sprites.SpriteKit;
 
+import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,20 +77,34 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Button followAvgEnergy;
     @FXML public Button followAvgLifespan;
     @FXML public Button followAvgChildren;
+    public Button buttonGoToData;
 
     @FXML private void initialize() {
         mapGrid.widthProperty().bind(canvasVBox.widthProperty());
         mapGrid.heightProperty().bind(
                 canvasVBox.heightProperty().subtract(vboxAboveCanvas.heightProperty())
         );
-        colorConfig = new ColorConfig();
-        colorConfig.loadFromFile();
+        colorManager = new ColorManager();
+        colorManager.loadFromFile();
         setColorPickers();
         sprites = new SpriteKit();
-        mapRenderer = new MapRenderer(sprites, colorConfig);
-        mapGrid.widthProperty().addListener((_, _, _) -> mapRenderer.drawMap(mapGrid, map, followedAnimal));
-        mapGrid.heightProperty().addListener((o, ov, nv) -> mapRenderer.drawMap(mapGrid, map, followedAnimal));
+        mapRenderer = new MapRenderer(sprites, colorManager);
+        mapGrid.widthProperty().addListener((_, _, _) -> {
+            if (map == null || simulation == null) return;
+            var stats = simulation.getStatsSnapshot();
+            if (stats.isEmpty()) return;
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, stats.getLast().popularGenes());
+        });
+
+        mapGrid.heightProperty().addListener((_, _, _) -> {
+            if (map == null || simulation == null) return;
+            var stats = simulation.getStatsSnapshot();
+            if (stats.isEmpty()) return;
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, stats.getLast().popularGenes());
+        });
         mapGrid.setOnMouseClicked(this::selectTrackedAnimal);
+
+        Platform.runLater(this::updateGraphicsMode);
     }
 
 
@@ -98,7 +115,7 @@ public class SimulationPresenter implements SimulationListener {
     private WorldMap map;
     private Simulation simulation;
     private Thread simThread;
-    private ColorConfig colorConfig;
+    private ColorManager colorManager;
     private Animal followedAnimal;
     private boolean followAnimal=false;
     private SpriteKit sprites;
@@ -136,7 +153,7 @@ public class SimulationPresenter implements SimulationListener {
     @Override
     public void notifyListener() {
         Platform.runLater(() -> {
-            mapRenderer.drawMap(mapGrid, map, followedAnimal);
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
             updateFollowedAnimal();
             updateInfo(simulation.getStatsSnapshot().getLast());
             if(drawingGraph){drawGraph(graphType);}
@@ -208,7 +225,7 @@ public class SimulationPresenter implements SimulationListener {
         xAxis.setUpperBound(endDay);
         xAxis.setTickUnit(1);
 
-        String hex =colorConfig.getHex(ColorKey.GRAPH_LINE);
+        String hex = colorManager.getHex(ColorKey.GRAPH_LINE);
         statFollowingChart.setCreateSymbols(false);
 
 
@@ -224,24 +241,27 @@ public class SimulationPresenter implements SimulationListener {
 
     @FXML
     private void onChangeColor(){
-        colorConfig.setColor(ColorKey.DOMINANT_GENOME,colorPickerDominatingGenome.getValue());
-        colorConfig.setColor(ColorKey.SELECTION, colorPickerFollowedAnimal.getValue());
-        colorConfig.setColor(GRAPH_LINE, colorPickerGraphColor.getValue());
-        colorConfig.setColor(ColorKey.STEPS_SQUARE, colorPickerStepsColor.getValue());
-        colorConfig.setColor(ColorKey.JUNGLE_SQUARE, colorPickerJungleColor.getValue());
-        colorConfig.setColor(ColorKey.GRID_LINES, colorPickerGrid.getValue());
+        colorManager.setColor(ColorKey.DOMINANT_GENOME,colorPickerDominatingGenome.getValue());
+        colorManager.setColor(ColorKey.SELECTION, colorPickerFollowedAnimal.getValue());
+        colorManager.setColor(GRAPH_LINE, colorPickerGraphColor.getValue());
+        colorManager.setColor(ColorKey.STEPS_SQUARE, colorPickerStepsColor.getValue());
+        colorManager.setColor(ColorKey.JUNGLE_SQUARE, colorPickerJungleColor.getValue());
+        colorManager.setColor(ColorKey.GRID_LINES, colorPickerGrid.getValue());
 
-        colorConfig.saveToFile();
+        colorManager.saveToFile();
+        Platform.runLater(() -> {
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
+        });
     }
 
     @FXML
     private  void setColorPickers(){
-        colorPickerDominatingGenome.setValue(colorConfig.getColor(ColorKey.DOMINANT_GENOME));
-        colorPickerFollowedAnimal.setValue(colorConfig.getColor(ColorKey.SELECTION));
-        colorPickerGraphColor.setValue(colorConfig.getColor(GRAPH_LINE));
-        colorPickerStepsColor.setValue(colorConfig.getColor(ColorKey.STEPS_SQUARE));
-        colorPickerJungleColor.setValue(colorConfig.getColor(ColorKey.JUNGLE_SQUARE));
-        colorPickerGrid.setValue(colorConfig.getColor(ColorKey.GRID_LINES));
+        colorPickerDominatingGenome.setValue(colorManager.getColor(ColorKey.DOMINANT_GENOME));
+        colorPickerFollowedAnimal.setValue(colorManager.getColor(ColorKey.SELECTION));
+        colorPickerGraphColor.setValue(colorManager.getColor(GRAPH_LINE));
+        colorPickerStepsColor.setValue(colorManager.getColor(ColorKey.STEPS_SQUARE));
+        colorPickerJungleColor.setValue(colorManager.getColor(ColorKey.JUNGLE_SQUARE));
+        colorPickerGrid.setValue(colorManager.getColor(ColorKey.GRID_LINES));
     }
 
     private void selectTrackedAnimal(MouseEvent event) {
@@ -277,7 +297,7 @@ public class SimulationPresenter implements SimulationListener {
             followedAnimal = map.getStrongestAnimals(mapPos).getFirst();
             followAnimal = true;
             Platform.runLater(() -> {
-                mapRenderer.drawMap(mapGrid, map, followedAnimal);
+                mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
                 updateFollowedAnimal();
             });
         }
@@ -293,7 +313,7 @@ public class SimulationPresenter implements SimulationListener {
             return;
         }
         for (Label label : animalLabels) {
-            label.setTextFill(Color.BLACK);
+            label.setTextFill(null);
         }
         trackedGenome.setText("Genom: " + followedAnimal.getGenome().getGenes());
         trackedCurrGene.setText("Aktywny gen: " + followedAnimal.getGenome().getCurrGene());
@@ -311,15 +331,22 @@ public class SimulationPresenter implements SimulationListener {
         followedAnimal = null;
         followAnimal = false;
         Platform.runLater(() -> {
-            mapRenderer.drawMap(mapGrid, map, followedAnimal);
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
             updateFollowedAnimal();
         });
     }
 
     @FXML
     private  void onChangeLightMode(){
-        colorConfig.setDarkMode(!colorConfig.getDarkMode());
-        if(colorConfig.getDarkMode()){
+        colorManager.setDarkMode(!colorManager.getDarkMode());
+        updateGraphicsMode();
+        Platform.runLater(() -> {
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
+        });
+    }
+
+    private void updateGraphicsMode() {
+        if(colorManager.getDarkMode()){
             borderPane.getScene().getStylesheets().clear();
             borderPane.getScene().getStylesheets().add("DarkMode.css");
         }
@@ -327,9 +354,17 @@ public class SimulationPresenter implements SimulationListener {
             borderPane.getScene().getStylesheets().clear();
             borderPane.getScene().getStylesheets().add("LightMode.css");
         }
-        colorConfig.saveToFile();
-        colorConfig.loadFromFile();
+        colorManager.saveToFile();
+        colorManager.loadFromFile();
         setColorPickers();
+    }
+
+    public void goToDataFile(ActionEvent actionEvent) {
+        try {
+            Desktop.getDesktop().open(new File("data"));
+        } catch (IOException e) {
+            IO.println("[WARNING] Failed to find data directory");
+        }
     }
 
     /*
