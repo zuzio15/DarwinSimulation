@@ -214,12 +214,18 @@ public class Simulation implements Runnable {
                 popularGenotype.put(a.getGenome(),1);
             }
         }
-        Genome top1;
+        int valueTop1;
+        List<Genome> top1 = new ArrayList<>();
         if(!popularGenotype.isEmpty()){
-            top1 = Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getKey();
+            valueTop1 = Collections.max(popularGenotype.entrySet(), Map.Entry.comparingByValue()).getValue();
+            for (Map.Entry<Genome, Integer> entry : popularGenotype.entrySet()) {
+                if (entry.getValue() == valueTop1) {
+                    top1.add(entry.getKey());
+                }
+            }
         }
         else {
-            top1 = new Genome(1,new ArrayList<>(List.of(0)),0); //zrobione zeby nie bylo errorow,poprawic
+            top1=List.of(new Genome(1,new ArrayList<>(0),0));
         }
         double avgchildren=0; for(Animal a : animals){avgchildren+=a.getChildren();} avgchildren=(animals.size()>0 ? avgchildren/animals.size() : 0 );
         avgchildren= (double) Math.round(avgchildren * 100) / 100;
