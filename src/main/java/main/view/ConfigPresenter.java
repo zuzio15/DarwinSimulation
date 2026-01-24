@@ -163,7 +163,7 @@ public class ConfigPresenter {
         if (validator.getInvalidFields().contains("burningDamage")) invalidateTextField(burningDamageInput);
         if (validator.getInvalidFields().contains("simTickLength")) invalidateTextField(simTickLengthInput);
         if (validator.getInvalidFields().contains("ringBuffer")) invalidateTextField(ringBufferInput);
-        if (validator.getInvalidFields().contains("graphDays")) invalidateTextField(graphDaysInput);
+        if (validator.getInvalidFields().contains("chartDays")) invalidateTextField(graphDaysInput);
 
         if (validator.errorCount() > 0) {
             errorInfo.setStyle("-fx-text-fill: red;");
@@ -281,7 +281,7 @@ public class ConfigPresenter {
 
         File presetDirectory = new File("presets");
         if (!presetDirectory.exists()) {
-            presetDirectory.mkdir();
+            boolean _ = presetDirectory.mkdir();
         }
 
         fileChooser.setInitialDirectory(presetDirectory);
@@ -322,7 +322,7 @@ public class ConfigPresenter {
 
         File presetDirectory = new File("presets");
         if (!presetDirectory.exists()) {
-            presetDirectory.mkdir();
+            boolean _ = presetDirectory.mkdir();
         }
         fileChooser.setInitialDirectory(presetDirectory);
 
@@ -353,7 +353,7 @@ public class ConfigPresenter {
             writer.write("burningDamage=" + config.burningDamage() + System.lineSeparator());
             writer.write("simTickLength=" + config.simTickLength() + System.lineSeparator());
             writer.write("ringBuffer=" + config.ringBuffer() + System.lineSeparator());
-            writer.write("graphDays=" + config.graphDays() + System.lineSeparator());
+            writer.write("chartDays=" + config.chartDays() + System.lineSeparator());
         }
         catch (IOException e) {
             errorInfo.setStyle("-fx-text-fill: red;");
@@ -393,7 +393,7 @@ public class ConfigPresenter {
             genomeLengthInput.setText(data.get("genomeLength"));
             simTickLengthInput.setText(data.get("simTickLength"));
             ringBufferInput.setText(data.get("ringBuffer"));
-            graphDaysInput.setText(data.get("graphDays"));
+            graphDaysInput.setText(data.get("chartDays"));
 
 
             fireVariantSwitch.setSelected(Objects.equals(data.get("variantOn"), "true"));

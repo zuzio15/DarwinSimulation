@@ -16,6 +16,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import main.Config;
 import main.model.*;
+import main.view.charts.ChartManager;
+import main.view.charts.ChartType;
 import main.view.colors.ColorManager;
 import main.view.colors.ColorKey;
 import main.view.sprites.SpriteKit;
@@ -42,7 +44,7 @@ public class SimulationPresenter implements SimulationListener {
     @FXML public Label averageChildrenCount;
     @FXML public Label averageEnergyLevel;
 
-    @FXML public LineChart statFollowingChart;
+    @FXML public LineChart<Number, Number> statFollowingChart;
 
     @FXML public Button pause;
     @FXML public Button lightMode;
@@ -80,30 +82,34 @@ public class SimulationPresenter implements SimulationListener {
     public Button buttonGoToData;
 
     @FXML private void initialize() {
-        mapGrid.widthProperty().bind(canvasVBox.widthProperty());
+        mapGrid.widthProperty().bind(canvasVBox.widthProperty()); // adjustment of canvas to avaible space
         mapGrid.heightProperty().bind(
                 canvasVBox.heightProperty().subtract(vboxAboveCanvas.heightProperty())
         );
-        colorManager = new ColorManager();
+        colorManager = new ColorManager(); // user's color config loaded from file
         colorManager.loadFromFile();
         setColorPickers();
-        sprites = new SpriteKit();
-        mapRenderer = new MapRenderer(sprites, colorManager);
-        mapGrid.widthProperty().addListener((_, _, _) -> {
+
+        SpriteKit sprites = new SpriteKit(); // sprite stamper loading
+        mapRenderer = new MapRenderer(sprites, colorManager); // responsible for drawing images
+        mapGrid.widthProperty().addListener((_, _, _) -> { // listener responsible for resizing in X axis
             if (map == null || simulation == null) return;
             var stats = simulation.getStatsSnapshot();
             if (stats.isEmpty()) return;
             mapRenderer.drawMap(mapGrid, map, followedAnimal, stats.getLast().popularGenes());
         });
 
-        mapGrid.heightProperty().addListener((_, _, _) -> {
+        mapGrid.heightProperty().addListener((_, _, _) -> { // listener responsible for resizing in Y axis
             if (map == null || simulation == null) return;
             var stats = simulation.getStatsSnapshot();
             if (stats.isEmpty()) return;
             mapRenderer.drawMap(mapGrid, map, followedAnimal, stats.getLast().popularGenes());
         });
+
+        //animal tracking starter
         mapGrid.setOnMouseClicked(this::selectTrackedAnimal);
 
+        //ensures that UI is adjusted AFTER loading the settings
         Platform.runLater(this::updateGraphicsMode);
     }
 
@@ -117,15 +123,16 @@ public class SimulationPresenter implements SimulationListener {
     private Thread simThread;
     private ColorManager colorManager;
     private Animal followedAnimal;
-    private boolean followAnimal=false;
-    private SpriteKit sprites;
-    String graphType;
+    private ChartType graphType;
     private MapRenderer mapRenderer;
 
 
     boolean drawingGraph = false;
 
-
+    /**
+     * Creates the simulation with desired configuration. Initiates the simulation object and then runs its thread.
+     * @param config configuration object
+     */
     public void beginSimulation(Config config) {
         this.map = new WorldMap(config);
         this.simulation = new Simulation(map);
@@ -137,6 +144,9 @@ public class SimulationPresenter implements SimulationListener {
 
     }
 
+    /**
+     * Ends the simulation. This is called upon closing the Simulation window.
+     */
     public void killSimulation() {
         simulation.kill();
         simThread.interrupt();
@@ -147,6 +157,9 @@ public class SimulationPresenter implements SimulationListener {
         }
     }
 
+    /**
+     * Updates necessary info upon simulation state shift.
+     */
     @Override
     public void notifyListener() {
         Platform.runLater(() -> {
@@ -162,9 +175,11 @@ public class SimulationPresenter implements SimulationListener {
 
     }
 
-
+    /**
+     * Pauses or resumes the simulation.
+     */
     @FXML
-    public void onStopAndStart(ActionEvent actionEvent) {
+    public void onStopAndStart() {
         if (simulation.isPaused()) {
             simulation.resume();
             pause.setText("⏸");
@@ -175,11 +190,12 @@ public class SimulationPresenter implements SimulationListener {
         }
     }
 
+    /**
+     * Updates daily general statistics
+     * @param statsSnapshot statistics for given day
+     */
     @FXML
     private void updateInfo(StatsSnapshot statsSnapshot){
-
-
-
         animalCount.setText("Liczba wszystkich zwierzaków: " + statsSnapshot.animalNumber());
         plantCount.setText("Liczba wszystkich roślin: " + statsSnapshot.plantsNumber());
         emptySpacesCount.setText("Liczba wolnych pól: " + statsSnapshot.emptySpaces());
@@ -189,10 +205,12 @@ public class SimulationPresenter implements SimulationListener {
         averageDaysLived.setText("Średnia długośc życia: " + statsSnapshot.averageDaysLived());
         averageChildrenCount.setText("Średnia ilość dzieci: " + statsSnapshot.averageChildren());
         day.setText("Dzień: " + map.getDay());
-
-
     }
 
+    /**
+     * Updates which value should be displayed on the chart
+     * @param event used to determine button clicked
+     */
     @FXML
     private void handleGraphChange(ActionEvent event){
         ArrayList<Button> buttons = new ArrayList<>(List.of(followAnimals, followPlants, followAvgChildren, followAvgEnergy, followAvgLifespan, followVacantSpaces));
@@ -200,34 +218,38 @@ public class SimulationPresenter implements SimulationListener {
         drawingGraph=true;
         Button button = (Button) event.getSource();
         button.setDisable(true);
-        graphType =(String) button.getUserData();
+        graphType = ChartType.fromString((String) button.getUserData());
         drawGraph(graphType);
-
-
     }
+
+    /**
+     * Draws graph based on given type
+     * @param type type of chart
+     */
     @FXML
-    private void drawGraph(String type){
+    private void drawGraph(ChartType type){
         statFollowingChart.setAnimated(false);
-        NumberAxis yAxis = (NumberAxis) statFollowingChart.getYAxis();
+        NumberAxis yAxis = (NumberAxis) statFollowingChart.getYAxis(); // axis download + disabling zero to allow chart sliding
         NumberAxis xAxis = (NumberAxis) statFollowingChart.getXAxis();
         yAxis.setForceZeroInRange(false);
         xAxis.setForceZeroInRange(false);
 
-        int startDay = Math.max(map.getDay() - map.getConfig().graphDays(), 1);
+        int startDay = Math.max(map.getDay() - map.getConfig().chartDays(), 1); // range of days to display on chart
         int endDay = map.getDay();
 
-        GraphManager manager = new GraphManager((Math.max(map.getDay() - map.getConfig().graphDays(), 1)),map.getDay(),simulation,type);
+        // data series generation
+        ChartManager manager = new ChartManager((Math.max(map.getDay() - map.getConfig().chartDays(), 1)),map.getDay(),simulation,type);
         statFollowingChart.getData().clear();
 
-        xAxis.setAutoRanging(false);
+        xAxis.setAutoRanging(false); // setting the day range on the chart
         xAxis.setLowerBound(startDay);
         xAxis.setUpperBound(endDay);
         xAxis.setTickUnit(1);
 
-        String hex = colorManager.getHex(ColorKey.GRAPH_LINE);
+        String hex = colorManager.getHex(ColorKey.GRAPH_LINE); // color setting and disabling nodes
         statFollowingChart.setCreateSymbols(false);
 
-
+        // applying line colors after loading the chart elements
         if (hex != null && !hex.isEmpty()) {
             Platform.runLater(() -> {
                 for (Node node : statFollowingChart.lookupAll(".chart-series-line")) {
@@ -235,9 +257,12 @@ public class SimulationPresenter implements SimulationListener {
                 }
             });
         }
-        statFollowingChart.getData().add(manager.getSeries());
+        statFollowingChart.getData().add(manager.getSeries()); // data insertion
     }
 
+    /**
+     * Called upon color picker changing. Settings are saved to file and updated in the UI.
+     */
     @FXML
     private void onChangeColor(){
         colorManager.setColor(ColorKey.DOMINANT_GENOME,colorPickerDominatingGenome.getValue());
@@ -248,13 +273,14 @@ public class SimulationPresenter implements SimulationListener {
         colorManager.setColor(ColorKey.GRID_LINES, colorPickerGrid.getValue());
 
         colorManager.saveToFile();
-        Platform.runLater(() -> {
-            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
-        });
+        Platform.runLater(() -> mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes()));
     }
 
+    /**
+     * Adjusts the color pickers if settings are updated in other ways - at the simulation start or when color theme is changed.
+     */
     @FXML
-    private  void setColorPickers(){
+    private void setColorPickers(){
         colorPickerDominatingGenome.setValue(colorManager.getColor(ColorKey.DOMINANT_GENOME));
         colorPickerFollowedAnimal.setValue(colorManager.getColor(ColorKey.SELECTION));
         colorPickerGraphColor.setValue(colorManager.getColor(GRAPH_LINE));
@@ -263,6 +289,11 @@ public class SimulationPresenter implements SimulationListener {
         colorPickerGrid.setValue(colorManager.getColor(ColorKey.GRID_LINES));
     }
 
+    /**
+     * Determines which cell was clicked by the user and if it contains an animal, it marks it as tracked.
+     * If multiple animals are present at a position, the strongest is selected. Only one animal can be tracked at the time.
+     * @param event determines the X and Y of mouse on canvas
+     */
     private void selectTrackedAnimal(MouseEvent event) {
         if (!simulation.isPaused()) {
             return;
@@ -277,29 +308,29 @@ public class SimulationPresenter implements SimulationListener {
         double mapPixelWidth = cellSize * mapWidth;
         double mapPixelHeight = cellSize * mapHeight;
         double startingX = (canvasWidth - mapPixelWidth) / 2;
-        double startingY = (canvasHeight - mapPixelHeight) / 2;
+        double startingY = (canvasHeight - mapPixelHeight) / 2; // variables for evaluation purposes
 
-        if (
+        if ( // is within bounds
                 clickX < startingX ||
                 clickX > startingX + mapPixelWidth ||
                 clickY < startingY ||
                 clickY > startingY + mapPixelHeight
         ) {return;}
 
-        int mapX = (int) ((clickX - startingX) / cellSize);
+        int mapX = (int) ((clickX - startingX) / cellSize); // cell coordinates
         int mapY = mapHeight - 1 - (int)((clickY - startingY) / cellSize);
 
         Vector2d mapPos = new Vector2d(mapX, mapY);
-        if (!map.getAnimalSpaces().contains(mapPos)) {
-            return;
-        } else {
+        if (map.getAnimalSpaces().contains(mapPos)) { // track animal if successful
             followedAnimal = map.getStrongestAnimals(mapPos).getFirst();
-            followAnimal = true;
             updateFollowedAnimal();
-            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
+            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes()); // update map
         }
     }
 
+    /**
+     * Sets labels responsible for tracked animal info if it is updated, or relieved of tracker.
+     */
     private void updateFollowedAnimal() {
         Label[] animalLabels = {trackedChildren, trackedDescendants, trackedEnergy, trackedGenome, trackedPlantsEaten, trackedDayDied, trackedLifetime, trackedCurrGene};
         if (followedAnimal == null) {
@@ -324,26 +355,32 @@ public class SimulationPresenter implements SimulationListener {
 
     }
 
-    public void abandonFollowedAnimal(ActionEvent actionEvent) {
+    /**
+     * Marks the animal as no longer tracked.
+     */
+    public void abandonFollowedAnimal() {
         followedAnimal = null;
-        followAnimal = false;
         Platform.runLater(() -> {
             mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
             updateFollowedAnimal();
         });
     }
 
+    /**
+     * Upon clicking the button, shifts between light/dark mode, then updates UI and canvas.
+     */
     @FXML
-    private  void onChangeLightMode(){
+    private void onChangeLightMode(){
         colorManager.setDarkMode(!colorManager.getDarkMode());
         updateGraphicsMode();
-        Platform.runLater(() -> {
-            mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes());
-        });
+        Platform.runLater(() -> mapRenderer.drawMap(mapGrid, map, followedAnimal, simulation.getStatsSnapshot().getLast().popularGenes()));
     }
 
+    /**
+     * Updates graphics mode (light/dark) according to ColorManager settings.
+     */
     private void updateGraphicsMode() {
-        if(colorManager.getDarkMode()){
+        if(colorManager.getDarkMode()){ // selects proper style sheet
             borderPane.getScene().getStylesheets().clear();
             borderPane.getScene().getStylesheets().add("DarkMode.css");
         }
@@ -351,12 +388,15 @@ public class SimulationPresenter implements SimulationListener {
             borderPane.getScene().getStylesheets().clear();
             borderPane.getScene().getStylesheets().add("LightMode.css");
         }
-        colorManager.saveToFile();
-        colorManager.loadFromFile();
-        setColorPickers();
+        colorManager.saveToFile(); // saves colors from previous mode
+        colorManager.loadFromFile(); // loads new colors for current mode
+        setColorPickers(); // and updates the pickers
     }
 
-    public void goToDataFile(ActionEvent actionEvent) {
+    /**
+     * Opens the directory where user can find simulation data in .csv format
+     */
+    public void goToDataFile() {
         try {
             Desktop.getDesktop().open(new File("data"));
         } catch (IOException e) {
@@ -364,229 +404,4 @@ public class SimulationPresenter implements SimulationListener {
         }
     }
 
-    /*
-    @FXML
-    private void clearMap(WorldMap map, GraphicsContext graphics,int CELL_SIZE) {
-        Config config = map.getConfig();
-        graphics.setFill(Color.web("#b38704"));
-        graphics.fillRect(0, 0, mapGrid.getWidth(), mapGrid.getHeight()); //stepy
-        graphics.setFill(Color.web("#3eed3b"));
-
-        //jungla jest troche przesunieta probowalam co wymyslilam wroce do tego pozniej
-        graphics.fillRect(0,        ((config.mapHeight() -map.getJungle().upperRight().getY()-1)*mapGrid.getHeight()+
-                                            ((config.mapHeight() -map.getJungle().upperRight().getY())*graphics.getLineWidth()))/ config.mapHeight(),
-                mapGrid.getWidth(),     ((map.getJungle().upperRight().getY()-map.getJungle().lowerLeft().getY()+1)*mapGrid.getHeight()+
-                                        (map.getJungle().upperRight().getY()-map.getJungle().lowerLeft().getY()+1) *graphics.getLineWidth())/ config.mapHeight());
-
-        //komorki
-        //na razie skaluje sie tak zeby to wszystko sie zmiescilo ale sa dodatkowe komorki
-        for (int x = 0; x < mapGrid.getWidth() + 1; x += CELL_SIZE) {
-            graphics.strokeLine(x + BORDER_OFFSET, 0, x + BORDER_OFFSET, mapGrid.getHeight());
-        }
-        for (int y = 0; y < mapGrid.getHeight() + 1; y += CELL_SIZE) {
-            graphics.strokeLine(0,y + BORDER_OFFSET  ,mapGrid.getWidth() ,y + BORDER_OFFSET );
-        }
-    }
-
-    //rysowanie mapy (codziennie)
-    private void drawMap(WorldMap map){
-        GraphicsContext graphics = mapGrid.getGraphicsContext2D();
-        Config config = map.getConfig();
-        int CELL_WIDTH= (int)mapGrid.getWidth()/config.mapWidth();
-        int CELL_HEIGHT= (int)mapGrid.getHeight()/config.mapHeight();
-        CELL_SIZE=Math.min(CELL_HEIGHT,CELL_WIDTH);
-        graphics.setFill(Color.web("#000000"));
-        clearMap(map,graphics,CELL_SIZE);
-
-
-        //dla kazdej pozycji na mapie obliczamy jaka ma komorke w UI i jak cos mamy respic to respimy
-        for(int x=0; x< config.mapWidth();x++){
-            for(int y=0; y< config.mapHeight();y++){
-                Vector2d position = new Vector2d(x,y);
-                int posX = (CELL_SIZE/2) + x*CELL_SIZE;
-                int posY = (CELL_SIZE/2) +(config.mapHeight()-1-y)*CELL_SIZE;
-
-                if (!map.getAnimalsAt(position).isEmpty()){
-                    graphics.setFill(Color.web("#000000"));
-                    graphics.fillText(map.getStrongestAnimals(position).getFirst().toString(),posX,posY);
-                    if(map.getStrongestAnimals(position).getFirst().getEnergy()>config.startEnergy()){ //takie proste wizualizowanie energii na razie
-                        graphics.setFill(Color.web("#47ff33"));
-                    }
-                    else{
-                        graphics.setFill(Color.web("#e81607"));
-                    }
-                    graphics.fillRect(posX-CELL_SIZE/4,posY,CELL_SIZE/2,CELL_SIZE/10);
-                } else if (map.getFireAt(position)!=null) {
-                    graphics.setFill(Color.web("#000000"));
-                    graphics.fillText(map.getFireAt(position).toString(),posX,posY);
-                } else if (map.getGrassAt(position)!=null) {
-                    graphics.setFill(Color.web("#000000"));
-                    graphics.fillText(map.getGrassAt(position).toString(),posX,posY);
-
-                }
-            }
-        }
-
-    }
-    //po kliknienciu pauzy
-    public void _onStopAndStart(){
-        simulationRunning=!simulationRunning;
-        if(simulationRunning){
-            pause.setText("⏸");
-            forwardSimulation.setDisable(true);
-            forwardByFrame.setDisable(true);
-            rewindSimulation.setDisable(true);
-            backwardByFrame.setDisable(true);
-
-        }
-        else {
-            pause.setText("▶");
-            forwardSimulation.setDisable(false);
-            forwardByFrame.setDisable(false);
-            rewindSimulation.setDisable(false);
-            backwardByFrame.setDisable(false);
-            //sledzenie zwierzaka
-            if(simulationDay== map.getDay()){   //sledzenie zwierzaka tylko w teraźniejszości
-                mapGrid.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent t) {
-                        int posX = (int)(t.getX()/CELL_SIZE);  //wyliczanie w jaka komorke kliknelismy
-                        int posY = (int)((mapGrid.getHeight()-t.getY())/CELL_SIZE);
-                        //IO.println("klikniente" + new Vector2d(posX,posY));
-
-
-                        if(!map.getAnimalsAt(new Vector2d(posX,posY)).isEmpty()){ //sledzimy tylko najsilniejsze na tym polu
-                            followedanimal= map.getStrongestAnimals(new Vector2d(posX,posY)).getFirst();
-                            //IO.println("sledzone zwierze na" + followedanimal.getPosition());
-                            followAnimal=true;
-                            followedAnimalInfo();
-
-                        }
-                    }
-
-                });
-            }
-
-
-        }
-    }
-
-//    public void controlSimulation(Config config){
-//        map = new WorldMap(config.mapHeight(), config.mapWidth(),config);
-//        simulation = new Simulation(map,config);
-//        borderPane.getScene().getStylesheets().clear();
-//        borderPane.getScene().getStylesheets().add("LightMode.css");
-        forwardSimulation.setDisable(true);
-        forwardByFrame.setDisable(true);
-        rewindSimulation.setDisable(true);
-        backwardByFrame.setDisable(true);
-//        new Thread(()->{
-//            while(true){ //dodac wylaczanie programu po wylaczeniu okienka
-//                if(simulationRunning){ //codziennie robimy run potem:
-                    if(simulation.getAnimals().size()>0){
-                        simulation.run();
-                        simulationDay= map.getDay();
-//
-                    }
-                    else {
-                        updateInfo(simulation.getStatsSnapshot().get(simulationDay));
-                        break;
-                    }
-//
-//                    Platform.runLater(() -> {
-                        drawSnapshot(simulation.getSnapshots().get(map.getDay()));
-                        //drawMap(map);           //rysujemy mape
-                        updateInfo(simulation.getStatsSnapshot().get(simulationDay)); //updatujemy statystyki
-//                        if(followAnimal){
-                            followedAnimalInfo();  //jak sledzimy zwierzaka to updatujemy jego staty
-//                        }
-//
-//                    });
-//
-//                }
-//                try{
-//                    Thread.sleep(config.simTickLength());
-//                } catch (InterruptedException e) {
-//                    throw new RuntimeException(e);
-//                }
-//
-//            }
-//        }).start();
-//
-//    }
-
-
-
-    @FXML
-    private  void  followedAnimalInfo(){
-        aStatGenome.setText("Genom:" + followedanimal.getGenome());
-        aStatActiveGene.setText("Genom aktywny:" + followedanimal.getGenome().getCurrGene());
-        aStatEnergy.setText("Energia:" +followedanimal.getEnergy());
-        aStatPlantsEaten.setText("Zjedzone rośliny:" + followedanimal.getPlantsEaten());
-        aStatChildrenCount.setText("Dzieci:" + followedanimal.getChildren() );
-        aStatDescendantsCount.setText("Potomkowie:" + followedanimal.getDescendants());
-        aStatDaysLived.setText("Przeżył:" + followedanimal.getDaysLived());
-
-    }
-
-
-
-    @FXML
-    private  void  onBackwardsOneFrame(){
-        if(!simulationRunning){
-            if(simulation.getSnapshots().containsKey(simulationDay-1)){
-                SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay-1);
-                drawSnapshot(snapshot);
-                simulationDay--;
-                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
-            }
-
-
-        }
-    }
-    @FXML
-    private  void  onForwardOneFrame(){
-        if(!simulationRunning){
-            if(simulation.getSnapshots().containsKey(simulationDay+1)){
-                SimulationSnapshot snapshot = simulation.getSnapshots().get(simulationDay+1);
-                drawSnapshot(snapshot);
-                simulationDay++;
-                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
-            }
-
-
-
-        }
-    }
-
-    @FXML
-    private void onForwardMaximum(){
-        if(!simulationRunning){
-            if(simulation.getSnapshots().containsKey(map.getDay())){
-                SimulationSnapshot snapshot = simulation.getSnapshots().get(map.getDay());
-                drawSnapshot(snapshot);
-                simulationDay= map.getDay();
-                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
-            }
-
-
-        }
-    }
-
-    @FXML
-    private  void  onBackwardsMaximum(){
-        if(!simulationRunning){
-            if(simulation.getSnapshots().containsKey(1)){
-                SimulationSnapshot snapshot = simulation.getSnapshots().get(1);
-                drawSnapshot(snapshot);
-                simulationDay=1;
-                updateInfo(simulation.getStatsSnapshot().get(simulationDay));
-            }
-
-
-        }
-    }
-
-
-*/
 }

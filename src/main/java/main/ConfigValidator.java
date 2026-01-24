@@ -110,7 +110,7 @@ public class ConfigValidator {
         }
         if (!testGraphDaysRange()) {
             errors++;
-            invalidFields.add("graphDays");
+            invalidFields.add("chartDays");
         }
 
 
@@ -373,7 +373,7 @@ public class ConfigValidator {
     }
 
     public boolean testGraphDaysRange() {
-        if (isOutOfRange(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX, config.graphDays())) {
+        if (isOutOfRange(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX, config.chartDays())) {
             errorMessage = "Dopuszczalna ilość dni wykresu: %d - %d"
                     .formatted(ConfigLimits.GRAPH_DAYS_MIN, ConfigLimits.GRAPH_DAYS_MAX);
             return false;
