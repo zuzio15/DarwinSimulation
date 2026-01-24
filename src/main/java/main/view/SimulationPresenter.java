@@ -328,6 +328,8 @@ public class SimulationPresenter implements SimulationListener {
             borderPane.getScene().getStylesheets().add("LightMode.css");
         }
         colorConfig.saveToFile();
+        colorConfig.loadFromFile();
+        setColorPickers();
     }
 
     /*
