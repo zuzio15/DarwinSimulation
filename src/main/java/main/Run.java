@@ -10,4 +10,6 @@ public class Run {
     static void main(String[] args) {
         Application.launch(SimulationApp.class, args);
     }
+
+    // Jeden wie, wszyscy mogą wiedzieć!
 }
