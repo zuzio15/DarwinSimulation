@@ -232,13 +232,34 @@ public class Simulation implements Runnable {
      * Computes and stores a statistical snapshot for the current simulation day.
      */
     private void createStatsSnapshot() {
+
+        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), calculateEmptySpaces(), calculateTopGenome(), calculateAvgEnergy(), calculateAvgLifetime(), calculateAvgChildren()));
+    }
+
+    private double calculateAvgEnergy(){
         double energy = 0; // average energy
         for (Animal a : animals) {
             energy += a.getEnergy();
         }
         energy = (!animals.isEmpty() ? energy / animals.size() : 0);
         energy = (double) Math.round(energy * 100) / 100;
-
+        return energy;
+    }
+    private double calculateAvgLifetime(){
+        double avgLifetime = deadAnimals > 0 ? (double) deadDaysLived / deadAnimals : 0;
+        avgLifetime = (double) Math.round(avgLifetime * 100) / 100;
+        return avgLifetime;
+    }
+    private double calculateAvgChildren(){
+        double avgChildren = 0; // average children
+        for (Animal a : animals) {
+            avgChildren += a.getChildren();
+        }
+        avgChildren = (!animals.isEmpty() ? avgChildren / animals.size() : 0);
+        avgChildren = (double) Math.round(avgChildren * 100) / 100;
+        return avgChildren;
+    }
+    private int calculateEmptySpaces(){
         int emptyspaces = 0; // counts empty spaces
         for (int i = 0; i < config.mapHeight(); i++) {
             for (int j = 0; j < config.mapWidth(); j++) {
@@ -248,6 +269,9 @@ public class Simulation implements Runnable {
                 }
             }
         }
+        return emptyspaces;
+    }
+    private HashSet<Genome> calculateTopGenome(){
         HashMap<Genome, Integer> popularGenotype = new HashMap<>(); // genotype occurrences
         for (Animal a : animals) { // counting
             if (popularGenotype.containsKey(a.getGenome())) {
@@ -267,18 +291,9 @@ public class Simulation implements Runnable {
                 }
             }
         }
-        double avgChildren = 0; // average children
-        for (Animal a : animals) {
-            avgChildren += a.getChildren();
-        }
-        avgChildren = (!animals.isEmpty() ? avgChildren / animals.size() : 0);
-        avgChildren = (double) Math.round(avgChildren * 100) / 100;
-
-        double avgLifetime = deadAnimals > 0 ? (double) deadDaysLived / deadAnimals : 0;
-        avgLifetime = (double) Math.round(avgLifetime * 100) / 100;
-
-
-
-        statsSnapshot.add(new StatsSnapshot(map.getDay(), animals.size(), map.getGrassPlaces().size(), emptyspaces, top1, energy, avgLifetime, avgChildren));
+        return top1;
     }
+
+
+
 }
