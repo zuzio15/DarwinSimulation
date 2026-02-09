@@ -5,6 +5,17 @@ Instead of controlling a player, the user observes a dynamic world in which anim
 
 The project was developed as part of the Object Oriented Programming course in and carried out by two-person teams.
 
+<img width="1288" height="983" alt="simulationScreenshot2" src="https://github.com/user-attachments/assets/cdec5de3-af85-468b-ad32-c0a96e823492" />
+
+---
+
+##  Simulation start
+
+All simulation parameters can be adjusted at startup using a configuration panel, allowing the user to customize the world settings and choose the simulation variant before launching the simulation.
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/4f195942-9cfe-4f33-8063-52447cf4408e" width="498"/>
+</p>
 ---
 
 ##  World Overview
@@ -68,7 +79,7 @@ Each simulation day consists of:
 
 This implementation includes **Variant D – Fires**:
 
-- Animals may accidentally start fires instead of eating plants
+- Animals may accidentally start fires while eating plants
 - Fires spread daily to adjacent tiles containing plants
 - Burning plants disappear after several days
 - Animals standing on burning tiles catch fire and lose additional energy for a fixed duration
@@ -86,6 +97,8 @@ The simulation continuously tracks and displays:
 - Average energy of living animals
 - Average lifespan of dead animals
 - Average number of children per living animal
+
+<img width="1297" height="989" alt="simulationScreenshot1" src="https://github.com/user-attachments/assets/342d7f0b-6b5e-4f39-b771-4babb2949df0" />
 
 ---
 
